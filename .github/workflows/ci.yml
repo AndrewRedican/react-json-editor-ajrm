@@ -54,3 +54,43 @@ jobs:
           npm run build:commonjs
           npm run build:es
           npm run build:copy-files
+
+  # What consumers depend on, checked on the tarball this commit would publish, installed
+  # beside each React the package supports. See e2e/contract/README.md.
+  contract:
+    name: contract suite, React ${{ matrix.react }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        react: [16, 17, 18, 19]
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build
+        run: |
+          npm run build:commonjs
+          npm run build:es
+          npm run build:copy-files
+
+      # Only dist/ is ever packed, never the repository root.
+      - name: Pack the candidate
+        run: npm pack ./dist --pack-destination "$RUNNER_TEMP"
+
+      - name: Run the contract suite on the candidate
+        env:
+          REACT: ${{ matrix.react }}
+        run: npm run contract -- --package "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz --react "$REACT"
