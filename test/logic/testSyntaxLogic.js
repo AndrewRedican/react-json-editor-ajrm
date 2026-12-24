@@ -2,7 +2,7 @@ import React                  from "react";
 import JSONInput              from '../../src';
 import locale                 from '../../src/locale/en'
 import err                    from './../err';
-import { deepRemoveAll_Key }  from 'mitsuketa';
+import { deepRemoveAll_Key }  from '../../src/mitsuketa';
 
 function removeKeys(identity={},keys=[]){
     let newIdentity = identity;

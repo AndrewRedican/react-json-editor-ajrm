@@ -116,7 +116,6 @@
     "enzyme-to-json": "^3.3.4",
     "fs-extra": "^7.0.0",
     "jest": "^26.4.2",
-    "mitsuketa": "^1.4.3",
     "react": ">=16.2.0",
     "react-dom": ">=16.2.0",
     "react-test-renderer": "^16.4.1",

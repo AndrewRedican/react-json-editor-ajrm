@@ -1,7 +1,7 @@
 import {
     getType,
     locate
-} from 'mitsuketa';
+} from '../src/mitsuketa';
 
 const err = {
     getCaller: (skip = 1) => {
