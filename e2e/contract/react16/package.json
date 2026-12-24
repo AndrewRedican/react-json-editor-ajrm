@@ -1,0 +1,12 @@
+{
+  "name": "contract-react16",
+  "private": true,
+  "description": "A consumer of react-json-editor-ajrm on React 16; the package under test is installed here by ../run.cjs",
+  "dependencies": {
+    "acorn": "8.19.2",
+    "jsdom": "24.1.3",
+    "react": "16.14.0",
+    "react-dom": "16.14.0",
+    "react-test-renderer": "16.14.0"
+  }
+}
