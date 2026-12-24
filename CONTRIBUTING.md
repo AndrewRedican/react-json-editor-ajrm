@@ -38,6 +38,27 @@ As a rule of thumb, changes are obvious fixes if they do not introduce any new f
 * Changes to ‘metadata’ files like Gemfile, .gitignore, build scripts, etc.
 * Moving source files from one directory or package to another
 
+# Commit messages
+Every commit message is one line of this form, and nothing else:
+
+```
+type(scope): subject
+```
+
+* The type is one of `feat`, `fix`, `security`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+* The scope is `editor` for anything in the published package, and `repo`, `ci`, `deps` or `release` for the rest.
+* The subject is in lower case and in the imperative ("add", not "added"), with no full stop. The whole line is at most 72 characters.
+* There is no body and there are no trailers.
+
+A hook checks this before a commit is made. Switch it on once in your clone, after installing:
+
+```
+npm ci --ignore-scripts
+git config core.hooksPath .githooks
+```
+
+The hook is `.githooks/commit-msg`, and the lists it checks against are in `commit.config.cjs`.
+
 # How to report a bug
 If you find a security vulnerability, do NOT open an issue. Email andrew.redican.mejia@gmail.com instead.
 In order to determine whether you are dealing with a security issue, ask yourself these two questions:

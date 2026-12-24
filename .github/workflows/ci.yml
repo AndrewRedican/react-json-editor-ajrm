@@ -45,6 +45,10 @@ jobs:
       - name: Test
         run: npm test
 
+      # The commit-msg hook against the lists in commit.config.cjs.
+      - name: Test the commit message hook
+        run: npm run test:commit-msg
+
       - name: Build
         run: |
           npm run build:commonjs

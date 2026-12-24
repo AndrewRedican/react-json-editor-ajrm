@@ -30,6 +30,11 @@ if [[ -f package-lock.json ]]; then
   npm ci --ignore-scripts --no-audit --no-fund || warn "npm ci failed; if the error is a 404 for mitsuketa, roadmap step B0 has not been done yet"
 fi
 
+# The commit-msg hook is in .githooks; Git runs it once this clone is told to look there.
+if [[ -x .githooks/commit-msg ]]; then
+  git config core.hooksPath .githooks || warn "could not switch the commit-msg hook on"
+fi
+
 # Hyperfrontend's Git hooks are installed by a `prepare` script, which --ignore-scripts has
 # just skipped. Once the workspace is adopted (roadmap step F3), install them explicitly.
 if [[ -f hf.json ]] && [[ -x node_modules/.bin/hf ]]; then

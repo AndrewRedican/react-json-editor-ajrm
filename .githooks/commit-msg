@@ -1,0 +1,57 @@
+#!/bin/sh
+# Refuses a commit whose message is not this repository's kind:
+#
+#   type(scope): subject
+#
+# one line, lower case, no full stop, at most 72 characters, no body and no trailers.
+#
+# Git runs this once the clone has been told where the hooks are:
+#
+#   git config core.hooksPath .githooks
+#
+# cl, from @hyperfrontend/versioning, checks the type and the scope against the lists in
+# commit.config.cjs, and the length and the case. The checks before it are the ones cl 0.14
+# has no rule for.
+set -eu
+
+file="${1:?commit-msg: Git did not name the message file}"
+root="$(git rev-parse --show-toplevel)"
+cl="$root/node_modules/.bin/cl"
+
+refuse() {
+  printf 'commit-msg: %s\n' "$1" >&2
+  exit 1
+}
+
+# The message as Git will record it: without the diff that `git commit -v` puts below the
+# scissors line, and without comment lines.
+message="$(mktemp)"
+trap 'rm -f "$message"' EXIT
+sed -e '/^# -\{24\} >8 -\{24\}$/,$d' -e '/^#/d' "$file" > "$message"
+
+header="$(sed -n '/[^[:space:]]/{p;q;}' "$message")"
+[ -n "$header" ] || refuse 'the message is empty'
+
+# Git writes merge messages itself.
+case "$header" in
+  'Merge '*) exit 0 ;;
+esac
+
+lines="$(grep -c '[^[:space:]]' "$message" || true)"
+[ "$lines" -eq 1 ] || refuse "the message must be one line, with no body and no trailers; this one has $lines"
+
+if printf '%s\n' "$header" | grep -Eq '^[a-z]+(\([^)]*\))?!:'; then
+  refuse 'a breaking change is not allowed in 2.x; drop the "!"'
+fi
+
+if ! printf '%s\n' "$header" | grep -Eq '^[a-z]+\([a-z0-9-]+\): [^[:space:]]'; then
+  refuse "the message must read \"type(scope): subject\", but was \"$header\""
+fi
+
+case "$header" in
+  *.) refuse 'the subject must not end with a full stop' ;;
+esac
+
+[ -x "$cl" ] || refuse 'node_modules/.bin/cl is missing; run "npm ci --ignore-scripts", then commit again'
+
+"$cl" "$message" --config "$root/commit.config.cjs"
