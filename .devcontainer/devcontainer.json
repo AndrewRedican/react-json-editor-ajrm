@@ -1,0 +1,34 @@
+{
+  "name": "react-json-editor-ajrm",
+  "image": "mcr.microsoft.com/devcontainers/base:debian",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24.24.0"
+    }
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code", "github.vscode-github-actions"],
+      "settings": {
+        "editor.tabSize": 2,
+        "files.trimTrailingWhitespace": true,
+        "git.useEditorAsCommitInput": false,
+        "typescript.tsdk": "node_modules/typescript/lib",
+        "telemetry.telemetryLevel": "off",
+        "explorer.excludeGitIgnore": false,
+        "files.exclude": {
+          "**/.git": true,
+          "**/.claude": false
+        }
+      }
+    }
+  },
+  "remoteUser": "vscode",
+  "postCreateCommand": "bash .devcontainer/post-create.sh --soft-fail"
+}
