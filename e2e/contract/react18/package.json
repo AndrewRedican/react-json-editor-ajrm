@@ -1,0 +1,12 @@
+{
+  "name": "contract-react18",
+  "private": true,
+  "description": "A consumer of react-json-editor-ajrm on React 18; the package under test is installed here by ../run.cjs",
+  "dependencies": {
+    "acorn": "8.19.2",
+    "jsdom": "24.1.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-test-renderer": "18.3.1"
+  }
+}

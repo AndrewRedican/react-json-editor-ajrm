@@ -3,3 +3,4 @@
 /example/node_modules/
 /example/dist/
 *.tgz
+/e2e/**/node_modules/

@@ -1,0 +1,71 @@
+/*
+ * Defects of the published package that a contract test demonstrates.
+ *
+ * A test names one with `knownDefect(id)` from harness.cjs. The test states what a consumer is
+ * entitled to; while the defect is present it is expected to fail.
+ *
+ *   issues   the issue numbers that report it, when there are any
+ *   fixedIn  null while no release has the fix. The commit that fixes the defect sets it to the
+ *            version that will carry the fix: from then on a packed candidate must pass the
+ *            test, and so must that version and every later one from the registry, while
+ *            older published versions are still expected to fail it.
+ */
+'use strict'
+
+module.exports = {
+  'es-tree-not-es-modules': {
+    summary: 'es/index.js and es/err.js import a CommonJS file, and relative imports in es/ carry no extension',
+    issues: [],
+    fixedIn: null,
+  },
+  'reset-loops': {
+    summary: 'with reset set, one valid edit re-renders until React stops it with "Maximum update depth exceeded"',
+    issues: [85],
+    fixedIn: null,
+  },
+  'change-on-refused-paste': {
+    summary: 'under viewOnly a paste is refused and onChange is called all the same',
+    issues: [],
+    fixedIn: null,
+  },
+  'explicit-undefined-throws': {
+    summary: 'colors or style passed as an explicit undefined throws from the constructor',
+    issues: [],
+    fixedIn: null,
+  },
+  'rerender-cancels-update': {
+    summary: 'a re-render of the parent inside the wait cancels the pending update, so onChange never fires for that edit',
+    issues: [],
+    fixedIn: null,
+  },
+  'properties-one-render-late': {
+    summary: 'a change to height, colors, style or theme shows one render after the one that brought it',
+    issues: [],
+    fixedIn: null,
+  },
+  'strict-mode-stops-updates': {
+    summary: 'under StrictMode in a development build, on a root made with createRoot, no edit reaches onChange',
+    issues: [218, 222],
+    fixedIn: null,
+  },
+  'strict-mode-leaves-interval': {
+    summary: 'under StrictMode in a development build an interval is still running after the editor is unmounted',
+    issues: [],
+    fixedIn: null,
+  },
+  'suspense-stops-updates': {
+    summary: 'on a root made with createRoot, once a sibling in the same Suspense boundary has suspended and resumed, no edit reaches onChange',
+    issues: [],
+    fixedIn: null,
+  },
+  'server-render-leaves-interval': {
+    summary: 'each render on the server leaves an interval running in the server process',
+    issues: [],
+    fixedIn: null,
+  },
+  'hydration-style-mismatch': {
+    summary: 'React 18 in a development build reports that the style of the content element differs from the server markup',
+    issues: [],
+    fixedIn: null,
+  },
+}
