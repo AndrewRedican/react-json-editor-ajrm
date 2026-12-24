@@ -16,9 +16,7 @@
   "scripts": {
     "contributors:add": "all-contributors add",
     "contributors:generate": "all-contributors generate",
-    "test": "npm run test:start && npm run test:clear",
-    "test:start": "cross-env NODE_ENV=test BABEL_ENV=modules:commonjs jest --updateSnapshot",
-    "test:clear": "del-cli test/__snapshots__",
+    "test": "cross-env NODE_ENV=test BABEL_ENV=modules:commonjs jest --ci",
     "test:watch": "cross-env NODE_ENV=test BABEL_ENV=modules:commonjs jest --watch",
     "test:coverage": "cross-env NODE_ENV=test BABEL_ENV=modules:commonjs jest --coverage",
     "test:release": "npm run build && npm pack ./dist",
