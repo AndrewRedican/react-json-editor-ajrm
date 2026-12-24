@@ -31,7 +31,8 @@
   "jest": {
     "verbose": true,
     "modulePathIgnorePatterns": [
-      "<rootDir>/dist/"
+      "<rootDir>/dist/",
+      "<rootDir>/_/"
     ],
     "transform": {
       "^.+\\.js$": "<rootDir>/test/jest.transform.js"
