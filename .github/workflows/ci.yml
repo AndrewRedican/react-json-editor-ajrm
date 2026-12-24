@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: install, audit, test, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The same Node as .devcontainer/devcontainer.json. It builds the same bytes as the
+      # Node 16 the last release was built on.
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      # Install scripts stay off: nothing in the development tree needs one to build or test.
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # Production dependencies only. The development tree is the 2018 toolchain, whose
+      # advisories leave with it; none of it is published.
+      - name: Audit what consumers install
+        run: npm audit --omit=dev
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: |
+          npm run build:commonjs
+          npm run build:es
+          npm run build:copy-files
