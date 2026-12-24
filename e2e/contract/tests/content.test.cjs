@@ -1,0 +1,143 @@
+/*
+ * Contract, section 4: the object passed to onChange and onBlur.
+ */
+'use strict'
+
+const assert = require('node:assert/strict')
+const { describe, test } = require('node:test')
+
+const harness = require('../lib/harness.cjs')
+const { flush, mountEditor, plain, setText } = harness
+
+harness.installDom()
+
+/** Mount with a placeholder, optionally replace the text, update once, and return what onChange received. */
+const valuesFor = ({ placeholder, text, props = {} }) => {
+  const changes = []
+  const editor = mountEditor({ placeholder, onChange: (values) => changes.push(values), ...props })
+  try {
+    if (text !== undefined) setText(editor.content, text)
+    flush(() => editor.instance.update())
+    assert.equal(changes.length, 1)
+    return changes[0]
+  } finally {
+    editor.unmount()
+  }
+}
+
+const sample = { name: 'editor', count: 3, ratio: -0.5, on: true, off: false, nothing: null, list: [1, 'two', { deep: [] }], 'two words': {} }
+
+describe('the content values of valid content', () => {
+  test('there are six keys, in this order', () => {
+    assert.deepEqual(Object.keys(valuesFor({ placeholder: sample })), ['plainText', 'markupText', 'json', 'jsObject', 'lines', 'error'])
+  })
+
+  test('jsObject is the parsed value', () => {
+    assert.deepEqual(valuesFor({ placeholder: sample }).jsObject, sample)
+  })
+
+  test('json is a strict JSON string of the content', () => {
+    const { json } = valuesFor({ placeholder: sample })
+    assert.equal(typeof json, 'string')
+    assert.deepEqual(JSON.parse(json), sample)
+    assert.equal(json, JSON.stringify(sample))
+  })
+
+  test('plainText is the content as text, with its line breaks and indentation', () => {
+    const { plainText } = valuesFor({ placeholder: { a: 1, b: ['x', true] } })
+    assert.equal(plain(plainText), "{\n  a: 1,\n  b: [\n    'x',\n    true\n  ]\n}")
+  })
+
+  test('in plainText the indentation the editor rendered is made of non-breaking spaces', () => {
+    const { plainText } = valuesFor({ placeholder: { a: 1, b: ['x', true] } })
+    const indent = '\u00a0\u00a0'
+    assert.equal(plainText, `{\n${indent}a: 1,\n${indent}b: [\n${indent}${indent}'x',\n${indent}${indent}true\n${indent}]\n}`)
+  })
+
+  test('plainText keeps the layout the text had when it was read', () => {
+    const values = valuesFor({ placeholder: { a: 1 }, text: '{ a: 2,   b: [ 3 ] }' })
+    assert.equal(values.plainText, '{ a: 2,   b: [ 3 ] }')
+    assert.deepEqual(values.jsObject, { a: 2, b: [3] })
+  })
+
+  test('markupText is an HTML string of span elements, one per token, with <br> between lines', () => {
+    const { markupText } = valuesFor({ placeholder: { a: 1 } })
+    assert.equal(typeof markupText, 'string')
+    const container = document.createElement('div')
+    container.innerHTML = markupText
+    assert.deepEqual(Array.from(container.children).map((child) => child.tagName), ['SPAN', 'BR', 'SPAN', 'SPAN', 'SPAN', 'BR', 'SPAN'])
+    assert.deepEqual(Array.from(container.querySelectorAll('span')).map((span) => span.textContent), ['{', 'a', ':', '1', '}'])
+  })
+
+  test('lines is one more than the number of lines rendered', () => {
+    assert.equal(valuesFor({ placeholder: { a: 1 } }).lines, 4)
+    assert.equal(valuesFor({ placeholder: [1, 2] }).lines, 5)
+    assert.equal(valuesFor({ placeholder: { a: { b: [] } } }).lines, 6)
+  })
+
+  test('error is false', () => {
+    assert.equal(valuesFor({ placeholder: sample }).error, false)
+  })
+
+  test('text typed as strict JSON is accepted', () => {
+    const values = valuesFor({ placeholder: {}, text: '{ "a": [1, "two", null], "b": { "c": false } }' })
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, { a: [1, 'two', null], b: { c: false } })
+    assert.equal(values.json, '{"a":[1,"two",null],"b":{"c":false}}')
+  })
+
+  test('text typed in the display syntax is accepted', () => {
+    const values = valuesFor({ placeholder: {}, text: "{ a: [1, 'two', null], b: { c: false } }" })
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, { a: [1, 'two', null], b: { c: false } })
+  })
+})
+
+describe('the content values of invalid content', () => {
+  const broken = () => valuesFor({ placeholder: { a: 1 }, text: '{\n  a: 1,\n  b: \n}' })
+
+  test('error has the keys token, line and reason', () => {
+    const { error } = broken()
+    assert.deepEqual(Object.keys(error), ['token', 'line', 'reason'])
+    assert.equal(typeof error.token, 'number')
+    assert.equal(typeof error.line, 'number')
+    assert.equal(typeof error.reason, 'string')
+  })
+
+  test('error.line is the line of the offending token, counted from 1', () => {
+    assert.equal(broken().error.line, 3)
+    assert.equal(valuesFor({ placeholder: {}, text: '{ a: }' }).error.line, 1)
+  })
+
+  test('error.token is the index of the offending token', () => {
+    const values = valuesFor({ placeholder: {}, text: '{ a: }' })
+    assert.equal(values.error.token, 3)
+  })
+
+  test('error.reason is a sentence from the locale', () => {
+    assert.equal(valuesFor({ placeholder: {}, text: '{ a: }' }).error.reason, 'A colon can only be followed by a value')
+    assert.equal(valuesFor({ placeholder: {}, text: '[1,,2]' }).error.reason, 'Trailing or leading commas in arrays and objects are not permitted')
+    assert.equal(valuesFor({ placeholder: {}, text: '{ a: 1' }).error.reason, "Open '{' curly brace is missing closing '}' curly brace")
+  })
+
+  test('jsObject is undefined', () => {
+    const values = broken()
+    assert.equal('jsObject' in values, true)
+    assert.equal(values.jsObject, undefined)
+  })
+
+  test('json is a string, partial up to the error', () => {
+    const values = valuesFor({ placeholder: {}, text: '{ a: }' })
+    assert.equal(values.json, '{"a"')
+  })
+
+  test('plainText is the text as it stands', () => {
+    assert.equal(broken().plainText, '{\n  a: 1,\n  b: \n}')
+  })
+
+  test('markupText marks the offending token with the type error', () => {
+    const container = document.createElement('div')
+    container.innerHTML = valuesFor({ placeholder: {}, text: '{ a: }' }).markupText
+    assert.deepEqual(Array.from(container.querySelectorAll('span[type="error"]')).map((span) => span.textContent), [':'])
+  })
+})
