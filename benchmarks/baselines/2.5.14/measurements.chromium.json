@@ -1,0 +1,532 @@
+{
+  "package": "2.5.14",
+  "kind": "published",
+  "entry": "es/index.js",
+  "react": {
+    "16": "16.14.0",
+    "17": "17.0.2",
+    "18": "18.3.1",
+    "19": "19.3.1"
+  },
+  "browsers": {
+    "chromium": "161.0.8219.4"
+  },
+  "measuredOn": {
+    "major": "18",
+    "react": "18.3.1",
+    "root": "concurrent"
+  },
+  "measurements": {
+    "accessibility": {
+      "contentElement": {
+        "element": "span",
+        "attributes": {
+          "id": "editor",
+          "contenteditable": "true",
+          "autocomplete": "off",
+          "autocorrect": "off",
+          "autocapitalize": "off",
+          "spellcheck": "false"
+        }
+      },
+      "rolesAndNames": [
+        "- img",
+        "- img",
+        "- text: \"1 2 3 4 5 { key: 'string', number: 1, primitive: true }\""
+      ],
+      "exposedByChromium": {
+        "role": "generic",
+        "name": "",
+        "editable": "richtext",
+        "focusable": true
+      },
+      "statusIcons": {
+        "count": 2,
+        "named": 0
+      },
+      "keyboard": {
+        "tabReachesTheEditor": true,
+        "tabLeavesIt": false,
+        "shiftTabLeavesIt": false,
+        "escapeThenTabLeavesIt": false
+      },
+      "error": {
+        "messageElement": "p",
+        "messageRole": null,
+        "messageLive": null,
+        "contentInvalid": null,
+        "contentDescribedBy": null
+      },
+      "contrast": {
+        "dark_vscode_tribute": {
+          "symbol": {
+            "text": "rgb(212, 212, 212)",
+            "behind": "rgb(30, 30, 30)",
+            "ratio": 11.2
+          },
+          "key": {
+            "text": "rgb(156, 220, 254)",
+            "behind": "rgb(30, 30, 30)",
+            "ratio": 11.2
+          },
+          "colon": {
+            "text": "rgb(73, 184, 247)",
+            "behind": "rgb(30, 30, 30)",
+            "ratio": 7.5
+          },
+          "string": {
+            "text": "rgb(206, 132, 83)",
+            "behind": "rgb(30, 30, 30)",
+            "ratio": 5.6
+          },
+          "number": {
+            "text": "rgb(181, 206, 159)",
+            "behind": "rgb(30, 30, 30)",
+            "ratio": 9.8
+          },
+          "primitive": {
+            "text": "rgb(99, 146, 198)",
+            "behind": "rgb(30, 30, 30)",
+            "ratio": 5.1
+          },
+          "line number": {
+            "text": "rgb(212, 212, 212)",
+            "behind": "rgb(30, 30, 30)",
+            "ratio": 11.2
+          },
+          "line number of the error": {
+            "text": "rgb(255, 0, 0)",
+            "behind": "rgb(30, 30, 30)",
+            "ratio": 4.2
+          },
+          "error message": {
+            "text": "rgb(255, 0, 0)",
+            "behind": "rgb(30, 30, 30)",
+            "ratio": 4.2
+          }
+        },
+        "light_mitsuketa_tribute": {
+          "symbol": {
+            "text": "rgb(212, 212, 212)",
+            "behind": "rgb(252, 253, 253)",
+            "ratio": 1.5
+          },
+          "key": {
+            "text": "rgb(89, 165, 216)",
+            "behind": "rgb(252, 253, 253)",
+            "ratio": 2.6
+          },
+          "colon": {
+            "text": "rgb(73, 184, 247)",
+            "behind": "rgb(252, 253, 253)",
+            "ratio": 2.2
+          },
+          "string": {
+            "text": "rgb(250, 121, 33)",
+            "behind": "rgb(252, 253, 253)",
+            "ratio": 2.6
+          },
+          "number": {
+            "text": "rgb(112, 206, 53)",
+            "behind": "rgb(252, 253, 253)",
+            "ratio": 1.9
+          },
+          "primitive": {
+            "text": "rgb(56, 111, 164)",
+            "behind": "rgb(252, 253, 253)",
+            "ratio": 5.2
+          },
+          "line number": {
+            "text": "rgb(212, 212, 212)",
+            "behind": "rgb(252, 253, 253)",
+            "ratio": 1.5
+          },
+          "line number of the error": {
+            "text": "rgb(255, 0, 0)",
+            "behind": "rgb(252, 253, 253)",
+            "ratio": 3.9
+          },
+          "error message": {
+            "text": "rgb(255, 0, 0)",
+            "behind": "rgb(254, 236, 235)",
+            "ratio": 3.5
+          }
+        }
+      }
+    },
+    "editing": {
+      "tabInsideString": "'valu[nbsp] ",
+      "twoSpacesTyped": "'valua[nbsp] b",
+      "enterThenText": [
+        "span.string \"'value'\"",
+        "span.symbol \",[lf]\"",
+        "#text \"x\""
+      ],
+      "threeLinesInserted": [
+        "#text \"{\"",
+        "#text \"[lf]\"",
+        "#text \"\"a\": 1\"",
+        "#text \"[lf]\"",
+        "#text \"}\""
+      ],
+      "threeLinesInsertedWindows": [
+        "#text \"{\"",
+        "#text \"[lf]\"",
+        "#text \"\"a\": 1\"",
+        "#text \"[lf]\"",
+        "#text \"}\""
+      ],
+      "copyOfTheContent": {
+        "flavours": [
+          "text/html",
+          "text/plain"
+        ],
+        "text": "{[lf]  name: 'value',[lf]  count: 12[lf]}"
+      },
+      "contentHoldsNonBreakingSpaces": true,
+      "boldOverTheContent": [
+        "b"
+      ],
+      "dropAtTheEndOfALine": "span with style",
+      "caretAfterAnUpdate": "after \"\""
+    },
+    "memory-00100": {
+      "lines": 100,
+      "markupCharacters": 23205,
+      "textCharacters": 1144,
+      "afterMount": {
+        "heapMb": 0.8,
+        "domNodes": 2263
+      },
+      "afterOneUpdate": {
+        "heapMb": 1.5,
+        "domNodes": 2269
+      }
+    },
+    "memory-01000": {
+      "lines": 1000,
+      "markupCharacters": 237261,
+      "textCharacters": 12142,
+      "afterMount": {
+        "heapMb": 3.6,
+        "domNodes": 22423
+      },
+      "afterOneUpdate": {
+        "heapMb": 5.4,
+        "domNodes": 22429
+      }
+    },
+    "memory-10000": {
+      "lines": 10000,
+      "markupCharacters": 2385057,
+      "textCharacters": 125740,
+      "afterMount": {
+        "heapMb": 22.6,
+        "domNodes": 224023
+      },
+      "afterOneUpdate": {
+        "heapMb": 33.4,
+        "domNodes": 224029
+      }
+    },
+    "memory-50000": {
+      "lines": 50000,
+      "markupCharacters": 11945057,
+      "textCharacters": 637740,
+      "afterMount": {
+        "heapMb": 140.7,
+        "domNodes": 1120023
+      },
+      "afterOneUpdate": {
+        "heapMb": 159.3,
+        "domNodes": 1120029
+      }
+    },
+    "performance-00100": {
+      "lines": 100,
+      "nodes": 531,
+      "markupBytes": 23205,
+      "repetitions": {
+        "keys": 5,
+        "update": 5
+      },
+      "patienceSeconds": 300,
+      "unfinished": [],
+      "machine": {
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "cores": 4,
+        "memoryGb": 16,
+        "platform": "Linux 6.8.0-1073-azure"
+      },
+      "milliseconds": {
+        "mountToPaint": 13.7,
+        "mountScript": 3.5,
+        "keyToPaint": 6.2,
+        "keyToChange": 1062.1,
+        "updateBlocked": 3.3,
+        "updateToPaint": 7.4
+      },
+      "samples": {
+        "mountToPaint": [
+          20.8,
+          10,
+          12.1,
+          15.7,
+          13.7
+        ],
+        "keyToPaint": [
+          [
+            18.1,
+            14.1,
+            12.2
+          ],
+          [
+            3.5,
+            5.4,
+            6.2
+          ],
+          [
+            6.2,
+            6.5,
+            3.7
+          ],
+          [
+            19.1,
+            17.1,
+            12.5
+          ],
+          [
+            6.1,
+            5.5,
+            2.9
+          ]
+        ],
+        "keyToChange": [
+          1062.1,
+          1070.1,
+          1061.9,
+          1061.9,
+          1070.7
+        ],
+        "updateBlocked": [
+          3.9,
+          2.7,
+          3.3,
+          3,
+          4.1
+        ],
+        "updateToPaint": [
+          6.8,
+          7.6,
+          8.3,
+          7.4,
+          6.1
+        ]
+      }
+    },
+    "performance-01000": {
+      "lines": 1000,
+      "nodes": 5391,
+      "markupBytes": 237261,
+      "repetitions": {
+        "keys": 5,
+        "update": 5
+      },
+      "patienceSeconds": 300,
+      "unfinished": [],
+      "machine": {
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "cores": 4,
+        "memoryGb": 16,
+        "platform": "Linux 6.8.0-1073-azure"
+      },
+      "milliseconds": {
+        "mountToPaint": 39.3,
+        "mountScript": 15,
+        "keyToPaint": 16.8,
+        "keyToChange": 1055,
+        "updateBlocked": 24.4,
+        "updateToPaint": 38.9
+      },
+      "samples": {
+        "mountToPaint": [
+          52.5,
+          39.3,
+          40,
+          36.9,
+          34
+        ],
+        "keyToPaint": [
+          [
+            16.9,
+            35.6,
+            14.8
+          ],
+          [
+            41.5,
+            14.5,
+            13.6
+          ],
+          [
+            17.5,
+            22.1,
+            14.5
+          ],
+          [
+            16.8,
+            17.9,
+            13.1
+          ],
+          [
+            14.6,
+            45.4,
+            12.9
+          ]
+        ],
+        "keyToChange": [
+          1078.8,
+          1034.7,
+          1055,
+          1067.9,
+          1041.5
+        ],
+        "updateBlocked": [
+          34.1,
+          24.4,
+          24.2,
+          21.5,
+          25.9
+        ],
+        "updateToPaint": [
+          47.5,
+          37.7,
+          38.9,
+          34.7,
+          62.3
+        ]
+      }
+    },
+    "performance-10000": {
+      "lines": 10000,
+      "nodes": 53991,
+      "markupBytes": 2385057,
+      "repetitions": {
+        "keys": 3,
+        "update": 3
+      },
+      "patienceSeconds": 300,
+      "unfinished": [],
+      "machine": {
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "cores": 4,
+        "memoryGb": 16,
+        "platform": "Linux 6.8.0-1073-azure"
+      },
+      "milliseconds": {
+        "mountToPaint": 431.8,
+        "mountScript": 217.9,
+        "keyToPaint": 128.3,
+        "keyToChange": 4659.6,
+        "updateBlocked": 3658.1,
+        "updateToPaint": 3973.5
+      },
+      "samples": {
+        "mountToPaint": [
+          493.6,
+          431.8,
+          414.6
+        ],
+        "keyToPaint": [
+          [
+            129.6,
+            128.5,
+            122.5
+          ],
+          [
+            121.3,
+            109.2,
+            117.4
+          ],
+          [
+            133.8,
+            152.5,
+            128.3
+          ]
+        ],
+        "keyToChange": [
+          4675.7,
+          4659.6,
+          3459
+        ],
+        "updateBlocked": [
+          3666.7,
+          3658.1,
+          2457.5
+        ],
+        "updateToPaint": [
+          3973.5,
+          3981.4,
+          2766.9
+        ]
+      }
+    },
+    "performance-50000": {
+      "lines": 50000,
+      "nodes": 269991,
+      "markupBytes": 11945057,
+      "repetitions": {
+        "keys": 3,
+        "update": 1
+      },
+      "patienceSeconds": 300,
+      "unfinished": [],
+      "machine": {
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "cores": 4,
+        "memoryGb": 16,
+        "platform": "Linux 6.8.0-1073-azure"
+      },
+      "milliseconds": {
+        "mountToPaint": 4973.1,
+        "mountScript": 3849.1,
+        "keyToPaint": 723.8,
+        "keyToChange": 116208.9,
+        "updateBlocked": 114586.7,
+        "updateToPaint": 117078.1
+      },
+      "samples": {
+        "mountToPaint": [
+          4973.1,
+          4725.3,
+          5445
+        ],
+        "keyToPaint": [
+          [
+            723.8,
+            724.5,
+            618.6
+          ],
+          [
+            757.5,
+            658.1,
+            1001.9
+          ],
+          [
+            713.7,
+            688.9,
+            1260.5
+          ]
+        ],
+        "keyToChange": [
+          116208.9
+        ],
+        "updateBlocked": [
+          114586.7
+        ],
+        "updateToPaint": [
+          117078.1
+        ]
+      }
+    }
+  }
+}
