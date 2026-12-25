@@ -114,6 +114,7 @@ jobs:
           npm run test:corpus
           npm run test:ledger
           npm run test:release-guard
+          npm run test:bundle-size
           npm run test:audit
 
       - name: Build
@@ -156,6 +157,11 @@ jobs:
 
       - name: Run the browser suite on the tarball
         run: npm run browser -- --package "$RUNNER_TEMP"/release/react-json-editor-ajrm-*.tgz
+
+      # What the two imports of the README cost a consumer, held to the size recorded for the
+      # last release before the restoration. The numbers go into the run's summary.
+      - name: Measure the bundle of the documented imports
+        run: npm run bundle-size -- --package "$RUNNER_TEMP"/release/react-json-editor-ajrm-*.tgz | tee "$RUNNER_TEMP/release/bundle-size.md" >> "$GITHUB_STEP_SUMMARY"
 
       # What the release notes must account for: every file and manifest field that differs
       # from what consumers have today.
