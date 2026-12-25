@@ -10,7 +10,8 @@
       "issues": [117, 167],
       "release": "2.5.16",
       "test": "e2e/contract/tests/content.test.cjs",
-      "cases": ["second-root-opened", "conformance-n_structure_double_array", "generated-184-damaged"]
+      "cases": ["second-root-opened", "conformance-n_structure_double_array", "generated-184-damaged"],
+      "pins": ["contract:bracket-after-closed-throws"]
     }
   ]
 }

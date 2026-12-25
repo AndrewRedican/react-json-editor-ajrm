@@ -56,11 +56,15 @@ In the commit that makes the fix:
    | `reason` | Why the old behaviour was wrong |
    | `issues` | The numbers of the issues it answers |
    | `release` | The first version with the new behaviour |
-   | `test` | The test that pins the new behaviour |
-   | `cases` | The ids of the corpus cases that differ because of it. A case belongs to one entry |
+   | `test` | The file of the test that pins the new behaviour |
+   | `cases` | The ids of the corpus cases that differ because of it. A case belongs to one entry. Empty when the corpus cannot show the change |
+   | `pins` | Optional, and required when `cases` is empty: the tests that failed before the change and pass since, each as `contract:<id>` or `browser:<id>`. The id is a key of that suite's `lib/defects.cjs`, whose `fixedIn` the same commit sets to the entry's `release`. A test belongs to one entry |
 
 3. `npm run differential -- --render` writes `INTENTIONAL-DELTAS.md` again.
 4. If the corpus has no case that shows the change, add one to `corpus/issues.cjs` first.
+5. If the corpus cannot show it, because it is about typing, the caret, a paste, a mount or
+   timing, leave `cases` empty and name in `pins` the contract or browser test that does.
 
 `npm run test:ledger` checks that the ledger is well formed, that it names only cases the
-corpus has, and that the Markdown view is the one it renders to.
+corpus has and only tests the suites have, each fixed in the release of its entry, and that
+the Markdown view is the one it renders to.

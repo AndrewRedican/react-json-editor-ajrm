@@ -11,7 +11,8 @@ const fs = require('node:fs')
 const { test } = require('node:test')
 
 const { cases } = require('../corpus/index.cjs')
-const { check, ledgerFile, read, render, validate, viewFile } = require('./ledger.cjs')
+const suites = { contract: require('../../e2e/contract/lib/defects.cjs'), browser: require('../../e2e/browser/lib/defects.cjs') }
+const { check, ledgerFile, read, render, unpinned, validate, viewFile } = require('./ledger.cjs')
 
 const entry = (overrides = {}) => ({
   id: 'exponent-accepted',
@@ -32,12 +33,58 @@ test('the committed ledger is well formed and names only cases the corpus has', 
   for (const one of ledger.deltas) for (const id of one.cases) assert.ok(ids.has(id), `${one.id} names ${id}`)
 })
 
+test('the committed ledger names only tests the suites have, each fixed in the release of its entry', () => {
+  assert.deepEqual(unpinned(read(ledgerFile), suites), [])
+})
+
 test('the committed Markdown view is what the ledger renders to', () => {
   assert.equal(fs.readFileSync(viewFile, 'utf8'), render(read(ledgerFile)))
 })
 
 test('a well formed entry is accepted', () => {
   assert.deepEqual(validate({ oracle: '2.5.14', deltas: [entry()] }), [])
+})
+
+/** A change the corpus cannot show: only a test of a suite pins it. */
+const pinned = (overrides = {}) =>
+  entry({ id: 'caret-kept', test: 'e2e/browser/tests/caret.spec.cjs', cases: [], pins: ['browser:caret-lost-on-update'], ...overrides })
+
+test('an entry that names a contract or a browser test in place of a corpus case is accepted', () => {
+  assert.deepEqual(validate({ oracle: '2.5.14', deltas: [pinned()] }), [])
+  assert.deepEqual(validate({ oracle: '2.5.14', deltas: [pinned({ pins: ['contract:strict-mode-stops-updates'] })] }), [])
+  assert.deepEqual(validate({ oracle: '2.5.14', deltas: [entry({ pins: ['contract:bracket-after-closed-throws'] })] }), [])
+})
+
+test('an entry that names neither a case nor a test, or a test in another shape, is refused', () => {
+  const refused = (overrides) => validate({ oracle: '2.5.14', deltas: [pinned(overrides)] }).length > 0
+  assert.ok(refused({ pins: [] }))
+  assert.ok(refused({ pins: undefined }))
+  assert.ok(refused({ pins: 'browser:caret-lost-on-update' }))
+  assert.ok(refused({ pins: ['caret-lost-on-update'] }))
+  assert.ok(refused({ pins: ['jest:caret-lost-on-update'] }))
+  assert.ok(refused({ pins: ['browser:'] }))
+  assert.ok(refused({ cases: undefined }))
+})
+
+test('two entries may not share a test', () => {
+  assert.equal(validate({ oracle: '2.5.14', deltas: [pinned(), pinned({ id: 'other' })] }).length, 1)
+  assert.deepEqual(validate({ oracle: '2.5.14', deltas: [pinned(), pinned({ id: 'other', pins: ['contract:caret-lost-on-update'] })] }), [])
+})
+
+test('a named test must be a defect of its suite that is fixed in the release of the entry', () => {
+  const registry = (fixedIn) => ({ contract: {}, browser: { 'caret-lost-on-update': { fixedIn } } })
+  assert.deepEqual(unpinned({ deltas: [pinned()] }, registry('2.5.16')), [])
+  assert.match(unpinned({ deltas: [pinned()] }, registry(null))[0], /"browser:caret-lost-on-update" is not fixed/)
+  assert.match(unpinned({ deltas: [pinned()] }, registry('2.5.17'))[0], /the release is 2\.5\.16, and .* is fixed in 2\.5\.17/)
+  assert.match(
+    unpinned({ deltas: [pinned({ pins: ['contract:caret-lost-on-update'] })] }, registry('2.5.16'))[0],
+    /the contract suite has no defect/
+  )
+  assert.deepEqual(unpinned({ deltas: [entry()] }, registry(null)), [])
+})
+
+test('an entry without a corpus case claims no difference and is never stale', () => {
+  assert.deepEqual(check(['exponent'], { deltas: [pinned()] }), { listed: [], unlisted: ['exponent'], stale: [] })
 })
 
 test('an entry with a field missing, empty, unknown or of the wrong kind is refused', () => {
@@ -90,4 +137,12 @@ test('the view groups the entries by release and escapes what would break a tabl
   assert.match(view, /^## 2\.6\.0$/m)
   assert.match(view, /a \\\| b<br>c/)
   assert.match(view, /#141/)
+})
+
+test('the view names the tests of an entry after the file of its test', () => {
+  const view = render({ oracle: '2.5.14', deltas: [pinned({ pins: ['browser:caret-lost-on-update', 'browser:caret-lost-after-paste'] })] })
+  assert.match(
+    view,
+    /\| `e2e\/browser\/tests\/caret\.spec\.cjs`<br>`browser:caret-lost-on-update`<br>`browser:caret-lost-after-paste` \|$/m
+  )
 })

@@ -13,8 +13,12 @@
  *   reason   why the old behaviour was wrong
  *   issues   the numbers of the issues it answers
  *   release  the first version with the new behaviour
- *   test     the test that pins the new behaviour
- *   cases    the ids of the corpus cases whose observations differ because of it
+ *   test     the file of the test that pins the new behaviour
+ *   cases    the ids of the corpus cases whose observations differ because of it; empty when
+ *            the corpus cannot show the change: typing, the caret, a paste, timing
+ *   pins     optional, and required when `cases` is empty: the tests that failed before the
+ *            change and pass since, each as `contract:<id>` or `browser:<id>`, the id being a
+ *            key of lib/defects.cjs in that suite, whose `fixedIn` is the entry's release
  */
 'use strict'
 
@@ -25,6 +29,7 @@ const ledgerFile = path.join(__dirname, '..', 'intentional-deltas.json')
 const viewFile = path.join(__dirname, '..', 'INTENTIONAL-DELTAS.md')
 
 const textFields = ['id', 'input', 'before', 'after', 'reason', 'release', 'test']
+const pinShape = /^(contract|browser):([a-z0-9]+(?:-[a-z0-9]+)*)$/
 
 /** Read the ledger and refuse one that is not well formed. */
 function read(file = ledgerFile) {
@@ -47,17 +52,47 @@ function validate(ledger) {
       if (typeof entry[field] !== 'string' || entry[field].trim() === '') problems.push(`${name}: "${field}" must be a text`)
     if (!Array.isArray(entry.issues) || !entry.issues.every((number) => Number.isInteger(number) && number > 0))
       problems.push(`${name}: "issues" must be a list of issue numbers`)
-    if (!Array.isArray(entry.cases) || entry.cases.length === 0 || !entry.cases.every((id) => typeof id === 'string'))
-      problems.push(`${name}: "cases" must name at least one corpus case`)
+    const pins = entry.pins === undefined ? [] : entry.pins
+    if (!Array.isArray(entry.cases) || !entry.cases.every((id) => typeof id === 'string'))
+      problems.push(`${name}: "cases" must be a list of corpus cases`)
+    if (!Array.isArray(pins) || !pins.every((pin) => typeof pin === 'string' && pinShape.test(pin)))
+      problems.push(`${name}: "pins" must be a list of tests, each as contract:<id> or browser:<id>`)
+    else if (Array.isArray(entry.cases) && entry.cases.length + pins.length === 0)
+      problems.push(`${name}: name at least one corpus case in "cases", or one test in "pins"`)
     if (ids.has(entry.id)) problems.push(`${name}: the id is used twice`)
     ids.add(entry.id)
     for (const id of Array.isArray(entry.cases) ? entry.cases : []) {
       if (claimed.has(id)) problems.push(`${name}: the case "${id}" is already claimed by "${claimed.get(id)}"`)
       claimed.set(id, entry.id)
     }
+    for (const pin of Array.isArray(pins) ? pins : []) {
+      if (claimed.has(pin)) problems.push(`${name}: the test "${pin}" is already claimed by "${claimed.get(pin)}"`)
+      claimed.set(pin, entry.id)
+    }
     for (const key of Object.keys(entry))
-      if (![...textFields, 'issues', 'cases'].includes(key)) problems.push(`${name}: unknown field "${key}"`)
+      if (![...textFields, 'issues', 'cases', 'pins'].includes(key)) problems.push(`${name}: unknown field "${key}"`)
   })
+  return problems
+}
+
+/**
+ * What is wrong with the tests a ledger names in "pins", as sentences; empty when nothing is.
+ *
+ * @param {object} ledger A ledger that `validate` accepts.
+ * @param {object} suites The defects of each suite, by its name: the lib/defects.cjs of `contract` and of `browser`.
+ */
+function unpinned(ledger, suites) {
+  const problems = []
+  for (const entry of ledger.deltas)
+    for (const pin of entry.pins || []) {
+      const [, suite, id] = pinShape.exec(pin)
+      const defect = suites[suite][id]
+      if (!defect) problems.push(`"${entry.id}": the ${suite} suite has no defect "${id}"`)
+      else if (defect.fixedIn !== entry.release)
+        problems.push(
+          `"${entry.id}": the release is ${entry.release}, and "${pin}" is ${defect.fixedIn === null ? 'not fixed' : `fixed in ${defect.fixedIn}`}`
+        )
+    }
   return problems
 }
 
@@ -100,8 +135,9 @@ function render(ledger) {
     lines.push('| Change | Input | Before | After | Why | Issues | Test |', '| --- | --- | --- | --- | --- | --- | --- |')
     for (const entry of ledger.deltas.filter((one) => one.release === release)) {
       const issues = entry.issues.map((number) => `#${number}`).join(', ') || 'none'
+      const tests = [entry.test, ...(entry.pins || [])].map((name) => `\`${name}\``).join('<br>')
       lines.push(
-        `| \`${entry.id}\` | ${cell(entry.input)} | ${cell(entry.before)} | ${cell(entry.after)} | ${cell(entry.reason)} | ${issues} | \`${entry.test}\` |`
+        `| \`${entry.id}\` | ${cell(entry.input)} | ${cell(entry.before)} | ${cell(entry.after)} | ${cell(entry.reason)} | ${issues} | ${tests} |`
       )
     }
     lines.push('')
@@ -109,4 +145,4 @@ function render(ledger) {
   return `${lines.join('\n').trimEnd()}\n`
 }
 
-module.exports = { check, ledgerFile, read, render, validate, viewFile }
+module.exports = { check, ledgerFile, read, render, unpinned, validate, viewFile }
