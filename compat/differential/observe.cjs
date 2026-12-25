@@ -49,7 +49,8 @@ function observe(one) {
   const boundary = harness.errorBoundary()
   let editor = null
   try {
-    const props = { onChange: (reported) => changes.push(reported) }
+    // Versions before 2.5.2 refuse to mount without an `id`; it is given so that they can be observed too.
+    const props = { id: 'observed', onChange: (reported) => changes.push(reported) }
     if (one.kind === 'value') props.placeholder = one.input
     editor = harness.mountEditor(props, { wrap: boundary.wrap })
     if (one.kind === 'value' && editor.content) {
