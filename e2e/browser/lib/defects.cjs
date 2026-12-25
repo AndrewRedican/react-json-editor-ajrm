@@ -69,4 +69,9 @@ module.exports = {
     issues: [],
     fixedIn: null,
   },
+  'global-document-in-other-window': {
+    summary: 'rendered through a portal into another window, Tab and paste insert nothing and the caret is not put back, because the page\'s own document and selection are used',
+    issues: [159],
+    fixedIn: null,
+  },
 }
