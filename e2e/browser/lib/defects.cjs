@@ -89,4 +89,14 @@ module.exports = {
     issues: [],
     fixedIn: null,
   },
+  'colours-need-inline-style': {
+    summary: 'the colour of a token is a style attribute in markup, which a content policy without inline styles refuses',
+    issues: [],
+    fixedIn: null,
+  },
+  'markup-assigned-as-string': {
+    summary: 'the content is assigned as a string of markup, which a page that requires trusted types refuses, so the editor does not render',
+    issues: [],
+    fixedIn: null,
+  },
 }
