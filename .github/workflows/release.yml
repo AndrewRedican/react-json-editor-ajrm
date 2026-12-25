@@ -75,7 +75,8 @@ jobs:
 
       # Before anything is built: no dist-tag, a version the registry has, a prerelease on a
       # stable tag, a stable version on a prerelease tag, a stable version that names no
-      # prerelease to equal. See scripts/release-guard.cjs.
+      # prerelease to equal, a stable version the changelog has no section for. See
+      # scripts/release-guard.cjs.
       - name: Refuse a release that must not happen
         run: |
           arguments=(--version "$VERSION" --tag "$TAG")
