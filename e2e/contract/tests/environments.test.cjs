@@ -37,6 +37,10 @@ const english = load('/locale/en').default
 
 const strict = (element) => React.createElement(React.StrictMode, null, element)
 
+// React 16.2, the oldest the manifest admits, has neither.
+const withoutStrictMode = React.StrictMode ? false : 'this React has no StrictMode'
+const withoutSuspense = React.Suspense ? false : 'this React has no Suspense'
+
 /** Stop the intervals that were started since `before` was taken, so that a leak ends with its test. */
 function stopIntervalsSince(before) {
   for (const handle of Array.from(liveIntervals)) if (!before.has(handle)) clearInterval(handle)
@@ -71,7 +75,7 @@ describe('under StrictMode', () => {
   for (const root of roots) {
     const stops = knownDefect('strict-mode-stops-updates', root === 'concurrent' && mode === 'development')
 
-    test(`an edit still reaches onChange (${root} root)`, { expectFailure: stops }, (context) => {
+    test(`an edit still reaches onChange (${root} root)`, { expectFailure: stops, skip: withoutStrictMode }, (context) => {
       context.mock.timers.enable({ apis: ['setInterval', 'Date'] })
       const changes = []
       const editor = mountEditor({ placeholder: { a: 1 }, onChange: (values) => changes.push(values) }, { root, wrap: strict })
@@ -85,7 +89,7 @@ describe('under StrictMode', () => {
 
     test(
       `no interval is left after unmounting (${root} root)`,
-      { expectFailure: knownDefect('strict-mode-leaves-interval', mode === 'development') },
+      { expectFailure: knownDefect('strict-mode-leaves-interval', mode === 'development'), skip: withoutStrictMode },
       () => {
         const before = new Set(liveIntervals)
         try {
@@ -106,7 +110,7 @@ describe('inside a Suspense boundary', () => {
 
     test(
       `an edit still reaches onChange after a sibling suspended and resumed (${root} root)`,
-      { expectFailure: stops },
+      { expectFailure: stops, skip: withoutSuspense },
       async (context) => {
         context.mock.timers.enable({ apis: ['setInterval', 'Date'] })
         const changes = []

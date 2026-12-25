@@ -1,0 +1,13 @@
+{
+  "name": "contract-react16.2",
+  "private": true,
+  "description": "A consumer of react-json-editor-ajrm on the oldest versions its manifest admits: React 16.2.0 and @babel/runtime 7.0.0-rc.0; the package under test is installed here by ../run.cjs",
+  "dependencies": {
+    "@babel/runtime": "7.0.0-rc.0",
+    "acorn": "8.19.2",
+    "jsdom": "24.1.3",
+    "react": "16.2.0",
+    "react-dom": "16.2.0",
+    "react-test-renderer": "16.2.0"
+  }
+}
