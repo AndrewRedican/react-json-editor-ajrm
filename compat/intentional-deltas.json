@@ -1,4 +1,16 @@
 {
   "oracle": "2.5.14",
-  "deltas": []
+  "deltas": [
+    {
+      "id": "bracket-after-closed-reported",
+      "input": "a text in which an opening bracket comes straight after a closing one, such as {a: 1}{ or [][]",
+      "before": "the update throws \"Cannot read properties of undefined (reading 'string')\", then and on every later update, and nothing is reported",
+      "after": "the error \"'}' token cannot be followed by '{' token(s)\" is reported at the second bracket, with the closing bracket that precedes it named",
+      "reason": "the message was built by using a boolean as the position of the preceding token",
+      "issues": [117, 167],
+      "release": "2.5.16",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": ["second-root-opened", "conformance-n_structure_double_array", "generated-184-damaged"]
+    }
+  ]
 }

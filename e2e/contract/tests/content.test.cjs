@@ -7,7 +7,7 @@ const assert = require('node:assert/strict')
 const { describe, test } = require('node:test')
 
 const harness = require('../lib/harness.cjs')
-const { flush, mountEditor, plain, setText } = harness
+const { flush, knownDefect, mountEditor, plain, setText } = harness
 
 harness.installDom()
 
@@ -137,6 +137,18 @@ describe('the content values of invalid content', () => {
     )
     assert.equal(valuesFor({ placeholder: {}, text: '{ a: 1' }).error.reason, "Open '{' curly brace is missing closing '}' curly brace")
   })
+
+  test(
+    'a bracket opened straight after one was closed is reported, not thrown',
+    { expectFailure: knownDefect('bracket-after-closed-throws') },
+    () => {
+      const second = valuesFor({ placeholder: {}, text: '{a: 1}{' }).error
+      assert.equal(second.reason, "'}' token cannot be followed by '{' token(s)")
+      assert.equal(second.line, 1)
+      assert.equal(valuesFor({ placeholder: {}, text: '[{}[]]' }).error.reason, "'}' token cannot be followed by '[' token(s)")
+      assert.equal(valuesFor({ placeholder: {}, text: '[[]\n{}]' }).error.reason, "']' token cannot be followed by '{' token(s)")
+    }
+  )
 
   test('jsObject is undefined', () => {
     const values = broken()
