@@ -25,6 +25,7 @@
     "test:ledger": "node --test compat/differential/ledger.test.cjs",
     "test:release-guard": "node --test scripts/release-guard.test.cjs",
     "test:audit": "node --test scripts/audit.test.cjs",
+    "typecheck": "tsc --noEmit --project tsconfig.json",
     "contract": "node e2e/contract/run.cjs",
     "browser": "node e2e/browser/run.cjs",
     "packaging": "node e2e/packaging/run.cjs",
