@@ -1,0 +1,22 @@
+{
+  "name": "fixture-rollup-commonjs-react18",
+  "private": true,
+  "description": "Rollup with the node-resolve and commonjs plugins, React 18 with createRoot",
+  "scripts": {
+    "build": "rollup --config rollup.config.mjs"
+  },
+  "fixture": {
+    "kind": "bundle",
+    "bundle": "dist/main.js"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "29.1.2",
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "@rollup/plugin-replace": "6.1.0",
+    "rollup": "5.2.1"
+  }
+}

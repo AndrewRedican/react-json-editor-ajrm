@@ -1,0 +1,19 @@
+{
+  "name": "fixture-esbuild-react19",
+  "private": true,
+  "description": "esbuild, bundled and minified for the browser, React 19 with createRoot",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/main.js"
+  },
+  "fixture": {
+    "kind": "bundle",
+    "bundle": "dist/main.js"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

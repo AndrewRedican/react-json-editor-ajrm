@@ -1,0 +1,21 @@
+{
+  "name": "fixture-vitest-react19",
+  "private": true,
+  "type": "module",
+  "description": "Vitest with jsdom, ES module imports; fake timers drive the wait after a key; React 19",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "fixture": {
+    "kind": "command",
+    "command": "test"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0",
+    "vitest": "5.1.2"
+  }
+}

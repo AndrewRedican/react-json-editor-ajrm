@@ -1,0 +1,19 @@
+{
+  "name": "fixture-vite-react18",
+  "private": true,
+  "description": "Vite, an application built from index.html, React 18 with createRoot",
+  "scripts": {
+    "build": "vite build"
+  },
+  "fixture": {
+    "kind": "bundle",
+    "bundle": "dist/main.js"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}

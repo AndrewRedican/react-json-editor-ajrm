@@ -1,0 +1,8 @@
+{
+  "name": "packaging-fixtures",
+  "private": true,
+  "description": "What the packaging runner itself needs: a DOM to load a built bundle into. Each fixture has its own manifest.",
+  "devDependencies": {
+    "jsdom": "31.3.0"
+  }
+}

@@ -24,6 +24,7 @@
     "test:ledger": "node --test compat/differential/ledger.test.cjs",
     "contract": "node e2e/contract/run.cjs",
     "browser": "node e2e/browser/run.cjs",
+    "packaging": "node e2e/packaging/run.cjs",
     "differential": "node compat/differential/run.cjs",
     "reproduction": "node scripts/check-reproduction.cjs",
     "test:release": "npm run build && npm pack ./dist",
@@ -38,7 +39,8 @@
     "modulePathIgnorePatterns": [
       "<rootDir>/dist/",
       "<rootDir>/_/",
-      "<rootDir>/.claude/"
+      "<rootDir>/.claude/",
+      "<rootDir>/e2e/packaging/"
     ],
     "transform": {
       "^.+\\.js$": "<rootDir>/test/jest.transform.js"

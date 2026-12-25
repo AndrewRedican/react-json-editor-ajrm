@@ -1,0 +1,24 @@
+{
+  "name": "fixture-jest-react18",
+  "private": true,
+  "description": "Jest with jsdom, CommonJS and no transform; fake timers drive the wait after a key; React 18",
+  "scripts": {
+    "test": "jest"
+  },
+  "fixture": {
+    "kind": "command",
+    "command": "test"
+  },
+  "jest": {
+    "testEnvironment": "jsdom",
+    "transform": {}
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "jest": "30.5.2",
+    "jest-environment-jsdom": "30.5.2"
+  }
+}
