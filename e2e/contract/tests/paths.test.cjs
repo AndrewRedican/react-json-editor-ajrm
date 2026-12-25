@@ -321,4 +321,10 @@ describe('the manifest', () => {
   test('files is ["*"]', () => assert.deepEqual(manifest.files, ['*']))
 
   test('the licence is MIT', () => assert.equal(manifest.license, 'MIT'))
+
+  // npm compares a provenance statement with this address, and the statement names the
+  // repository by its HTTPS address.
+  test('the repository is given by its HTTPS address', { expectFailure: knownDefect('repository-not-https') }, () => {
+    assert.deepEqual(manifest.repository, { type: 'git', url: 'git+https://github.com/AndrewRedican/react-json-editor-ajrm.git' })
+  })
 })

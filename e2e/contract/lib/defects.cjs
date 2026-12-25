@@ -68,4 +68,9 @@ module.exports = {
     issues: [],
     fixedIn: null,
   },
+  'repository-not-https': {
+    summary: 'the manifest gives the repository by its SSH address, and npm compares a provenance statement with the HTTPS one',
+    issues: [],
+    fixedIn: '2.5.15',
+  },
 }
