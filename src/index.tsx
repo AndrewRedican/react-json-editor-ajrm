@@ -1113,6 +1113,13 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 }
                 return false;
             }
+            function symbolBefore(tokenID: number){
+                for(var i = tokenID - 1; i >= 0; i--){
+                    const previousToken = buffer.tokens_merge[i];
+                    if(previousToken.type!=='space'&&previousToken.type!=='linebreak') return previousToken.string;
+                }
+                return '';
+            }
             function typeFollowed(tokenID: number){
                 if(tokenID===undefined) console.error('tokenID argument must be an integer.');
                 if(tokenID===0) return false;
@@ -1144,7 +1151,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                                 found = followsSymbol(i,['}',']']);
                                 if(found){
                                     setError(i,format(locale.invalidToken.tokenSequence.prohibited, {
-                                        firstToken: buffer.tokens_merge[found as unknown as number].string,
+                                        firstToken: symbolBefore(i),
                                         secondToken: string
                                     }));
                                     break;

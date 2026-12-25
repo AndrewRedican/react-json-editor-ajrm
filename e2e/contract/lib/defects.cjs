@@ -69,6 +69,11 @@ module.exports = {
     issues: [],
     fixedIn: null,
   },
+  'bracket-after-closed-throws': {
+    summary: 'an opening bracket straight after a closing one makes the update throw, on that update and on every later one',
+    issues: [117, 167],
+    fixedIn: '2.5.16',
+  },
   'repository-not-https': {
     summary: 'the manifest gives the repository by its SSH address, and npm compares a provenance statement with the HTTPS one',
     issues: [],
