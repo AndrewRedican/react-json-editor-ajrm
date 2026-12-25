@@ -165,3 +165,52 @@ jobs:
 
       - name: Compare the candidate with the last release
         run: npm run differential -- --candidate "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz
+
+  # What a user's keys, caret and clipboard do, checked on the same tarball in the three
+  # browsers Playwright drives, on every React. See e2e/browser/README.md.
+  browser:
+    name: browser suite, ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build
+        run: |
+          npm run build:commonjs
+          npm run build:es
+          npm run build:copy-files
+
+      # Only dist/ is ever packed, never the repository root.
+      - name: Pack the candidate
+        run: npm pack ./dist --pack-destination "$RUNNER_TEMP"
+
+      # The suite keeps its own Playwright; the browser and its system libraries come with it.
+      - name: Install Playwright and the browser
+        working-directory: e2e/browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps "$BROWSER"
+
+      - name: Run the browser suite on the candidate
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npm run browser -- --package "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz --browser "$BROWSER"
