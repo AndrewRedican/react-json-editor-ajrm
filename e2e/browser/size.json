@@ -1,0 +1,11 @@
+{
+  "package": "2.5.14",
+  "minified": 49619,
+  "gzip": 14308,
+  "tolerance": 0.05,
+  "with": {
+    "esbuild": "0.28.2",
+    "@babel/runtime": "7.29.20",
+    "node": "24.24.0"
+  }
+}
