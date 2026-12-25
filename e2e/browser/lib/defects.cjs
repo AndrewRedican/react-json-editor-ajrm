@@ -39,6 +39,21 @@ module.exports = {
     issues: [233],
     fixedIn: null,
   },
+  'adjacent-text-nodes-multiply': {
+    summary: 'each of several text nodes side by side is read as the whole run of them; a pasted text of several lines is such a run in every browser, and the update then throws, at once and on every later attempt',
+    issues: [117, 167],
+    fixedIn: null,
+  },
+  'carriage-returns-rejected': {
+    summary: 'a carriage return that the browser leaves in pasted text is reported as a token that is not allowed',
+    issues: [157, 207],
+    fixedIn: null,
+  },
+  'zero-width-space-rejected': {
+    summary: 'a zero-width space in pasted text is not read as white space',
+    issues: [],
+    fixedIn: null,
+  },
   'non-breaking-space-enters-value': {
     summary: 'of two spaces in a row the browser makes one a non-breaking space, and inside a string it reaches the value as one; Tab inside a string does the same',
     issues: [],
