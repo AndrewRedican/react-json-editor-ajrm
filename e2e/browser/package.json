@@ -1,0 +1,9 @@
+{
+  "name": "browser-suite",
+  "private": true,
+  "description": "The tools of the browser suite: Playwright drives the browsers and esbuild bundles the test page, as a consumer's bundler would",
+  "dependencies": {
+    "@playwright/test": "1.66.1",
+    "esbuild": "0.28.2"
+  }
+}

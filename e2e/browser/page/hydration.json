@@ -1,0 +1,4 @@
+{
+  "placeholder": { "greeting": "hello", "count": 3 },
+  "waitAfterKeyPress": 300
+}
