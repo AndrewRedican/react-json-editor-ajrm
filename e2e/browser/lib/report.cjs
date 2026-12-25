@@ -13,6 +13,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const defects = require('./defects.cjs')
+const { measuredOn } = require('./projects.cjs')
 const render = require('./render.cjs')
 
 // Playwright does not export this file; it is read where it lies.
@@ -121,7 +122,7 @@ function recordMeasurements({ built, browsers, fragments, folder }) {
     const measurements = {}
     for (const name of fs.readdirSync(own).sort()) measurements[path.basename(name, '.json')] = JSON.parse(fs.readFileSync(path.join(own, name), 'utf8'))
     const file = path.join(folder, `measurements.${browser}.json`)
-    writeJson(file, { ...header(built, [browser]), measurements })
+    writeJson(file, { ...header(built, [browser]), measuredOn: measuredOn(built.reacts), measurements })
     written.push(file)
   }
   return [...written, render.write(folder)]

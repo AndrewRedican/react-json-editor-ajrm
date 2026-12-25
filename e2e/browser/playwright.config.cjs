@@ -10,18 +10,19 @@
 const { defineConfig } = require('@playwright/test')
 
 const { reacts } = require('./lib/built.cjs')
+const { measuredOn, rootsOf } = require('./lib/projects.cjs')
 
 const port = Number(process.env.BROWSER_PORT || 4173)
 const measuring = process.env.BROWSER_MEASURE === '1'
 const browsers = (process.env.BROWSER_NAMES || 'chromium,firefox,webkit').split(',')
 
-/** The ways a React can mount a tree. The last one is what a new application would use. */
-const rootsOf = (major) => (Number(major) >= 19 ? ['concurrent'] : Number(major) === 18 ? ['legacy', 'concurrent'] : ['legacy'])
-
+// The tests run on every React and way of mounting; a measurement is taken once in each browser.
+const measured = measuredOn(reacts)
 const projects = []
 for (const browserName of browsers) {
   for (const { major } of reacts) {
-    for (const root of rootsOf(major)) {
+    if (measuring && major !== measured.major) continue
+    for (const root of measuring ? [measured.root] : rootsOf(major)) {
       projects.push({ name: `${browserName}-react${major}-${root}`, use: { browserName, react: major, root } })
     }
   }
