@@ -47,7 +47,7 @@ type(scope): subject
 
 * The type is one of `feat`, `fix`, `security`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 * The scope is `editor` for anything in the published package, and `repo`, `ci`, `deps` or `release` for the rest.
-* The subject is in lower case and in the imperative ("add", not "added"), with no full stop. The whole line is at most 72 characters.
+* The subject is in the imperative ("add", not "added"), with no full stop, and in lower case except for a name written as the code writes it (`onChange`). The whole line is at most 72 characters.
 * There is no body and there are no trailers.
 
 A hook checks this before a commit is made. Switch it on once in your clone, after installing:
@@ -58,6 +58,8 @@ git config core.hooksPath .githooks
 ```
 
 The hook is `.githooks/commit-msg`, and the lists it checks against are in `commit.config.cjs`.
+
+`npm run cz` writes the message with you: it asks for the type, the scope and the subject in turn, shows the line, and commits what is staged.
 
 # Dependencies and security advisories
 Dependabot is off in this repository. One check, the audit gate, stands in its place:
