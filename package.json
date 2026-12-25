@@ -37,6 +37,8 @@
     "differential": "node compat/differential/run.cjs",
     "consumer": "node --test e2e/consumer/consumer.test.cjs",
     "reproduction": "node scripts/check-reproduction.cjs",
+    "bundle-size": "node e2e/browser/size.cjs",
+    "test:bundle-size": "node --test e2e/browser/lib/size.test.cjs",
     "audit-gate": "node scripts/audit.mjs --omit dev --level low && node scripts/audit.mjs --root e2e/browser --level low && node scripts/audit.mjs --root e2e/packaging --level low",
     "test:release": "npm run build && npm pack ./dist",
     "build": "npm run build:commonjs && npm run build:es && npm run build:copy-files && npm run test",

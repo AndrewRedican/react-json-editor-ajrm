@@ -129,3 +129,19 @@ no time that can be compared.
   `react` and `root` fixtures rather than leaving it out.
 - A composition by an input method can only be driven in Chromium, through its debugging
   protocol. Such a test skips itself elsewhere and says why.
+
+## The size of the bundle
+
+What the two imports of the README cost a consumer is measured on the same tarball: they are
+bundled and minified by this suite's esbuild from an environment of the contract suite, with
+React left out. No browser is needed.
+
+```
+npm run bundle-size -- --package /tmp/react-json-editor-ajrm-2.5.14.tgz
+```
+
+`size.json` is the record: the size with 2.5.14, minified and after gzip, and the part of it a
+candidate may add (`tolerance`). The run fails when either size is over that. A fix that needs
+more room raises the tolerance in its own commit; the record itself is written again only
+from a published version, with `--package <version> --record`. `npm run test:bundle-size`
+tests the verdict.
