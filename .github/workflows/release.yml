@@ -93,7 +93,7 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Audit what consumers install
-        run: npm audit --omit=dev
+        run: npm run audit-gate
 
       - name: Test
         run: |
@@ -102,6 +102,7 @@ jobs:
           npm run test:corpus
           npm run test:ledger
           npm run test:release-guard
+          npm run test:audit
 
       - name: Build
         run: |
