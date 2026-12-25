@@ -1,0 +1,39 @@
+[
+  {
+    "name": "open-feature-playground",
+    "what": "webpack 5 through Nx, React 17, TypeScript, npm. The locale is taken with require and read as .default; the wrapper is a class component and passes error and onBlur",
+    "repository": "https://github.com/open-feature/playground.git",
+    "commit": "58ea6bf7a8e3495703e6e1de3a2c6d8cb27a5ab3",
+    "node": "24",
+    "folder": ".",
+    "install": "npm install --legacy-peer-deps --ignore-scripts --no-audit --no-fund",
+    "inject": "npm-overrides",
+    "build": "npx nx build ui",
+    "output": "dist"
+  },
+  {
+    "name": "intelowl-frontend",
+    "what": "Create React App 5, React 17, npm. The editor arrives through the published library @certego/certego-ui, which requires the root and locale/en from its own bundle",
+    "repository": "https://github.com/intelowlproject/IntelOwl.git",
+    "commit": "bf75e8b2f465f27c590cd0d7fea61d65fb6aab56",
+    "node": "18",
+    "folder": "frontend",
+    "install": "npm install --no-optional --ignore-scripts --no-audit --no-fund",
+    "inject": "npm-overrides",
+    "build": "npm run build",
+    "output": "build"
+  },
+  {
+    "name": "predator-ui",
+    "what": "webpack 4, Babel 7, React 16, npm 6 with a version 1 lockfile, Node 12: a frozen old consumer. It breaks first if the output stops being ES5",
+    "repository": "https://github.com/Zooz/predator.git",
+    "commit": "42e50c7e6a76ad2c8f64fb9c235a5700e6c76f77",
+    "node": "12",
+    "folder": "ui",
+    "install": "npm ci --no-audit",
+    "inject": "npm-no-save",
+    "build": "npm run build",
+    "environment": { "NODE_ENV": "production", "VERSION": "canary" },
+    "output": "dist"
+  }
+]
