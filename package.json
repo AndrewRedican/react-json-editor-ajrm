@@ -22,6 +22,7 @@
     "test:commit-msg": "node --test .githooks/commit-msg.test.cjs",
     "contract": "node e2e/contract/run.cjs",
     "browser": "node e2e/browser/run.cjs",
+    "reproduction": "node scripts/check-reproduction.cjs",
     "test:release": "npm run build && npm pack ./dist",
     "build": "npm run build:commonjs && npm run build:es && npm run build:copy-files && npm run test",
     "build:commonjs": "cross-env NODE_ENV=production BABEL_ENV=modules:commonjs babel ./src --out-dir ./dist/ --ignore *.test.js",
