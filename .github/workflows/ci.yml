@@ -51,6 +51,10 @@ jobs:
       - name: Check types
         run: npm run typecheck
 
+      # hyperfrontend's linter, through the workspace: the sources, the tests and the tooling.
+      - name: Lint
+        run: npm run lint
+
       - name: Test
         run: npm test
 
