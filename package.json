@@ -119,8 +119,11 @@
     "@babel/plugin-transform-runtime": "^7.0.0-rc.0",
     "@babel/preset-env": "^7.0.0-rc.0",
     "@babel/preset-react": "^7.0.0-rc.0",
+    "@babel/preset-typescript": "7.0.0-rc.1",
     "@hyperfrontend/testing": "^0.8.0",
     "@hyperfrontend/versioning": "^0.14.0",
+    "@types/react": "16.14.72",
+    "@types/react-dom": "16.9.25",
     "all-contributors-cli": "^6.17.2",
     "babel-core": "^7.0.0-bridge.0",
     "babel-jest": "^23.4.2",
@@ -138,7 +141,8 @@
     "react": ">=16.2.0",
     "react-dom": ">=16.2.0",
     "react-test-renderer": "^16.4.1",
-    "rimraf": "^2.6.2"
+    "rimraf": "^2.6.2",
+    "typescript": "7.1.2"
   },
   "dependencies": {
     "@babel/runtime": "^7.0.0-rc.0"
