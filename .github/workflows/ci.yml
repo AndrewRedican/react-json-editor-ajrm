@@ -11,6 +11,12 @@ on:
 permissions:
   contents: read
 
+# Named, so that a step fails when any command of a pipe fails. Unnamed, the shell would
+# take the exit code of the last command alone, and a refusal piped into tee would pass.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -86,6 +92,10 @@ jobs:
       # What the release workflow refuses, and how it compares two tarballs.
       - name: Test the release guard
         run: npm run test:release-guard
+
+      # When a bundle counts as larger than the record allows.
+      - name: Test the verdict on the bundle's size
+        run: npm run test:bundle-size
 
       - name: Build
         run: |
@@ -266,6 +276,46 @@ jobs:
 
       - name: Load every file of the candidate as a consumer
         run: PACKAGE_TARBALL="$(echo "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz)" npm run consumer
+
+  # What the two imports of the README cost a consumer, bundled and minified from the same
+  # tarball with React left out, held to the size recorded for the last release. See
+  # e2e/browser/README.md.
+  bundle:
+    name: bundle size
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build
+        run: |
+          npm run build:commonjs
+          npm run build:es
+          npm run build:copy-files
+
+      # Only dist/ is ever packed, never the repository root.
+      - name: Pack the candidate
+        run: npm pack ./dist --pack-destination "$RUNNER_TEMP"
+
+      # The bundler is the browser suite's own esbuild; no browser is installed for it.
+      - name: Install the bundler
+        working-directory: e2e/browser
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Measure the bundle of the documented imports
+        run: npm run bundle-size -- --package "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz | tee -a "$GITHUB_STEP_SUMMARY"
 
   # What a user's keys, caret and clipboard do, checked on the same tarball in the three
   # browsers Playwright drives, on every React. See e2e/browser/README.md.
