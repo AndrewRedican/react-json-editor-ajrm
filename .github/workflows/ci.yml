@@ -53,6 +53,10 @@ jobs:
       - name: Test the corpus
         run: npm run test:corpus
 
+      # The ledger of intentional changes is well formed and its Markdown view is current.
+      - name: Test the ledger
+        run: npm run test:ledger
+
       - name: Build
         run: |
           npm run build:commonjs
