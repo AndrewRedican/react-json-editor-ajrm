@@ -74,4 +74,14 @@ module.exports = {
     issues: [159],
     fixedIn: null,
   },
+  'formatting-shortcut-erases-content': {
+    summary: 'the bold, italic and underline shortcuts wrap the selection in an element the editor does not read, and the next update drops that text',
+    issues: [],
+    fixedIn: null,
+  },
+  'span-without-type-throws': {
+    summary: 'a span the editor did not create, such as the one a drop leaves between tokens, makes every update throw',
+    issues: [],
+    fixedIn: null,
+  },
 }
