@@ -131,7 +131,10 @@ export function start({ React, ReactDOM, ReactDOMClient, JSONInput, locale, vers
   }
 
   const record = (list, light) => (value) => {
-    const entry = { at: performance.now(), lines: value.lines, error: value.error }
+    const entry = { at: performance.now(), painted: null, lines: value.lines, error: value.error }
+    afterNextPaint().then((time) => {
+      entry.painted = time
+    })
     if (light) {
       // A large document is not kept once per report: its sizes are what a measurement reads.
       entry.plainTextLength = value.plainText === undefined ? null : value.plainText.length
