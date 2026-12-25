@@ -117,7 +117,8 @@ describe('state', () => {
     })
   })
 
-  // Roadmap step D7 corrects this, as an intentional delta. Until then it is what consumers get.
+  // Wrong, and pinned as it is: the correction is an intentional change with its own entry in
+  // the ledger. Until then it is what consumers get.
   test('after a placeholder render plainText and error are undefined, and json and jsObject are not filled in', () => {
     withEditor({ placeholder: { a: 1 } }, (editor) => {
       const { state } = editor.instance

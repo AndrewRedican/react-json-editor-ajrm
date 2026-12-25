@@ -43,8 +43,8 @@ module.exports = {
   },
   'adjacent-text-nodes-multiply': {
     summary:
-      'each of several text nodes side by side is read as the whole run of them; a pasted text of several lines is such a run in every browser, and the update then throws, at once and on every later attempt',
-    issues: [117, 167],
+      'each of several text nodes side by side is read as the whole run of them; a pasted text of several lines is such a run in every browser, so it is read several times over and what is reported is not what was pasted',
+    issues: [149, 157, 207],
     fixedIn: null,
   },
   'carriage-returns-rejected': {
@@ -109,7 +109,7 @@ module.exports = {
   },
   'labels-ignore-wrapping': {
     summary: 'a line that wraps pushes the lines after it down while their numbers stay where they were',
-    issues: [8, 145],
+    issues: [8, 145, 219],
     fixedIn: null,
   },
 }
