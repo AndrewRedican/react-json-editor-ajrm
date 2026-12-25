@@ -13,4 +13,20 @@
  */
 'use strict'
 
-module.exports = {}
+module.exports = {
+  'non-breaking-space-enters-value': {
+    summary: 'of two spaces in a row the browser makes one a non-breaking space, and inside a string it reaches the value as one; Tab inside a string does the same',
+    issues: [],
+    fixedIn: null,
+  },
+  'edit-without-key-unreported': {
+    summary: 'an edit made without a plain key press (a cut, a drop, text from an input method) never reaches onChange',
+    issues: [102],
+    fixedIn: null,
+  },
+  'update-breaks-composition': {
+    summary: 'an update that falls inside an input-method composition ends it, and the text being composed is entered twice or in the wrong place',
+    issues: [],
+    fixedIn: null,
+  },
+}
