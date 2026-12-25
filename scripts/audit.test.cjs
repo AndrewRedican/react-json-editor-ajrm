@@ -72,7 +72,10 @@ const gate = ({ report = clean, exceptions, args = [], roots = [], exit = 0 }) =
   for (const root of roots) fs.mkdirSync(path.join(repository, root), { recursive: true })
   fs.copyFileSync(script, path.join(repository, 'scripts', 'audit.mjs'))
   if (exceptions !== undefined) {
-    fs.writeFileSync(path.join(repository, 'audit-exceptions.json'), typeof exceptions === 'string' ? exceptions : JSON.stringify({ exceptions }))
+    fs.writeFileSync(
+      path.join(repository, 'audit-exceptions.json'),
+      typeof exceptions === 'string' ? exceptions : JSON.stringify({ exceptions })
+    )
   }
   const reportFile = path.join(repository, 'report.json')
   const callFile = path.join(repository, 'call.json')
@@ -80,7 +83,13 @@ const gate = ({ report = clean, exceptions, args = [], roots = [], exit = 0 }) =
   const result = spawnSync(process.execPath, [path.join(repository, 'scripts', 'audit.mjs'), ...args], {
     cwd: os.tmpdir(),
     encoding: 'utf8',
-    env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, AUDIT_TEST_REPORT: reportFile, AUDIT_TEST_CALL: callFile, AUDIT_TEST_EXIT: String(exit) },
+    env: {
+      ...process.env,
+      PATH: `${bin}${path.delimiter}${process.env.PATH}`,
+      AUDIT_TEST_REPORT: reportFile,
+      AUDIT_TEST_CALL: callFile,
+      AUDIT_TEST_EXIT: String(exit),
+    },
   })
   const call = fs.existsSync(callFile) ? JSON.parse(fs.readFileSync(callFile, 'utf8')) : null
   return { status: result.status, out: result.stdout, err: result.stderr, call, repository }
@@ -148,7 +157,11 @@ describe('a lockfile that fails', { skip: process.platform === 'win32' }, () => 
   })
 
   test('an exception for this root whose advisory is gone', () => {
-    const { status, out } = gate({ exceptions: [exception({ roots: ['e2e/browser'] })], args: ['--root', 'e2e/browser'], roots: ['e2e/browser'] })
+    const { status, out } = gate({
+      exceptions: [exception({ roots: ['e2e/browser'] })],
+      args: ['--root', 'e2e/browser'],
+      roots: ['e2e/browser'],
+    })
     assert.equal(status, 1)
     assert.match(out, /the exception for GHSA-aaaa-bbbb-cccc \(qs\) is no longer needed here/)
     assert.match(out, /Remove e2e\/browser from its "roots"/)
@@ -228,7 +241,10 @@ describe('a run that cannot be trusted exits 2', { skip: process.platform === 'w
   })
 
   test('an npm that reports an error of its own', () => {
-    const { status, err } = gate({ report: JSON.stringify({ error: { code: 'ENOLOCK', summary: 'This command requires an existing lockfile.' } }), exit: 1 })
+    const { status, err } = gate({
+      report: JSON.stringify({ error: { code: 'ENOLOCK', summary: 'This command requires an existing lockfile.' } }),
+      exit: 1,
+    })
     assert.equal(status, 2)
     assert.match(err, /npm audit failed in .*: This command requires an existing lockfile\./)
   })

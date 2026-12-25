@@ -34,10 +34,30 @@ describe('the instance', () => {
 
   test('the prototype keeps its methods', () => {
     assert.deepEqual(Object.getOwnPropertyNames(JSONInput.prototype), [
-      'constructor', 'updateInternalProps', 'render', 'renderErrorMessage', 'renderLabels', 'createMarkup', 'newSpan',
-      'getCursorPosition', 'setCursorPosition', 'update', 'scheduledUpdate', 'setUpdateTime', 'stopEvent', 'onKeyPress',
-      'onKeyDown', 'onPaste', 'onClick', 'onBlur', 'onScroll', 'componentDidUpdate', 'componentDidMount',
-      'componentWillUnmount', 'showPlaceholder', 'tokenize',
+      'constructor',
+      'updateInternalProps',
+      'render',
+      'renderErrorMessage',
+      'renderLabels',
+      'createMarkup',
+      'newSpan',
+      'getCursorPosition',
+      'setCursorPosition',
+      'update',
+      'scheduledUpdate',
+      'setUpdateTime',
+      'stopEvent',
+      'onKeyPress',
+      'onKeyDown',
+      'onPaste',
+      'onClick',
+      'onBlur',
+      'onScroll',
+      'componentDidUpdate',
+      'componentDidMount',
+      'componentWillUnmount',
+      'showPlaceholder',
+      'tokenize',
     ])
   })
 
@@ -75,7 +95,15 @@ describe('state', () => {
 
   test('without a placeholder it holds its initial values', () => {
     withEditor({}, (editor) => {
-      assert.deepEqual(editor.instance.state, { prevPlaceholder: '', markupText: '', plainText: '', json: '', jsObject: undefined, lines: false, error: false })
+      assert.deepEqual(editor.instance.state, {
+        prevPlaceholder: '',
+        markupText: '',
+        plainText: '',
+        json: '',
+        jsObject: undefined,
+        lines: false,
+        error: false,
+      })
     })
   })
 
@@ -113,7 +141,15 @@ describe('state', () => {
 })
 
 describe('the display syntax', () => {
-  const displayed = (placeholder) => withEditor({ placeholder }, (editor) => plain(editor.content.innerHTML.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')))
+  const displayed = (placeholder) =>
+    withEditor({ placeholder }, (editor) =>
+      plain(
+        editor.content.innerHTML
+          .replace(/<br>/g, '\n')
+          .replace(/<[^>]+>/g, '')
+          .replace(/&nbsp;/g, ' ')
+      )
+    )
 
   test('keys of letters, digits and underscores are unquoted', () => {
     assert.equal(displayed({ a: 1, c_d: 2, B3: 3 }), '{\n  a: 1,\n  c_d: 2,\n  B3: 3\n}')
@@ -203,10 +239,13 @@ describe('what is synchronous', () => {
       withEditor(
         { id: 'sync', placeholder: { a: 1 } },
         (editor) => {
-          assert.deepEqual(editor.findAll('#sync > span[type]').map((span) => span.textContent), ['{', 'a', ':', '1', '}'])
+          assert.deepEqual(
+            editor.findAll('#sync > span[type]').map((span) => span.textContent),
+            ['{', 'a', ':', '1', '}']
+          )
           assert.equal(editor.instance.state.lines, 4)
         },
-        { root },
+        { root }
       )
     })
 
@@ -222,7 +261,7 @@ describe('what is synchronous', () => {
           assert.deepEqual(seen, [{ value: { a: 2 }, state: undefined }])
           assert.deepEqual(editor.instance.state.jsObject, { a: 2 })
         },
-        { root },
+        { root }
       )
     })
 
@@ -237,22 +276,26 @@ describe('what is synchronous', () => {
           assert.equal(changes.length, 1)
           assert.deepEqual(changes[0].jsObject, { a: 2 })
         },
-        { root },
+        { root }
       )
     })
   }
 
-  test('a parent re-render inside the wait does not lose the pending update', { expectFailure: knownDefect('rerender-cancels-update') }, (context) => {
-    context.mock.timers.enable({ apis: ['setInterval', 'Date'] })
-    const changes = []
-    const props = { placeholder: { a: 1 }, onChange: (values) => changes.push(values) }
-    withEditor(props, (editor) => {
-      setText(editor.content, '{ a: 2 }')
-      keyPress(editor.content, '2')
-      context.mock.timers.tick(500)
-      editor.rerender({ ...props })
-      context.mock.timers.tick(1000)
-      assert.equal(changes.length, 1)
-    })
-  })
+  test(
+    'a parent re-render inside the wait does not lose the pending update',
+    { expectFailure: knownDefect('rerender-cancels-update') },
+    (context) => {
+      context.mock.timers.enable({ apis: ['setInterval', 'Date'] })
+      const changes = []
+      const props = { placeholder: { a: 1 }, onChange: (values) => changes.push(values) }
+      withEditor(props, (editor) => {
+        setText(editor.content, '{ a: 2 }')
+        keyPress(editor.content, '2')
+        context.mock.timers.tick(500)
+        editor.rerender({ ...props })
+        context.mock.timers.tick(1000)
+        assert.equal(changes.length, 1)
+      })
+    }
+  )
 })

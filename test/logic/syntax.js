@@ -1,5 +1,5 @@
-import testSyntaxLogic from './testSyntaxLogic';
-import sampleData from "./../sampleData";
+import testSyntaxLogic from './testSyntaxLogic'
+import sampleData from './../sampleData'
 
 function run() {
   testSyntaxLogic('JS', 'Basic Sample', sampleData.basic, {
@@ -16,15 +16,16 @@ function run() {
       { depth: 1, string: 'foo', type: 'key', value: 'foo' },
       { depth: 1, string: ':', type: 'symbol', value: ':' },
       { depth: 1, string: "'bar'", type: 'string', value: "'bar'" },
-      { depth: 0, string: '}', type: 'symbol', value: '}' }
-    ]
-  });
+      { depth: 0, string: '}', type: 'symbol', value: '}' },
+    ],
+  })
 
   testSyntaxLogic('JS', 'Common Sample', sampleData.common, {
     jsObject: { ...sampleData.common },
-    json: "{\"strings\":[\"xyz\",\"This is a test\",\"+_)(*&^%$#@!~/|}{:?/.,;][=-`\",\"This is a test with a newline\\n\"],\"numbers\":[0,1,-100,-7.5,500,1.823],\"primitives\":[false,true],\"escape\":[\"\\n\",\"\\r\"]}",
+    json: '{"strings":["xyz","This is a test","+_)(*&^%$#@!~/|}{:?/.,;][=-`","This is a test with a newline\\n"],"numbers":[0,1,-100,-7.5,500,1.823],"primitives":[false,true],"escape":["\\n","\\r"]}',
     lines: 25,
-    noSpaces: "{strings:['xyz','This is a test','+_)(*&^%$#@!~/|}{:?/.,;][=-`','This is a test with a newline\\n'],numbers:[0,1,-100,-7.5,500,1.823],primitives:[false,true],escape:['\\n','\\r']}",
+    noSpaces:
+      "{strings:['xyz','This is a test','+_)(*&^%$#@!~/|}{:?/.,;][=-`','This is a test with a newline\\n'],numbers:[0,1,-100,-7.5,500,1.823],primitives:[false,true],escape:['\\n','\\r']}",
     tokens: [
       { depth: 1, string: '{', type: 'symbol', value: '{' },
       { depth: 1, string: 'strings', type: 'key', value: 'strings' },
@@ -66,19 +67,20 @@ function run() {
       { depth: 1, string: 'escape', type: 'key', value: 'escape' },
       { depth: 1, string: ':', type: 'symbol', value: ':' },
       { depth: 2, string: '[', type: 'symbol', value: '[' },
-      { depth: 2, string: '\'\\n\'', type: 'string', value: '\'\\n\'' },
+      { depth: 2, string: "'\\n'", type: 'string', value: "'\\n'" },
       { depth: 2, string: ',', type: 'symbol', value: ',' },
-      { depth: 2, string: '\'\\r\'', type: 'string', value: '\'\\r\'' },
+      { depth: 2, string: "'\\r'", type: 'string', value: "'\\r'" },
       { depth: 1, string: ']', type: 'symbol', value: ']' },
       { depth: 0, string: '}', type: 'symbol', value: '}' },
-    ]
-  });
+    ],
+  })
 
   testSyntaxLogic('JS', 'Uncommon Key Names', sampleData.uncommonKeys, {
     jsObject: { ...sampleData.uncommonKeys },
-    json: "{\"0\":\"number-like text\",\"true\":true,\"false\":false,\"undefined\":\"undefined\",\"null\":\"null\",\"\":0,\"compound word\":[\"*\"],\"~!@#$%\":\"non-alphanumeric\",\"$\":\"dollar\",\"_\":\"underscore\",\"{}\":\"curly brackets\",\"[]\":\"square brackets\",\"A423423\":\"letter-number\",\"0A\":\"number-letter\",\"A 4\":\"letter-space-number\",\"0 A\":\"number-space-letter\",\"0 A,&\":\"number-space-letter-nonAlphanumeric\"}",
+    json: '{"0":"number-like text","true":true,"false":false,"undefined":"undefined","null":"null","":0,"compound word":["*"],"~!@#$%":"non-alphanumeric","$":"dollar","_":"underscore","{}":"curly brackets","[]":"square brackets","A423423":"letter-number","0A":"number-letter","A 4":"letter-space-number","0 A":"number-space-letter","0 A,&":"number-space-letter-nonAlphanumeric"}',
     lines: 22,
-    noSpaces: "{0:'number-like text',true:true,false:false,undefined:'undefined',null:'null','':0,'compound word':['*'],'~!@#$%':'non-alphanumeric','$':'dollar',_:'underscore','{}':'curly brackets','[]':'square brackets',A423423:'letter-number','0A':'number-letter','A 4':'letter-space-number','0 A':'number-space-letter','0 A,&':'number-space-letter-nonAlphanumeric'}",
+    noSpaces:
+      "{0:'number-like text',true:true,false:false,undefined:'undefined',null:'null','':0,'compound word':['*'],'~!@#$%':'non-alphanumeric','$':'dollar',_:'underscore','{}':'curly brackets','[]':'square brackets',A423423:'letter-number','0A':'number-letter','A 4':'letter-space-number','0 A':'number-space-letter','0 A,&':'number-space-letter-nonAlphanumeric'}",
     tokens: [
       { depth: 1, string: '{', type: 'symbol', value: '{' },
       { depth: 1, string: '0', type: 'key', value: '0' },
@@ -150,12 +152,12 @@ function run() {
       { depth: 1, string: "'0 A,&'", type: 'key', value: "'0 A,&'" },
       { depth: 1, string: ':', type: 'symbol', value: ':' },
       { depth: 1, string: "'number-space-letter-nonAlphanumeric'", type: 'string', value: "'number-space-letter-nonAlphanumeric'" },
-      { depth: 0, string: '}', type: 'symbol', value: '}' }
-    ]
-  });
+      { depth: 0, string: '}', type: 'symbol', value: '}' },
+    ],
+  })
 }
 
-export default run;
+export default run
 
 /**
  * TODO - Add missing Syntax Logic validations:

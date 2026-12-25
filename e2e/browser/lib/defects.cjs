@@ -15,7 +15,8 @@
 
 module.exports = {
   'caret-lost-on-update': {
-    summary: 'on a root made with createRoot every update moves the caret away from where the user was typing: to the start of the content, or in WebKit to the start of the token',
+    summary:
+      'on a root made with createRoot every update moves the caret away from where the user was typing: to the start of the content, or in WebKit to the start of the token',
     issues: [88, 155],
     fixedIn: null,
   },
@@ -25,7 +26,8 @@ module.exports = {
     fixedIn: null,
   },
   'caret-drifts-when-reindented': {
-    summary: 'the caret is put back by a count of characters, so an update that changes the white space before it leaves it beside other text',
+    summary:
+      'the caret is put back by a count of characters, so an update that changes the white space before it leaves it beside other text',
     issues: [88, 155],
     fixedIn: null,
   },
@@ -40,7 +42,8 @@ module.exports = {
     fixedIn: null,
   },
   'adjacent-text-nodes-multiply': {
-    summary: 'each of several text nodes side by side is read as the whole run of them; a pasted text of several lines is such a run in every browser, and the update then throws, at once and on every later attempt',
+    summary:
+      'each of several text nodes side by side is read as the whole run of them; a pasted text of several lines is such a run in every browser, and the update then throws, at once and on every later attempt',
     issues: [117, 167],
     fixedIn: null,
   },
@@ -55,7 +58,8 @@ module.exports = {
     fixedIn: null,
   },
   'non-breaking-space-enters-value': {
-    summary: 'of two spaces in a row the browser makes one a non-breaking space, and inside a string it reaches the value as one; Tab inside a string does the same',
+    summary:
+      'of two spaces in a row the browser makes one a non-breaking space, and inside a string it reaches the value as one; Tab inside a string does the same',
     issues: [],
     fixedIn: null,
   },
@@ -65,17 +69,20 @@ module.exports = {
     fixedIn: null,
   },
   'update-breaks-composition': {
-    summary: 'an update that falls inside an input-method composition ends it, and the text being composed is entered twice or in the wrong place',
+    summary:
+      'an update that falls inside an input-method composition ends it, and the text being composed is entered twice or in the wrong place',
     issues: [],
     fixedIn: null,
   },
   'global-document-in-other-window': {
-    summary: 'rendered through a portal into another window, Tab and paste insert nothing and the caret is not put back, because the page\'s own document and selection are used',
+    summary:
+      "rendered through a portal into another window, Tab and paste insert nothing and the caret is not put back, because the page's own document and selection are used",
     issues: [159],
     fixedIn: null,
   },
   'formatting-shortcut-erases-content': {
-    summary: 'the bold, italic and underline shortcuts wrap the selection in an element the editor does not read, and the next update drops that text',
+    summary:
+      'the bold, italic and underline shortcuts wrap the selection in an element the editor does not read, and the next update drops that text',
     issues: [],
     fixedIn: null,
   },
@@ -95,7 +102,8 @@ module.exports = {
     fixedIn: null,
   },
   'markup-assigned-as-string': {
-    summary: 'the content is assigned as a string of markup, which a page that requires trusted types refuses, so the editor does not render',
+    summary:
+      'the content is assigned as a string of markup, which a page that requires trusted types refuses, so the editor does not render',
     issues: [],
     fixedIn: null,
   },

@@ -11,7 +11,12 @@ const { expect, test } = require('../lib/suite.cjs')
 const { documentOfLines, machine, median, middleOf, referenceSizes, round, write } = require('../lib/measure.cjs')
 
 // A larger document is measured fewer times: at the largest size one update takes minutes.
-const repetitions = { 100: { keys: 5, update: 5 }, 1000: { keys: 5, update: 5 }, 10000: { keys: 3, update: 3 }, 50000: { keys: 3, update: 1 } }
+const repetitions = {
+  100: { keys: 5, update: 5 },
+  1000: { keys: 5, update: 5 },
+  10000: { keys: 3, update: 3 },
+  50000: { keys: 3, update: 1 },
+}
 const keysTyped = 3
 
 // A measurement that has no result by then is written down as unfinished, and the size is
@@ -42,9 +47,15 @@ async function mount(editor, page, lines, props) {
       const returned = performance.now()
       const painted = await window.harness.afterNextPaint()
       const state = window.harness.state()
-      return { script: returned - started, toPaint: painted - started, nodes: window.harness.content().childNodes.length, markupBytes: state.markupText.length, lines: state.lines - 1 }
+      return {
+        script: returned - started,
+        toPaint: painted - started,
+        nodes: window.harness.content().childNodes.length,
+        markupBytes: state.markupText.length,
+        lines: state.lines - 1,
+      }
     },
-    { placeholder: documentOfLines(lines), root: editor.root, extra: props },
+    { placeholder: documentOfLines(lines), root: editor.root, extra: props }
   )
   const mounted = await within(mounting)
   if (mounted === unfinished) return unfinished
@@ -67,7 +78,11 @@ async function timeKeys(editor, page, lines) {
   if (mounted === unfinished) return unfinished
   for (let key = 0; key < keysTyped; key += 1) {
     await page.keyboard.type('x')
-    const shown = page.waitForFunction((count) => window.harness.keys.length === count && window.harness.keys[count - 1].painted !== null, key + 1, { timeout: 0 })
+    const shown = page.waitForFunction(
+      (count) => window.harness.keys.length === count && window.harness.keys[count - 1].painted !== null,
+      key + 1,
+      { timeout: 0 }
+    )
     if ((await within(shown)) === unfinished) return unfinished
   }
   const keyToPaint = await page.evaluate(() => window.harness.keys.map((key) => key.painted - key.down))
@@ -78,7 +93,10 @@ async function timeKeys(editor, page, lines) {
 async function timeUpdate(editor, page, lines) {
   if ((await mount(editor, page, lines, {})) === unfinished) return unfinished
   await page.keyboard.type('x')
-  const updated = page.waitForFunction(() => window.harness.changes.length > 0 && window.harness.changes[0].painted !== null, null, { timeout: 0, polling: 200 })
+  const updated = page.waitForFunction(() => window.harness.changes.length > 0 && window.harness.changes[0].painted !== null, null, {
+    timeout: 0,
+    polling: 200,
+  })
   if ((await within(updated)) === unfinished) return unfinished
   const timed = await page.evaluate(() => {
     const { keys, changes, intervalRuns } = window.harness
@@ -127,7 +145,10 @@ for (const lines of referenceSizes) {
         // Of that, the time the mounting call itself took.
         mountScript: middle(keys, (one) => one.script),
         // From a key going down to the frame that shows its character.
-        keyToPaint: middle(keys.flatMap((one) => one.keyToPaint), (time) => time),
+        keyToPaint: middle(
+          keys.flatMap((one) => one.keyToPaint),
+          (time) => time
+        ),
         // From a key going down to the call of onChange; a second of it is the wait.
         keyToChange: middle(updates, (one) => one.keyToChange),
         // How long the update held the page: nothing else runs and no key shows meanwhile.

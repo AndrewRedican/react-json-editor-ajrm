@@ -56,10 +56,13 @@ function runTests(files, env) {
       stdio: ['ignore', 'pipe', 'inherit'],
     })
     // A test file that never exits would otherwise hold the run for ever.
-    const watchdog = setTimeout(() => {
-      console.error('contract: the run did not finish within five minutes and was stopped')
-      child.kill('SIGKILL')
-    }, 5 * 60 * 1000)
+    const watchdog = setTimeout(
+      () => {
+        console.error('contract: the run did not finish within five minutes and was stopped')
+        child.kill('SIGKILL')
+      },
+      5 * 60 * 1000
+    )
     let output = ''
     child.stdout.on('data', (chunk) => {
       output += chunk

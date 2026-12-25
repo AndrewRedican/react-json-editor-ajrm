@@ -67,6 +67,9 @@ test('every case from an issue names the issue', () => {
 
 test('the large texts can be left out', () => {
   const large = cases().filter((one) => one.large)
-  assert.deepEqual(large.map(({ file }) => file), ['n_structure_100000_opening_arrays.json', 'n_structure_open_array_object.json'])
+  assert.deepEqual(
+    large.map(({ file }) => file),
+    ['n_structure_100000_opening_arrays.json', 'n_structure_open_array_object.json']
+  )
   assert.equal(cases({ large: false }).length, cases().length - 2)
 })

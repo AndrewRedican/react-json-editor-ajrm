@@ -25,13 +25,19 @@ for (const lines of referenceSizes) {
     await editor.open()
     const empty = await read()
     await editor.start({ placeholder: documentOfLines(lines), waitAfterKeyPress: 1000 }, { light: true })
-    const sizes = await page.evaluate(() => ({ markup: window.harness.state().markupText.length, text: window.harness.content().textContent.length }))
+    const sizes = await page.evaluate(() => ({
+      markup: window.harness.state().markupText.length,
+      text: window.harness.content().textContent.length,
+    }))
     const shown = await read()
 
     // One edit and its update: the state then holds the text and the parsed value as well.
     await editor.placeCaret(middleOf(lines))
     await page.keyboard.type('x')
-    await page.waitForFunction(() => window.harness.changes.length > 0 && window.harness.changes[0].painted !== null, null, { timeout: 0, polling: 200 })
+    await page.waitForFunction(() => window.harness.changes.length > 0 && window.harness.changes[0].painted !== null, null, {
+      timeout: 0,
+      polling: 200,
+    })
     const edited = await read()
     expect(edited.nodes).toBeGreaterThan(empty.nodes)
 

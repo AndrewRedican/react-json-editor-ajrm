@@ -66,11 +66,21 @@ module.exports = [
   { id: 'empty-object-and-array', issues: [130], kind: 'value', input: { a: {}, b: [], c: [{}], d: { e: [] } } },
   { id: 'empty-root-object', issues: [130], kind: 'value', input: {} },
   { id: 'empty-root-array', issues: [130], kind: 'value', input: [] },
-  { id: 'array-of-long-strings', issues: [145], kind: 'value', input: ['a long string '.repeat(12).trim(), 'another long string '.repeat(12).trim()] },
+  {
+    id: 'array-of-long-strings',
+    issues: [145],
+    kind: 'value',
+    input: ['a long string '.repeat(12).trim(), 'another long string '.repeat(12).trim()],
+  },
 
   // The display syntax: which keys are quoted
   { id: 'javascript-object-syntax-typed', issues: [101, 120, 95], kind: 'text', input: '{s:"bla", t:\'bla\'}' },
-  { id: 'keys-that-need-quotes', issues: [118, 95], kind: 'value', input: { plain: 1, 'with-dash': 2, 'with space': 3, '1digit': 4, $dollar: 5, under_score: 6, '': 7 } },
+  {
+    id: 'keys-that-need-quotes',
+    issues: [118, 95],
+    kind: 'value',
+    input: { plain: 1, 'with-dash': 2, 'with space': 3, '1digit': 4, $dollar: 5, under_score: 6, '': 7 },
+  },
   { id: 'keys-quoted-typed', issues: [118, 95], kind: 'text', input: '{ "plain": 1, "with-dash": 2, \'single\': 3, bare: 4 }' },
 
   // Placeholders that are not plain JSON

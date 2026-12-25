@@ -14,10 +14,13 @@ const placeholder = { key: 'string', number: 1, primitive: true }
 /** The contrast ratio of two colours given as `rgb(r, g, b)`, as WCAG 2 defines it. */
 function contrast(foreground, background) {
   const luminance = (colour) => {
-    const [red, green, blue] = colour.match(/[\d.]+/g).slice(0, 3).map((channel) => {
-      const value = Number(channel) / 255
-      return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-    })
+    const [red, green, blue] = colour
+      .match(/[\d.]+/g)
+      .slice(0, 3)
+      .map((channel) => {
+        const value = Number(channel) / 255
+        return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      })
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
   }
   const [lighter, darker] = [luminance(foreground), luminance(background)].sort((a, b) => b - a)
@@ -30,7 +33,12 @@ test('accessibility', async ({ editor, page, context, browserName }) => {
   await editor.mount({ placeholder })
   result.contentElement = await editor.content.evaluate((content) => ({
     element: content.nodeName.toLowerCase(),
-    attributes: Object.fromEntries(content.getAttributeNames().filter((name) => name !== 'style').map((name) => [name, content.getAttribute(name)])),
+    attributes: Object.fromEntries(
+      content
+        .getAttributeNames()
+        .filter((name) => name !== 'style')
+        .map((name) => [name, content.getAttribute(name)])
+    ),
   }))
   // The tree of roles and names as Playwright computes it from the DOM, in every browser alike.
   result.rolesAndNames = (await page.locator('[name="outer-box"]').ariaSnapshot()).split('\n')
@@ -42,11 +50,18 @@ test('accessibility', async ({ editor, page, context, browserName }) => {
     const { nodes } = await client.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false })
     const [own] = nodes
     const properties = Object.fromEntries((own.properties || []).map((property) => [property.name, property.value.value]))
-    result.exposedByChromium = { role: own.role && own.role.value, name: own.name && own.name.value, editable: properties.editable, multiline: properties.multiline, focusable: properties.focusable }
+    result.exposedByChromium = {
+      role: own.role && own.role.value,
+      name: own.name && own.name.value,
+      editable: properties.editable,
+      multiline: properties.multiline,
+      focusable: properties.focusable,
+    }
   }
   result.statusIcons = await page.locator('[name="outer-box"] svg').evaluateAll((icons) => ({
     count: icons.length,
-    named: icons.filter((icon) => icon.getAttribute('aria-label') || icon.getAttribute('aria-labelledby') || icon.querySelector('title')).length,
+    named: icons.filter((icon) => icon.getAttribute('aria-label') || icon.getAttribute('aria-labelledby') || icon.querySelector('title'))
+      .length,
   }))
 
   // The keyboard: Tab from the control before the editor, then every way out a user would try.
@@ -102,7 +117,10 @@ test('accessibility', async ({ editor, page, context, browserName }) => {
       return pairs
     })
     result.contrast[theme] = Object.fromEntries(
-      Object.entries(colours).map(([kind, [foreground, background]]) => [kind, { text: foreground, behind: background, ratio: contrast(foreground, background) }]),
+      Object.entries(colours).map(([kind, [foreground, background]]) => [
+        kind,
+        { text: foreground, behind: background, ratio: contrast(foreground, background) },
+      ])
     )
   }
 

@@ -37,7 +37,7 @@ test('on a page that requires trusted types the editor renders its content', asy
   await editor.open({ policy: 'trusted-types' })
   const failure = await editor.start({ placeholder }).then(
     () => null,
-    (error) => error.message.split('\n')[0],
+    (error) => error.message.split('\n')[0]
   )
   defect('markup-assigned-as-string')
   expect(failure).toBeNull()

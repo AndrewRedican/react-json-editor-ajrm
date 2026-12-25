@@ -86,13 +86,19 @@ async function buildPage({ environment, mode, out }) {
   const foreign = inputs.filter((input) => input.includes(`${path.sep}node_modules${path.sep}`) && !input.startsWith(modules + path.sep))
   if (foreign.length > 0) throw new Error(`The page bundled files from outside ${modules}:\n${foreign.join('\n')}`)
   const packageFiles = inputs.filter((input) => input.startsWith(path.join(modules, packageName) + path.sep))
-  const packageEntry = packageFiles.find((input) => /[\\/]index\.js$/.test(input) && !input.includes('mitsuketa') && !input.includes('locale'))
+  const packageEntry = packageFiles.find(
+    (input) => /[\\/]index\.js$/.test(input) && !input.includes('mitsuketa') && !input.includes('locale')
+  )
 
   const title = `${packageName} ${versions.package}, React ${versions.react}, ${mode}`
   fs.writeFileSync(path.join(out, 'index.html'), html({ title, host: '' }))
   fs.writeFileSync(path.join(out, 'hydrate.html'), html({ title, host: renderOnServer({ environment, mode }) }))
 
-  return { ...versions, entry: path.relative(path.join(modules, packageName), packageEntry), bytes: fs.statSync(path.join(out, 'bundle.js')).size }
+  return {
+    ...versions,
+    entry: path.relative(path.join(modules, packageName), packageEntry),
+    bytes: fs.statSync(path.join(out, 'bundle.js')).size,
+  }
 }
 
 /**

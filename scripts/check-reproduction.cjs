@@ -70,8 +70,12 @@ const withoutCarriageReturns = (buffer) => Buffer.from(buffer.filter((byte) => b
 
 function main() {
   const options = parseArguments(process.argv.slice(2))
-  if (!fs.existsSync(path.join(root, 'node_modules', '.bin', 'babel'))) fail('the dependencies are not installed; run npm ci --ignore-scripts')
-  const tagged = spawnSync('git', ['rev-parse', '--verify', '--quiet', `refs/tags/${options.tag}^{commit}`], { cwd: root, encoding: 'utf8' })
+  if (!fs.existsSync(path.join(root, 'node_modules', '.bin', 'babel')))
+    fail('the dependencies are not installed; run npm ci --ignore-scripts')
+  const tagged = spawnSync('git', ['rev-parse', '--verify', '--quiet', `refs/tags/${options.tag}^{commit}`], {
+    cwd: root,
+    encoding: 'utf8',
+  })
   if (tagged.status !== 0) fail(`no tag ${options.tag} in this clone; fetch it with: git fetch origin tag ${options.tag} --no-tags`)
 
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'reproduction-'))

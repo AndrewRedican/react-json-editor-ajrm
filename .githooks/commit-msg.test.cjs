@@ -4,35 +4,35 @@
 //
 // It exists because a mistake in commit.config.cjs switches a check off without an error: only
 // a message that ought to be refused, and is, shows that the check is on.
-const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const { after, before, describe, it } = require('node:test');
+const assert = require('node:assert/strict')
+const { spawnSync } = require('node:child_process')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { after, before, describe, it } = require('node:test')
 
-const root = path.resolve(__dirname, '..');
-const hook = path.join(__dirname, 'commit-msg');
-let folder;
+const root = path.resolve(__dirname, '..')
+const hook = path.join(__dirname, 'commit-msg')
+let folder
 
 before(() => {
-  folder = fs.mkdtempSync(path.join(os.tmpdir(), 'commit-msg-'));
-});
+  folder = fs.mkdtempSync(path.join(os.tmpdir(), 'commit-msg-'))
+})
 
 after(() => {
-  fs.rmSync(folder, { recursive: true, force: true });
-});
+  fs.rmSync(folder, { recursive: true, force: true })
+})
 
 function run(message) {
-  const file = path.join(folder, 'COMMIT_EDITMSG');
-  fs.writeFileSync(file, message);
-  const result = spawnSync('sh', [hook, file], { cwd: root, encoding: 'utf8' });
-  return { status: result.status, output: result.stdout + result.stderr };
+  const file = path.join(folder, 'COMMIT_EDITMSG')
+  fs.writeFileSync(file, message)
+  const result = spawnSync('sh', [hook, file], { cwd: root, encoding: 'utf8' })
+  return { status: result.status, output: result.stdout + result.stderr }
 }
 
 // What `git commit -v` hands the hook: the message, Git's comment lines, then the diff.
 function verbose(message, diffLines) {
-  const diff = Array.from({ length: diffLines }, (_, index) => `+line ${index} of a file long enough to matter`);
+  const diff = Array.from({ length: diffLines }, (_, index) => `+line ${index} of a file long enough to matter`)
   return [
     message,
     '# Please enter the commit message for your changes. Lines starting',
@@ -42,7 +42,7 @@ function verbose(message, diffLines) {
     'diff --git a/big.txt b/big.txt',
     ...diff,
     '',
-  ].join('\n');
+  ].join('\n')
 }
 
 describe('a message that follows the rule is accepted', () => {
@@ -57,25 +57,25 @@ describe('a message that follows the rule is accepted', () => {
     ['no newline at the end', 'test(editor): record the snapshots and compare against them'],
     ['blank lines after the header', 'chore(repo): normalise line endings to lf\n\n\n'],
     ['the diff of a verbose commit below the message', verbose('feat(editor): add a property', 600)],
-  ];
+  ]
 
   for (const [name, message] of accepted) {
     it(name, () => {
-      const { status, output } = run(message);
-      assert.equal(status, 0, output);
-    });
+      const { status, output } = run(message)
+      assert.equal(status, 0, output)
+    })
   }
 
   it('a merge message, which Git writes itself', () => {
-    assert.equal(run("Merge branch 'main' into feature\n").status, 0);
-  });
+    assert.equal(run("Merge branch 'main' into feature\n").status, 0)
+  })
 
   it('a subject in the past tense, with a warning', () => {
-    const { status, output } = run('fix(editor): fixed the caret\n');
-    assert.equal(status, 0, output);
-    assert.match(output, /imperative-mood/);
-  });
-});
+    const { status, output } = run('fix(editor): fixed the caret\n')
+    assert.equal(status, 0, output)
+    assert.match(output, /imperative-mood/)
+  })
+})
 
 describe('a message that breaks the rule is refused', () => {
   const refused = [
@@ -100,13 +100,13 @@ describe('a message that breaks the rule is refused', () => {
     ['an empty message', '\n', /empty/],
     ['only comment lines', '# Please enter the commit message for your changes.\n', /empty/],
     ['a bad message above the diff of a verbose commit', verbose('add a property', 600), /type\(scope\): subject/],
-  ];
+  ]
 
   for (const [name, message, reason] of refused) {
     it(name, () => {
-      const { status, output } = run(message);
-      assert.equal(status, 1, output);
-      assert.match(output, reason);
-    });
+      const { status, output } = run(message)
+      assert.equal(status, 1, output)
+      assert.match(output, reason)
+    })
   }
-});
+})

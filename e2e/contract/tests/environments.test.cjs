@@ -11,7 +11,22 @@ const assert = require('node:assert/strict')
 const { describe, test } = require('node:test')
 
 const harness = require('../lib/harness.cjs')
-const { consumer, flush, keyPress, knownDefect, liveIntervals, load, mode, mount, mountEditor, printed, reactMajor, roots, setText, sleep } = harness
+const {
+  consumer,
+  flush,
+  keyPress,
+  knownDefect,
+  liveIntervals,
+  load,
+  mode,
+  mount,
+  mountEditor,
+  printed,
+  reactMajor,
+  roots,
+  setText,
+  sleep,
+} = harness
 
 harness.installDom()
 
@@ -68,16 +83,20 @@ describe('under StrictMode', () => {
       }
     })
 
-    test(`no interval is left after unmounting (${root} root)`, { expectFailure: knownDefect('strict-mode-leaves-interval', mode === 'development') }, () => {
-      const before = new Set(liveIntervals)
-      try {
-        const editor = mountEditor({ placeholder: { a: 1 } }, { root, wrap: strict })
-        editor.unmount()
-        assert.equal(liveIntervals.size, before.size)
-      } finally {
-        stopIntervalsSince(before)
+    test(
+      `no interval is left after unmounting (${root} root)`,
+      { expectFailure: knownDefect('strict-mode-leaves-interval', mode === 'development') },
+      () => {
+        const before = new Set(liveIntervals)
+        try {
+          const editor = mountEditor({ placeholder: { a: 1 } }, { root, wrap: strict })
+          editor.unmount()
+          assert.equal(liveIntervals.size, before.size)
+        } finally {
+          stopIntervalsSince(before)
+        }
       }
-    })
+    )
   }
 })
 
@@ -85,50 +104,54 @@ describe('inside a Suspense boundary', () => {
   for (const root of roots) {
     const stops = knownDefect('suspense-stops-updates', root === 'concurrent')
 
-    test(`an edit still reaches onChange after a sibling suspended and resumed (${root} root)`, { expectFailure: stops }, async (context) => {
-      context.mock.timers.enable({ apis: ['setInterval', 'Date'] })
-      const changes = []
-      let waiting = null
-      let release = null
-      let suspend = null
+    test(
+      `an edit still reaches onChange after a sibling suspended and resumed (${root} root)`,
+      { expectFailure: stops },
+      async (context) => {
+        context.mock.timers.enable({ apis: ['setInterval', 'Date'] })
+        const changes = []
+        let waiting = null
+        let release = null
+        let suspend = null
 
-      function Sibling({ suspended }) {
-        if (suspended) throw waiting
-        return React.createElement('i', null, 'sibling')
+        function Sibling({ suspended }) {
+          if (suspended) throw waiting
+          return React.createElement('i', null, 'sibling')
+        }
+        function App() {
+          const [suspended, setSuspended] = React.useState(false)
+          suspend = setSuspended
+          return React.createElement(
+            React.Suspense,
+            { fallback: React.createElement('b', null, 'loading') },
+            React.createElement(JSONInput, { locale: english, placeholder: { a: 1 }, onChange: (values) => changes.push(values) }),
+            React.createElement(Sibling, { suspended })
+          )
+        }
+
+        const mounted = mount(React.createElement(App), { root })
+        try {
+          const content = () => mounted.host.querySelector('[contenteditable]')
+          assert.equal(editAndWait(context, content(), changes), 1, 'before anything suspends')
+
+          waiting = new Promise((resolve) => {
+            release = resolve
+          })
+          flush(() => suspend(true))
+          await sleep(50)
+          assert.ok(mounted.host.querySelector('b'), 'the fallback is shown')
+
+          flush(() => suspend(false))
+          release()
+          await sleep(50)
+          assert.ok(mounted.host.querySelector('i'), 'the sibling is back')
+
+          assert.equal(editAndWait(context, content(), changes), 1, 'after the sibling resumed')
+        } finally {
+          mounted.unmount()
+        }
       }
-      function App() {
-        const [suspended, setSuspended] = React.useState(false)
-        suspend = setSuspended
-        return React.createElement(
-          React.Suspense,
-          { fallback: React.createElement('b', null, 'loading') },
-          React.createElement(JSONInput, { locale: english, placeholder: { a: 1 }, onChange: (values) => changes.push(values) }),
-          React.createElement(Sibling, { suspended }),
-        )
-      }
-
-      const mounted = mount(React.createElement(App), { root })
-      try {
-        const content = () => mounted.host.querySelector('[contenteditable]')
-        assert.equal(editAndWait(context, content(), changes), 1, 'before anything suspends')
-
-        waiting = new Promise((resolve) => {
-          release = resolve
-        })
-        flush(() => suspend(true))
-        await sleep(50)
-        assert.ok(mounted.host.querySelector('b'), 'the fallback is shown')
-
-        flush(() => suspend(false))
-        release()
-        await sleep(50)
-        assert.ok(mounted.host.querySelector('i'), 'the sibling is back')
-
-        assert.equal(editAndWait(context, content(), changes), 1, 'after the sibling resumed')
-      } finally {
-        mounted.unmount()
-      }
-    })
+    )
   }
 })
 
@@ -161,7 +184,12 @@ describe('markup rendered on the server', () => {
     }
     // React reports a mismatch once in the life of a process, so every hydration in this
     // file adds to one list and the last test reads it.
-    reported.push(...printed.slice(printedBefore).filter((entry) => mismatch.test(entry.text)).map((entry) => entry.text))
+    reported.push(
+      ...printed
+        .slice(printedBefore)
+        .filter((entry) => mismatch.test(entry.text))
+        .map((entry) => entry.text)
+    )
     return {
       host,
       unmount: () => {
@@ -177,7 +205,10 @@ describe('markup rendered on the server', () => {
       const changes = []
       const hydrated = hydrate(way, { onChange: (values) => changes.push(values) })
       try {
-        assert.deepEqual(Array.from(hydrated.host.querySelectorAll('#served > span[type]')).map((span) => span.textContent), ['{', 'a', ':', '1', '}'])
+        assert.deepEqual(
+          Array.from(hydrated.host.querySelectorAll('#served > span[type]')).map((span) => span.textContent),
+          ['{', 'a', ':', '1', '}']
+        )
         assert.equal(editAndWait(context, hydrated.host.querySelector('[contenteditable]'), changes), 1)
         assert.deepEqual(changes[0].jsObject, { a: 2 })
       } finally {
@@ -186,8 +217,12 @@ describe('markup rendered on the server', () => {
     })
   }
 
-  test('hydration reports no mismatch with the server markup', { expectFailure: knownDefect('hydration-style-mismatch', reactMajor === 18 && mode === 'development') }, () => {
-    for (const way of ways) hydrate(way).unmount()
-    assert.deepEqual(reported, [])
-  })
+  test(
+    'hydration reports no mismatch with the server markup',
+    { expectFailure: knownDefect('hydration-style-mismatch', reactMajor === 18 && mode === 'development') },
+    () => {
+      for (const way of ways) hydrate(way).unmount()
+      assert.deepEqual(reported, [])
+    }
+  )
 })

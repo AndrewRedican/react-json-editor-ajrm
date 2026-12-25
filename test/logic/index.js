@@ -1,10 +1,10 @@
-import syntaxTest from "./syntax";
-import localeTest from "./locale";
+import syntaxTest from './syntax'
+import localeTest from './locale'
 
 function run() {
-  syntaxTest();
-  localeTest();
+  syntaxTest()
+  localeTest()
   // ... Add more logic specifc tests once we need them in different files ...
 }
 
-export default run;
+export default run

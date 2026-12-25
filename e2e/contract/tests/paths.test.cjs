@@ -19,15 +19,55 @@ const acorn = consumer('acorn')
 const languages = ['de', 'en', 'es', 'fr', 'hin', 'id', 'jpn', 'pt', 'ru', 'ta', 'zh-cn']
 
 const mitsuketaFunctions = [
-  'getType', 'sameType', 'sameStructure', 'identical', 'isIterable', 'containsKeys', 'trim', 'locate', 'deepGet',
-  'locateAll', 'deepFilter', 'exists', 'onlyExisting', 'onlyMissing', 'length', 'isFalsy', 'isTruthy', 'foundTruthy',
-  'onlyTruthy', 'foundFalsy', 'onlyFalsy', 'countMatches', 'matchDepth', 'maxDepth', 'locate_Key', 'deepGet_Key',
-  'locateAll_Key', 'deepFilter_Key', 'deepClone', 'renameKey', 'renameKeys', 'deepRemove_Key', 'deepRemoveAll_Key',
+  'getType',
+  'sameType',
+  'sameStructure',
+  'identical',
+  'isIterable',
+  'containsKeys',
+  'trim',
+  'locate',
+  'deepGet',
+  'locateAll',
+  'deepFilter',
+  'exists',
+  'onlyExisting',
+  'onlyMissing',
+  'length',
+  'isFalsy',
+  'isTruthy',
+  'foundTruthy',
+  'onlyTruthy',
+  'foundFalsy',
+  'onlyFalsy',
+  'countMatches',
+  'matchDepth',
+  'maxDepth',
+  'locate_Key',
+  'deepGet_Key',
+  'locateAll_Key',
+  'deepFilter_Key',
+  'deepClone',
+  'renameKey',
+  'renameKeys',
+  'deepRemove_Key',
+  'deepRemoveAll_Key',
 ]
 
 const errFunctions = [
-  'getCaller', 'throwError', 'isUndefined', 'isFalsy', 'isNoneOf', 'isAnyOf', 'isNotType', 'isAnyTypeOf', 'missingKey',
-  'missingAnyKeys', 'containsUndefined', 'isInvalidPath', 'isInvalidWriteData',
+  'getCaller',
+  'throwError',
+  'isUndefined',
+  'isFalsy',
+  'isNoneOf',
+  'isAnyOf',
+  'isNotType',
+  'isAnyTypeOf',
+  'missingKey',
+  'missingAnyKeys',
+  'containsUndefined',
+  'isInvalidPath',
+  'isInvalidWriteData',
 ]
 
 /** The three spellings a consumer can write for a file: bare, and with `.js`. */
@@ -128,7 +168,11 @@ describe('the other CommonJS entries', () => {
 })
 
 describe('the es entries', () => {
-  const resolves = (subpath) => path.relative(packageRoot, consumer.resolve(packageName + subpath)).split(path.sep).join('/')
+  const resolves = (subpath) =>
+    path
+      .relative(packageRoot, consumer.resolve(packageName + subpath))
+      .split(path.sep)
+      .join('/')
 
   test(`${packageName}/es resolves to es/index.js, an ES module with a default export`, () => {
     assert.equal(resolves('/es'), 'es/index.js')
@@ -160,31 +204,36 @@ describe('the es entries', () => {
   })
 
   test(`${packageName}/es/mitsuketa resolves`, () => {
-    for (const subpath of ['/es/mitsuketa', '/es/mitsuketa/index', '/es/mitsuketa/index.js']) assert.equal(resolves(subpath), 'es/mitsuketa/index.js')
+    for (const subpath of ['/es/mitsuketa', '/es/mitsuketa/index', '/es/mitsuketa/index.js'])
+      assert.equal(resolves(subpath), 'es/mitsuketa/index.js')
   })
 
-  test('every file that es/index.js loads is an ES module, imported by its full file name', { expectFailure: knownDefect('es-tree-not-es-modules') }, () => {
-    const problems = []
-    const seen = new Set()
-    const visit = (file) => {
-      if (seen.has(file)) return
-      seen.add(file)
-      const relative = path.relative(packageRoot, file).split(path.sep).join('/')
-      const source = fs.readFileSync(file, 'utf8')
-      if (/\bmodule\.exports\b/.test(source)) problems.push(`${relative} is CommonJS`)
-      for (const node of parseModule(file).body) {
-        if (node.type !== 'ImportDeclaration' || !node.source.value.startsWith('.')) continue
-        const imported = path.resolve(path.dirname(file), node.source.value)
-        if (!fs.existsSync(imported) || !fs.statSync(imported).isFile()) {
-          problems.push(`${relative} imports "${node.source.value}", which is not a file name`)
-          continue
+  test(
+    'every file that es/index.js loads is an ES module, imported by its full file name',
+    { expectFailure: knownDefect('es-tree-not-es-modules') },
+    () => {
+      const problems = []
+      const seen = new Set()
+      const visit = (file) => {
+        if (seen.has(file)) return
+        seen.add(file)
+        const relative = path.relative(packageRoot, file).split(path.sep).join('/')
+        const source = fs.readFileSync(file, 'utf8')
+        if (/\bmodule\.exports\b/.test(source)) problems.push(`${relative} is CommonJS`)
+        for (const node of parseModule(file).body) {
+          if (node.type !== 'ImportDeclaration' || !node.source.value.startsWith('.')) continue
+          const imported = path.resolve(path.dirname(file), node.source.value)
+          if (!fs.existsSync(imported) || !fs.statSync(imported).isFile()) {
+            problems.push(`${relative} imports "${node.source.value}", which is not a file name`)
+            continue
+          }
+          visit(imported)
         }
-        visit(imported)
       }
+      visit(path.join(packageRoot, 'es/index.js'))
+      assert.deepEqual(problems, [])
     }
-    visit(path.join(packageRoot, 'es/index.js'))
-    assert.deepEqual(problems, [])
-  })
+  )
 })
 
 describe('entries share their objects', () => {
@@ -194,7 +243,9 @@ describe('entries share their objects', () => {
     const themes = load('/themes').default
     themes.contract_test_theme = { ...themes.dark_vscode_tribute, background: 'rgb(1, 2, 3)' }
     try {
-      const html = renderToStaticMarkup(React.createElement(load().default, { locale: load('/locale/en').default, theme: 'contract_test_theme' }))
+      const html = renderToStaticMarkup(
+        React.createElement(load().default, { locale: load('/locale/en').default, theme: 'contract_test_theme' })
+      )
       assert.match(html, /background-color:\s*rgb\(1, ?2, ?3\)/)
     } finally {
       delete themes.contract_test_theme
@@ -270,7 +321,14 @@ describe('the tarball', () => {
     })
 
   test('holds exactly the entry files, their es mirrors, the manifest and three documents', () => {
-    const entries = ['err.js', 'index.js', 'themes.js', 'locale/index.js', 'mitsuketa/index.js', ...languages.map((language) => `locale/${language}.js`)]
+    const entries = [
+      'err.js',
+      'index.js',
+      'themes.js',
+      'locale/index.js',
+      'mitsuketa/index.js',
+      ...languages.map((language) => `locale/${language}.js`),
+    ]
     const expected = [...entries, ...entries.map((file) => `es/${file}`), 'package.json', 'README.md', 'CHANGELOG.md', 'LICENSE.md']
     assert.deepEqual(walk(packageRoot).sort(), expected.sort())
   })

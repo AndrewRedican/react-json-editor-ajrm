@@ -43,16 +43,20 @@ function validate(ledger) {
   const claimed = new Map()
   ledger.deltas.forEach((entry, index) => {
     const name = entry && typeof entry.id === 'string' && entry.id ? `"${entry.id}"` : `entry ${index + 1}`
-    for (const field of textFields) if (typeof entry[field] !== 'string' || entry[field].trim() === '') problems.push(`${name}: "${field}" must be a text`)
-    if (!Array.isArray(entry.issues) || !entry.issues.every((number) => Number.isInteger(number) && number > 0)) problems.push(`${name}: "issues" must be a list of issue numbers`)
-    if (!Array.isArray(entry.cases) || entry.cases.length === 0 || !entry.cases.every((id) => typeof id === 'string')) problems.push(`${name}: "cases" must name at least one corpus case`)
+    for (const field of textFields)
+      if (typeof entry[field] !== 'string' || entry[field].trim() === '') problems.push(`${name}: "${field}" must be a text`)
+    if (!Array.isArray(entry.issues) || !entry.issues.every((number) => Number.isInteger(number) && number > 0))
+      problems.push(`${name}: "issues" must be a list of issue numbers`)
+    if (!Array.isArray(entry.cases) || entry.cases.length === 0 || !entry.cases.every((id) => typeof id === 'string'))
+      problems.push(`${name}: "cases" must name at least one corpus case`)
     if (ids.has(entry.id)) problems.push(`${name}: the id is used twice`)
     ids.add(entry.id)
     for (const id of Array.isArray(entry.cases) ? entry.cases : []) {
       if (claimed.has(id)) problems.push(`${name}: the case "${id}" is already claimed by "${claimed.get(id)}"`)
       claimed.set(id, entry.id)
     }
-    for (const key of Object.keys(entry)) if (![...textFields, 'issues', 'cases'].includes(key)) problems.push(`${name}: unknown field "${key}"`)
+    for (const key of Object.keys(entry))
+      if (![...textFields, 'issues', 'cases'].includes(key)) problems.push(`${name}: unknown field "${key}"`)
   })
   return problems
 }
@@ -84,7 +88,7 @@ function render(ledger) {
     `Every place where a release answers an input differently from ${ledger.oracle}, the last version published`,
     'before the restoration. Written from `intentional-deltas.json` by `npm run differential -- --render`; do',
     'not edit it. A difference that is not here is a regression, and the differential test fails on it.',
-    '',
+    ''
   )
   if (ledger.deltas.length === 0) {
     lines.push('There are none: every release so far answers every input of the corpus as 2.5.14 does.'.replace('2.5.14', ledger.oracle))
@@ -96,7 +100,9 @@ function render(ledger) {
     lines.push('| Change | Input | Before | After | Why | Issues | Test |', '| --- | --- | --- | --- | --- | --- | --- |')
     for (const entry of ledger.deltas.filter((one) => one.release === release)) {
       const issues = entry.issues.map((number) => `#${number}`).join(', ') || 'none'
-      lines.push(`| \`${entry.id}\` | ${cell(entry.input)} | ${cell(entry.before)} | ${cell(entry.after)} | ${cell(entry.reason)} | ${issues} | \`${entry.test}\` |`)
+      lines.push(
+        `| \`${entry.id}\` | ${cell(entry.input)} | ${cell(entry.before)} | ${cell(entry.after)} | ${cell(entry.reason)} | ${issues} | \`${entry.test}\` |`
+      )
     }
     lines.push('')
   }
