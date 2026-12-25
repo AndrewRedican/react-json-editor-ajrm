@@ -62,7 +62,10 @@
       "enzyme-to-json/serializer"
     ]
   },
-  "repository": "git@github.com:AndrewRedican/react-json-editor-ajrm.git",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AndrewRedican/react-json-editor-ajrm.git"
+  },
   "keywords": [
     "react-json-editor-ajrm",
     "ajrm",
