@@ -1,0 +1,38 @@
+# hyperfrontend's settings (.prettierrc) apply to everything that is not listed here.
+
+# The published sources. Babel prints quotes and comments as the source has them, so
+# formatting a source changes a published file. They are formatted when the build is replaced.
+src/
+
+# What the package ships beside its code, and what tools write.
+README.md
+CHANGELOG.md
+LICENSE.md
+CODE_OF_CONDUCT.md
+.all-contributorsrc
+package.json
+package-lock.json
+**/package.json
+**/package-lock.json
+
+# Other people's files, kept byte for byte, and the two example applications.
+compat/corpus/conformance/
+example/
+
+# Consumers as they would be written, and environments that are installed into.
+e2e/packaging/fixtures/
+e2e/contract/react*/
+
+# Records and generated views: a test compares each with what produces it.
+benchmarks/baselines/
+e2e/packaging/floor.json
+e2e/packaging/floor.md
+compat/intentional-deltas.json
+compat/INTENTIONAL-DELTAS.md
+test/__snapshots__/
+
+# Built or local.
+dist/
+_/
+.hf/
+.claude/
