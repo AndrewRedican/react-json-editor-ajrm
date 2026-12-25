@@ -68,5 +68,12 @@ Do not edit `version` in `package.json`, `CHANGELOG.md` or tags, except in the s
 - Add no runtime dependency. Code from other packages that must run in the browser is bundled.
 - The CommonJS output is ES5 and the `es/` output is ES2015. Do not use newer syntax in a way
   the build does not lower.
+- The sources are TypeScript, checked in strict mode by `npm run typecheck` and built by
+  Babel, which only removes the types. Until the build is replaced, a change that is only
+  about types leaves `dist/` byte for byte as it was: build before and after, and compare.
+- Types and their comments live in `src/types.ts`, which is not built. Babel carries a comment
+  on a type into the published file, so a built file gets no new comment.
+- Babel 7.0 reads the TypeScript of 2018. In a built file there is no `import type`,
+  `as const`, `satisfies`, `?.` or `??`.
 - jsdom is not a browser. Anything about typing, caret, selection, paste, undo or timing is
   verified in the browser suite before it is called fixed.
