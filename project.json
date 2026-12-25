@@ -3,6 +3,7 @@
   "projectType": "library",
   "sourceRoot": "src",
   "targets": {
+    "lint": { "command": "hf-lint --config lint.config.mts src test scripts .githooks e2e compat benchmarks" },
     "typecheck": { "command": "npm run --silent typecheck" },
     "test": { "command": "npm test" },
     "audit": { "command": "npm run --silent audit-gate" }
