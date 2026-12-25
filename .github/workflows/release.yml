@@ -99,6 +99,7 @@ jobs:
         run: |
           npm test
           npm run test:commit-msg
+          npm run test:pre-push
           npm run test:corpus
           npm run test:ledger
           npm run test:release-guard

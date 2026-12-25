@@ -54,6 +54,10 @@ jobs:
       - name: Test the commit message hook
         run: npm run test:commit-msg
 
+      # The pre-push hook refuses a push when the audit gate fails.
+      - name: Test the pre-push hook
+        run: npm run test:pre-push
+
       # The inputs the suites compare versions over are the ones that were recorded.
       - name: Test the corpus
         run: npm run test:corpus
