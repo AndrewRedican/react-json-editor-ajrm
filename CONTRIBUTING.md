@@ -59,6 +59,22 @@ git config core.hooksPath .githooks
 
 The hook is `.githooks/commit-msg`, and the lists it checks against are in `commit.config.cjs`.
 
+# Dependencies and security advisories
+Dependabot is off in this repository. One check, the audit gate, stands in its place:
+
+```
+npm run audit-gate
+```
+
+It asks npm for the advisories against what consumers install and against the two test toolchains that are kept current (`e2e/browser`, `e2e/packaging`), and fails on any of them. It runs before every push (`.githooks/pre-push`, switched on by the same `core.hooksPath` setting), in CI on every push and pull request, before a release is built, and every Monday on its own, so that an advisory published on a day without a commit is still noticed.
+
+When it fails:
+
+* Fix the advisory through `package.json`: upgrade the dependency, or the one that brings it in.
+* Only when no patched release exists, record an exception in `audit-exceptions.json`: the advisory's id, the package, the day it was recorded, the day the exception ends (`until`), the reason it cannot be fixed, and what will settle it (`resolve`). The gate prints every exception on every run, fails again once `until` has passed, and tells you to look for a patched release before you move the day.
+
+The development tree at the root is the 2018 toolchain. Its advisories are not gated: none of it is published, and it leaves when the build is replaced.
+
 # How to report a bug
 If you find a security vulnerability, do NOT open an issue. Email andrew.redican.mejia@gmail.com instead.
 In order to determine whether you are dealing with a security issue, ask yourself these two questions:
