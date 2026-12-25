@@ -14,6 +14,26 @@
 'use strict'
 
 module.exports = {
+  'caret-lost-on-update': {
+    summary: 'on a root made with createRoot every update moves the caret away from where the user was typing: to the start of the content, or in WebKit to the start of the token',
+    issues: [88, 155],
+    fixedIn: null,
+  },
+  'caret-lost-after-paste': {
+    summary: 'after a paste the caret is moved away from the pasted text, on every kind of root',
+    issues: [],
+    fixedIn: null,
+  },
+  'caret-drifts-when-reindented': {
+    summary: 'the caret is put back by a count of characters, so an update that changes the white space before it leaves it beside other text',
+    issues: [88, 155],
+    fixedIn: null,
+  },
+  'caret-lost-when-controlled': {
+    summary: 'when the application passes the reported value back as placeholder, the caret goes to the start of the content',
+    issues: [88, 155],
+    fixedIn: null,
+  },
   'non-breaking-space-enters-value': {
     summary: 'of two spaces in a row the browser makes one a non-breaking space, and inside a string it reaches the value as one; Tab inside a string does the same',
     issues: [],
