@@ -99,4 +99,9 @@ module.exports = {
     issues: [],
     fixedIn: null,
   },
+  'labels-ignore-wrapping': {
+    summary: 'a line that wraps pushes the lines after it down while their numbers stay where they were',
+    issues: [8, 145],
+    fixedIn: null,
+  },
 }
