@@ -2,12 +2,13 @@
 /*
  * What the release workflows ask before and after they build. Four commands:
  *
- *   decide   --version <v> --tag <t> [--equals <prerelease | none>] [--rehearsal]
+ *   decide   --version <v> --tag <t> [--equals <prerelease | none>] [--rehearsal] [--changelog CHANGELOG.md]
  *            Refuse a release that must not happen: no dist-tag, a version package.json
  *            does not carry, a version the registry has, a prerelease on a stable tag, a
  *            stable version on a prerelease tag, a stable version that names no prerelease
- *            it is identical to. With --rehearsal, for a run that submits nothing, the
- *            version need not be the one package.json carries.
+ *            it is identical to, a stable version the changelog has no section for. With
+ *            --rehearsal, for a run that submits nothing, the version need not be the one
+ *            package.json carries, nor have its section.
  *   stamp    --commit <sha> [--version <v>] [--dist dist]
  *            Write the commit into the built manifest as gitHead. npm records it for a
  *            folder it publishes and not for a tarball, and the tarball is what is published.
@@ -50,10 +51,11 @@ const isPrerelease = (version) => version.includes('-')
  * @param {string} [asked.equals] For a stable version: the prerelease it must be identical to, or `none`.
  * @param {string} asked.manifestVersion The version package.json carries.
  * @param {string[]} asked.published Every version the registry has.
- * @param {boolean} [asked.rehearsal] Nothing will be submitted, so package.json need not carry the version.
+ * @param {string} [asked.changelog] The whole changelog.
+ * @param {boolean} [asked.rehearsal] Nothing will be submitted, so package.json need not carry the version, nor the changelog its section.
  * @returns {string | null}
  */
-function refusal({ version, tag, equals, manifestVersion, published, rehearsal = false }) {
+function refusal({ version, tag, equals, manifestVersion, published, changelog = '', rehearsal = false }) {
   if (!tag)
     return 'no dist-tag was given. A release always names its tag: next for a prerelease, latest for the stable version that follows it'
   if (!tagShape.test(tag)) return `"${tag}" cannot be a dist-tag`
@@ -70,9 +72,14 @@ function refusal({ version, tag, equals, manifestVersion, published, rehearsal =
   if (isPrereleaseTag(tag)) return `${version} is a stable version and ${tag} is a prerelease tag`
   if (!equals)
     return `${version} is a stable version: name the prerelease it must be identical to, or "none" for a security fix that had no public prerelease`
-  if (equals === 'none') return null
-  if (!equals.startsWith(`${version}-`)) return `${equals} is not a prerelease of ${version}`
-  if (!published.includes(equals)) return `${equals} is not on the registry, so ${version} cannot be compared with it`
+  if (equals !== 'none') {
+    if (!equals.startsWith(`${version}-`)) return `${equals} is not a prerelease of ${version}`
+    if (!published.includes(equals)) return `${equals} is not on the registry, so ${version} cannot be compared with it`
+  }
+  // The section ships in the tarball and is the text of the GitHub release, which is created
+  // after the version is public: too late to find it missing.
+  if (!rehearsal && notes(changelog, version) === null)
+    return `the changelog has no section for ${version}, or an empty one. The chore(release) commit of its prerelease writes it, under "## [${version}]"`
   return null
 }
 
@@ -235,6 +242,7 @@ function main() {
       equals: given.equals,
       manifestVersion,
       published,
+      changelog: fs.readFileSync(path.resolve(given.changelog || path.join(root, 'CHANGELOG.md')), 'utf8'),
       rehearsal: given.rehearsal,
     })
     if (why) {

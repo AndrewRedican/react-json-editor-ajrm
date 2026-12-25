@@ -17,7 +17,19 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'release-guard-test-'))
 after(() => fs.rmSync(work, { recursive: true, force: true }))
 
 const published = ['2.5.13', '2.5.14', '2.5.16-next.0']
-const ask = (asked) => refusal({ manifestVersion: asked.version, published, ...asked })
+const changelog = [
+  '# Changelog',
+  '',
+  '## [2.5.16] - 2027-01-01',
+  '### Fixed',
+  '- One thing.',
+  '',
+  '## [2.5.15] - 2026-12-31',
+  '### Security',
+  '- Another.',
+  '',
+].join('\n')
+const ask = (asked) => refusal({ manifestVersion: asked.version, published, changelog, ...asked })
 
 describe('a release that may happen', () => {
   test('a prerelease to next', () => assert.equal(ask({ version: '2.5.16-next.1', tag: 'next' }), null))
@@ -29,6 +41,13 @@ describe('a release that may happen', () => {
   test('in a rehearsal, a version package.json does not carry', () =>
     assert.equal(refusal({ version: '2.5.15-next.0', tag: 'next', manifestVersion: '2.5.14', published, rehearsal: true }), null))
   test('a security fix that had no public prerelease', () => assert.equal(ask({ version: '2.5.15', tag: 'latest', equals: 'none' }), null))
+  test('a prerelease whose version has no section in the changelog yet', () =>
+    assert.equal(ask({ version: '2.5.17-next.0', tag: 'next' }), null))
+  test('in a rehearsal, a stable version the changelog has no section for', () =>
+    assert.equal(
+      refusal({ version: '2.5.17', tag: 'latest', equals: 'none', manifestVersion: '2.5.14', published, changelog, rehearsal: true }),
+      null
+    ))
 })
 
 describe('a release that is refused', () => {
@@ -56,6 +75,23 @@ describe('a release that is refused', () => {
     assert.match(ask({ version: '2.5.17', tag: 'latest', equals: '2.5.16-next.0' }), /is not a prerelease of 2\.5\.17/))
   test('a stable version that names a prerelease nobody published', () =>
     assert.match(ask({ version: '2.5.16', tag: 'latest', equals: '2.5.16-next.7' }), /is not on the registry/))
+  test('a stable version the changelog has no section for', () =>
+    assert.match(ask({ version: '2.5.17', tag: 'latest', equals: 'none' }), /the changelog has no section for 2\.5\.17/))
+  test('a stable version whose section was taken out of the changelog', () =>
+    assert.match(
+      ask({ version: '2.5.16', tag: 'latest', equals: '2.5.16-next.0', changelog: changelog.replace('## [2.5.16] - 2027-01-01', '') }),
+      /the changelog has no section for 2\.5\.16/
+    ))
+  test('a stable version whose section in the changelog is empty', () =>
+    assert.match(
+      ask({ version: '2.5.16', tag: 'latest', equals: '2.5.16-next.0', changelog: changelog.replace('### Fixed\n- One thing.\n', '') }),
+      /the changelog has no section for 2\.5\.16, or an empty one/
+    ))
+  test('a stable version when no changelog was read', () =>
+    assert.match(
+      refusal({ version: '2.5.16', tag: 'latest', equals: 'none', manifestVersion: '2.5.16', published }),
+      /the changelog has no section/
+    ))
   test('a prerelease that names one to equal', () =>
     assert.match(ask({ version: '2.5.16-next.1', tag: 'next', equals: '2.5.16-next.0' }), /only a stable version is compared/))
 })
