@@ -21,7 +21,7 @@ I've also set up a [discussion here](https://github.com/enio-ireland/enio/discus
 
 # react-json-editor-ajrm
 
-![npm](https://img.shields.io/npm/v/react-json-editor-ajrm.svg) ![Build Status](https://travis-ci.com/AndrewRedican/react-json-editor-ajrm.svg?branch=master) ![npm](https://img.shields.io/npm/dm/react-json-editor-ajrm.svg) [![Known Vulnerabilities](https://snyk.io/test/github/AndrewRedican/react-json-editor-ajrm/badge.svg)](https://snyk.io/test/github/{username}/{repo}) [![All Contributors](https://img.shields.io/badge/all_contributors-15-orange.svg?style=flat-square)](#contributors)
+![npm](https://img.shields.io/npm/v/react-json-editor-ajrm.svg) ![npm](https://img.shields.io/npm/dm/react-json-editor-ajrm.svg) [![All Contributors](https://img.shields.io/badge/all_contributors-18-orange.svg?style=flat-square)](#contributors)
 
 <p align="center"><img src=https://i.imgur.com/ewtebIW.gif><br /><br />A stylish, editor-like, modular, react component for viewing, editing, and debugging javascript object syntax!</p>
 
@@ -60,7 +60,7 @@ The `./examples` folder contains two examples:
 ## Testing right away!
 
 1. Fork and/or clone this Github repository
-2. Go to an example project under [react-json-editor-ajrm/example](https://github.com/AndrewRedican/react-json-editor-ajrm/tree/master/example):
+2. Go to an example project under [react-json-editor-ajrm/example](https://github.com/AndrewRedican/react-json-editor-ajrm/tree/main/example):
 
 ```
     $ cd path/to/repo/react-json-editor-ajrm/example/webpack-project
@@ -79,14 +79,6 @@ The `./examples` folder contains two examples:
 ```
 
 5. Open `http://localhost:8080` in the web browser
-
-## Latest Spotlight Release Notes [v2.5.12] - October 15, 2020
-
-1. Fixed [import issue](https://github.com/AndrewRedican/react-json-editor-ajrm/issues/140).
-
-## Upcoming Features
-
-1. Bug fixes.
 
 ## Features
 
@@ -176,7 +168,6 @@ RJEA supports built-in theme. Here is the [list](https://github.com/AndrewRedica
 - [**Babel.js**](https://babeljs.io/) for transpiling.
 - [**Enzyme**](http://airbnb.io/enzyme/) for react-specific testing utilities.
 - [**Jest**](https://jestjs.io/docs/en/tutorial-react) for unit testing, also react-specific tests.
-- [**Travis CI**](https://travis-ci.org/) for continuous integration.
 
 ## License
 
