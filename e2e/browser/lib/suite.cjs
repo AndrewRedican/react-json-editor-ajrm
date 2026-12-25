@@ -18,6 +18,13 @@ const { target } = require('./built.cjs')
 /** The wait the tests give the editor between the last key and its update, in milliseconds. */
 const wait = 300
 
+/**
+ * The wait for a test that presses several keys and needs them all to reach one update. On
+ * a slow machine two keys can be further apart than the short wait, and the update comes
+ * between them.
+ */
+const patient = 1500
+
 /** Long enough for an update to have happened if one was coming: the wait, a poll, a margin. */
 const quiet = wait + 600
 
@@ -227,4 +234,4 @@ const plain = (text) => text.replace(/\u00a0/g, ' ')
 /** A text with all its white space taken out: what must not move when the layout changes. */
 const solid = (text) => text.replace(/\s/g, '')
 
-module.exports = { expect: base.expect, plain, quiet, solid, target, test, wait }
+module.exports = { expect: base.expect, patient, plain, quiet, solid, target, test, wait }

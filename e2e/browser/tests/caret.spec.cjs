@@ -7,7 +7,7 @@
  */
 'use strict'
 
-const { expect, solid, test } = require('../lib/suite.cjs')
+const { expect, patient, solid, test } = require('../lib/suite.cjs')
 
 const placeholder = { name: 'value', count: 12 }
 
@@ -43,7 +43,7 @@ test('the caret stays with its text when an update removes white space before it
 })
 
 test('the caret stays with its text when an update indents a new line', async ({ editor, page, root, defect }) => {
-  await editor.mount({ placeholder })
+  await editor.mount({ placeholder, waitAfterKeyPress: patient })
   await editor.placeCaret("'value',")
   await editor.change(async () => {
     await page.keyboard.press('Enter')

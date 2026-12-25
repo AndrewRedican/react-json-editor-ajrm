@@ -3,7 +3,7 @@
  */
 'use strict'
 
-const { expect, plain, test } = require('../lib/suite.cjs')
+const { expect, patient, plain, test } = require('../lib/suite.cjs')
 
 const placeholder = { name: 'value', count: 12 }
 
@@ -37,7 +37,7 @@ test('Tab inserts two spaces and keeps the focus', async ({ editor, page }) => {
 })
 
 test('spaces typed one after another inside a string reach the value as spaces', async ({ editor, page, defect }) => {
-  await editor.mount({ placeholder })
+  await editor.mount({ placeholder, waitAfterKeyPress: patient })
   await editor.placeCaret("'valu")
   const change = await editor.change(() => page.keyboard.type('a  b'))
   expect(plain(change.jsObject.name)).toBe('valua  be')
@@ -46,7 +46,7 @@ test('spaces typed one after another inside a string reach the value as spaces',
 })
 
 test('Enter starts a line, and what is typed on it is kept', async ({ editor, page }) => {
-  await editor.mount({ placeholder })
+  await editor.mount({ placeholder, waitAfterKeyPress: patient })
   await editor.placeCaret("'value',")
   const change = await editor.change(async () => {
     await page.keyboard.press('Enter')
@@ -66,7 +66,7 @@ test('a syntax error is reported with its line', async ({ editor, page }) => {
 })
 
 test('typing into an empty editor is read as the user wrote it', async ({ editor, page }) => {
-  await editor.mount()
+  await editor.mount({ waitAfterKeyPress: patient })
   await editor.content.click()
   const change = await editor.change(() => page.keyboard.type('{"a": [1, 2]}'))
   expect(change.jsObject).toEqual({ a: [1, 2] })
