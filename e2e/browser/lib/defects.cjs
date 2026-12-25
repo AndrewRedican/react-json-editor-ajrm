@@ -34,6 +34,11 @@ module.exports = {
     issues: [88, 155],
     fixedIn: null,
   },
+  'undo-lost-on-update': {
+    summary: 'once an update has rendered the content again, undo and redo do nothing',
+    issues: [233],
+    fixedIn: null,
+  },
   'non-breaking-space-enters-value': {
     summary: 'of two spaces in a row the browser makes one a non-breaking space, and inside a string it reaches the value as one; Tab inside a string does the same',
     issues: [],
