@@ -29,7 +29,7 @@ npm run contract -- --package /tmp/react-json-editor-ajrm-2.5.14.tgz
 | Option | Meaning |
 | --- | --- |
 | `--package <version or tarball>` | Required. What to test |
-| `--react 16,18` | The React majors to run on. Default: all four |
+| `--react 16.2,18` | The Reacts to run on: a major, or `16.2` for the floor. Default: all five |
 | `--mode development` | `development`, `production` or `both`. Default: both |
 | `--only paths` | Only the test files whose name contains this text |
 | `--reuse` | Skip the installs and test what is already in the environments |
@@ -43,6 +43,7 @@ run is eight rows. With npm's cache warm it takes about half a minute, most of i
 | --- | --- |
 | `run.cjs` | The runner: installs, then starts `node --test` once per React and mode |
 | `react16/` to `react19/` | One consumer project per React, each with its own lockfile: React 16.14, 17.0, 18.3 and 19.3, with jsdom and a parser |
+| `react16.2/` | The floor: React 16.2.0 and `@babel/runtime` 7.0.0-rc.0 exactly, the oldest versions the manifest admits. Tests of StrictMode and Suspense are skipped there: that React has neither |
 | `lib/harness.cjs` | Loads the package as a consumer does, mounts the editor, sends keys and pastes |
 | `lib/defects.cjs` | The defects of the published package that a test demonstrates |
 | `tests/*.test.cjs` | The tests, one file per section of the contract |

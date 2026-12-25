@@ -6,7 +6,8 @@
  *   node e2e/contract/run.cjs --package 2.5.14              a published version, from npm
  *   node e2e/contract/run.cjs --package ./candidate.tgz     a packed candidate
  *
- *   --react 16,18        the React majors to run on; default: every react<major> folder
+ *   --react 16.2,18      the Reacts to run on: a major, or 16.2 for the oldest versions the
+ *                        manifest admits; default: every react<version> folder
  *   --mode development   development, production, or both (the default)
  *   --only paths         run only the test files whose name contains this text
  *   --reuse              keep what is installed; do not reinstall the environments

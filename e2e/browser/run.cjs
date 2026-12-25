@@ -55,7 +55,8 @@ async function main() {
   const options = parseArguments(process.argv.slice(2))
   const { spec, kind } = environments.resolveTarget(options.package)
 
-  const available = environments.available()
+  // The floor environment, react16.2, is the contract suite's alone.
+  const available = environments.available().filter((name) => /^\d+$/.test(name))
   const majors = options.react ? options.react.split(',') : available
   for (const major of majors) if (!available.includes(major)) fail(`no environment for React ${major}`)
 

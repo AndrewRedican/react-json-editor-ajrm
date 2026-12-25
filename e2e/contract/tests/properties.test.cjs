@@ -117,29 +117,6 @@ describe('placeholder', () => {
   }
 })
 
-describe('reset', () => {
-  test('by default an edit that differs from placeholder stays', () => {
-    withEditor({ placeholder: { a: 1 } }, (editor) => {
-      setText(editor.content, '{ a: 2 }')
-      flush(() => editor.instance.update())
-      assert.equal(plain(editor.content.textContent), '{  a: 2}')
-    })
-  })
-
-  test('when true, an edit that differs from placeholder is replaced by placeholder', { expectFailure: knownDefect('reset-loops') }, () => {
-    const boundary = errorBoundary()
-    const editor = mountEditor({ placeholder: { a: 1 }, reset: true }, { wrap: boundary.wrap })
-    try {
-      setText(editor.content, '{ a: 2 }')
-      flush(() => editor.instance.update())
-      assert.deepEqual(boundary.caught, [])
-      assert.equal(plain(editor.content.textContent), '{  a: 1}')
-    } finally {
-      editor.unmount()
-    }
-  })
-})
-
 describe('viewOnly', () => {
   test('by default keys are left to the browser, except Tab', (context) => {
     recordExecCommand(context)
@@ -645,5 +622,30 @@ describe('a property that changes after mount', () => {
       context.mock.timers.tick(1100)
       assert.equal(changes.length, 1)
     })
+  })
+})
+
+// Last in the file: on a React older than 16.3 the loop that reset-loops demonstrates leaves
+// React refusing every later render in the process.
+describe('reset', () => {
+  test('by default an edit that differs from placeholder stays', () => {
+    withEditor({ placeholder: { a: 1 } }, (editor) => {
+      setText(editor.content, '{ a: 2 }')
+      flush(() => editor.instance.update())
+      assert.equal(plain(editor.content.textContent), '{  a: 2}')
+    })
+  })
+
+  test('when true, an edit that differs from placeholder is replaced by placeholder', { expectFailure: knownDefect('reset-loops') }, () => {
+    const boundary = errorBoundary()
+    const editor = mountEditor({ placeholder: { a: 1 }, reset: true }, { wrap: boundary.wrap })
+    try {
+      setText(editor.content, '{ a: 2 }')
+      flush(() => editor.instance.update())
+      assert.deepEqual(boundary.caught, [])
+      assert.equal(plain(editor.content.textContent), '{  a: 1}')
+    } finally {
+      editor.unmount()
+    }
   })
 })
