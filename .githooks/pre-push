@@ -1,0 +1,21 @@
+#!/bin/sh
+# Refuses a push while a dependency carries a security advisory that has no dated exception
+# in audit-exceptions.json. It is the check CI makes, made before the commits leave: what
+# consumers install, and the two test toolchains that are kept current.
+#
+# Git runs this once the clone has been told where the hooks are:
+#
+#   git config core.hooksPath .githooks
+#
+# It needs the registry: with no network there is no report, and the push is refused too.
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+if ! npm run --silent audit-gate; then
+  printf '%s\n' \
+    'pre-push: the security audit failed, so nothing was pushed.' \
+    'pre-push: fix an advisory through package.json; when no patched release exists, record a' \
+    'pre-push: dated exception in audit-exceptions.json.' >&2
+  exit 1
+fi
