@@ -1,0 +1,27 @@
+{
+  "name": "fixture-cra5-react18",
+  "private": true,
+  "description": "Create React App 5 (webpack 5 with its own Babel and Terser), React 18 with createRoot",
+  "scripts": {
+    "build": "react-scripts build"
+  },
+  "fixture": {
+    "kind": "bundle",
+    "bundle": "build/static/js/main.*.js"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version"
+    ]
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-scripts": "5.0.1"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "fixture-webpack4-react16",
+  "private": true,
+  "description": "webpack 4 in production mode, node_modules not transpiled, React 16 with ReactDOM.render",
+  "scripts": {
+    "build": "webpack --config webpack.config.js"
+  },
+  "fixture": {
+    "kind": "bundle",
+    "bundle": "dist/main.js"
+  },
+  "dependencies": {
+    "react": "16.14.0",
+    "react-dom": "16.14.0"
+  },
+  "devDependencies": {
+    "webpack": "4.47.0",
+    "webpack-cli": "3.3.12"
+  }
+}

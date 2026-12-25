@@ -1,0 +1,20 @@
+{
+  "name": "fixture-webpack5-react17",
+  "private": true,
+  "description": "webpack 5 in production mode, React 17 with ReactDOM.render",
+  "scripts": {
+    "build": "webpack --config webpack.config.js"
+  },
+  "fixture": {
+    "kind": "bundle",
+    "bundle": "dist/main.js"
+  },
+  "dependencies": {
+    "react": "17.0.2",
+    "react-dom": "17.0.2"
+  },
+  "devDependencies": {
+    "webpack": "5.114.4",
+    "webpack-cli": "8.0.0"
+  }
+}

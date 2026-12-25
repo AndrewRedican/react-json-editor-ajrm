@@ -1,0 +1,24 @@
+{
+  "name": "fixture-rollup-no-commonjs-es-paths-react18",
+  "private": true,
+  "description": "Rollup with node-resolve and no commonjs plugin, React 18 from the page, the locale from the es/ tree",
+  "scripts": {
+    "build": "rollup --config rollup.config.mjs --failAfterWarnings"
+  },
+  "fixture": {
+    "kind": "bundle",
+    "bundle": "dist/main.js",
+    "globals": {
+      "React": "react/umd/react.production.min.js",
+      "ReactDOM": "react-dom/umd/react-dom.production.min.js"
+    }
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "rollup": "5.2.1"
+  }
+}
