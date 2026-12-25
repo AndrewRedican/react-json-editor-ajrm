@@ -54,5 +54,6 @@ module.exports = {
       ignore: ['test/*']
     }
   },
-  ignore: ['scripts/*.js']
+  // src/types.ts holds types only; built, it would add an empty file to the package.
+  ignore: ['scripts/*.js', 'src/types.ts']
 };
