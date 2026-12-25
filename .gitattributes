@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# The conformance files are kept byte for byte: some are not valid text on purpose.
+compat/corpus/conformance/test_parsing/* -text
