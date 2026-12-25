@@ -10,7 +10,7 @@ const err = {
         // rally mind the performance impact this might have if called too often.
         // Lucky for us we use nodeJS and thus only V8.
         const stackTrace = (new Error()).stack;
-        var callerName = stackTrace.replace(/^Error\s+/, '');
+        let callerName = stackTrace.replace(/^Error\s+/, '');
         callerName = callerName.split("\n")[skip];
         callerName = callerName.replace(/^\s+at Object./, '').replace(/^\s+at /, '').replace(/ \(.+\)$/, '')
         return callerName;

@@ -4,7 +4,7 @@ import locale from '../../src/locale/en';
 
 function run() {
   test(`Update placeholder property value`, () => {
-    let wrapper = mount(
+    const wrapper = mount(
       <JSONInput
         locale={locale}
         reset={false}

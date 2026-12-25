@@ -11,7 +11,7 @@ function removeKeys(identity={},keys=[]){
 };
 
 function createElementFromHTML(htmlString='') {
-    var span = document.createElement('span');
+    const span = document.createElement('span');
     span.setAttribute('id','AJRM-JSON-EDITOR-<RANDOM_NUMBER>-unique_string-content-box');
     span.innerHTML = htmlString.trim();
     return span;
@@ -52,9 +52,8 @@ function testSyntaxLogic(language='JS',scope,input,output){
                 ...newResults,
                 tokens : (tokens => {
                     tokens = removeKeys(tokens,['tokens']);
-                    let
-                        noWhiteSpaceTokens = [],
-                        noColonTypeTokens  = [];
+                    const noWhiteSpaceTokens = [];
+                    let noColonTypeTokens  = [];
                     tokens.forEach( token => { if(['space','linebreak'].indexOf(token.type)===-1) noWhiteSpaceTokens.push(token); });
                     noColonTypeTokens = noWhiteSpaceTokens.map( token => {
                         if(token.type!=='colon') return token;
