@@ -26,6 +26,7 @@
     "browser": "node e2e/browser/run.cjs",
     "packaging": "node e2e/packaging/run.cjs",
     "differential": "node compat/differential/run.cjs",
+    "consumer": "node --test e2e/consumer/consumer.test.cjs",
     "reproduction": "node scripts/check-reproduction.cjs",
     "test:release": "npm run build && npm pack ./dist",
     "build": "npm run build:commonjs && npm run build:es && npm run build:copy-files && npm run test",
