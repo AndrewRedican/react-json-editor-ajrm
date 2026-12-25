@@ -76,5 +76,8 @@ Do not edit `version` in `package.json`, `CHANGELOG.md` or tags, except in the s
   on a type into the published file, so a built file gets no new comment.
 - Babel 7.0 reads the TypeScript of 2018. In a built file there is no `import type`,
   `as const`, `satisfies`, `?.` or `??`.
+- In a built file a type is a name, a keyword, a union or an array. An inline `{ … }` type
+  made Babel rename an unrelated variable in the output; give the shape a name in
+  `src/types.ts`.
 - jsdom is not a browser. Anything about typing, caret, selection, paste, undo or timing is
   verified in the browser suite before it is called fixed.
