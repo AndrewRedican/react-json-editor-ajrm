@@ -41,9 +41,11 @@ if [[ -f hf.json ]] && [[ -x node_modules/.bin/hf ]]; then
   npx hf generate hooks || warn "could not install the Git hooks"
 fi
 
-# Browsers for the real-browser suite, once Playwright is a dependency.
-if [[ -x node_modules/.bin/playwright ]]; then
-  npx playwright install --with-deps chromium firefox webkit || warn "could not install Playwright browsers"
+# The browser suite keeps its own Playwright, apart from the root's dependencies; the browsers
+# and the system libraries they need come with it.
+if [[ -f e2e/browser/package-lock.json ]]; then
+  (cd e2e/browser && npm ci --ignore-scripts --no-audit --no-fund && npx playwright install --with-deps chromium firefox webkit) ||
+    warn "could not install Playwright and its browsers; see e2e/browser/README.md"
 fi
 
 echo "post-create: node $(node --version), npm $(npm --version)"
