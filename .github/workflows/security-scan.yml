@@ -1,0 +1,39 @@
+name: security
+
+# The audit that ci.yml runs on every push, run on a schedule as well: an advisory published
+# on a day when no commit lands is noticed within the week. Dependabot is off in this
+# repository. A red run here is the alert, and GitHub mails it to the owner.
+#
+# It installs nothing: npm reads the lockfiles and asks the registry. An advisory that has no
+# patched release is given a dated exception in audit-exceptions.json; see scripts/audit.mjs.
+#
+# GitHub switches a scheduled workflow off after 60 days in which the repository saw no
+# activity, and says so by mail. Switch it on again in the Actions tab.
+
+on:
+  schedule:
+    # Mondays at 00:00 UTC.
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    name: dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+
+      - name: Audit what consumers install
+        run: npm run audit-gate
