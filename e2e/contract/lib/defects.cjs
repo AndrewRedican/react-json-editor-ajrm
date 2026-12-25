@@ -36,7 +36,7 @@ module.exports = {
   'rerender-cancels-update': {
     summary: 'a re-render of the parent inside the wait cancels the pending update, so onChange never fires for that edit',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'properties-one-render-late': {
     summary: 'a change to height, colors, style or theme shows one render after the one that brought it',

@@ -42,6 +42,21 @@
         "contract:server-render-leaves-interval",
         "browser:strict-mode-stops-updates"
       ]
+    },
+    {
+      "id": "edit-survives-rerender",
+      "input": "a key is pressed, and before the wait after it has passed the parent renders again with the same placeholder",
+      "before": "every render of the editor cancels the update that the key armed, so the edit is never reported: onChange is not called until another key is pressed and its wait passes undisturbed",
+      "after": "the update stays armed and onChange is called when the wait has passed; a new placeholder, which replaces the content, and onKeyPressUpdate set to false still cancel it",
+      "reason": "an application renders for reasons of its own, and an edit that is on the screen must be reported",
+      "issues": [],
+      "release": "2.5.16",
+      "test": "e2e/contract/tests/instance.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:rerender-cancels-update",
+        "browser:rerender-cancels-update"
+      ]
     }
   ]
 }

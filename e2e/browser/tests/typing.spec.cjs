@@ -3,7 +3,7 @@
  */
 'use strict'
 
-const { expect, patient, plain, test } = require('../lib/suite.cjs')
+const { expect, patient, plain, test, wait } = require('../lib/suite.cjs')
 
 const placeholder = { name: 'value', count: 12 }
 
@@ -23,6 +23,19 @@ test('under StrictMode in a development build a typed character still reaches on
   await editor.placeCaret("'valu")
   const change = await editor.attempt(() => page.keyboard.type('X'))
   defect('strict-mode-stops-updates', root === 'concurrent')
+  expect(change && change.jsObject).toEqual({ name: 'valuXe', count: 12 })
+  expect(editor.errors).toEqual([])
+})
+
+// An application renders for reasons of its own while the user types.
+test('a typed character reaches onChange when the application renders again inside the wait', async ({ editor, page, defect }) => {
+  await editor.mount({ placeholder })
+  await editor.placeCaret("'valu")
+  const change = await editor.attempt(async () => {
+    await page.keyboard.type('X')
+    await page.evaluate((props) => window.harness.render(props), { waitAfterKeyPress: wait, placeholder })
+  })
+  defect('rerender-cancels-update')
   expect(change && change.jsObject).toEqual({ name: 'valuXe', count: 12 })
   expect(editor.errors).toEqual([])
 })

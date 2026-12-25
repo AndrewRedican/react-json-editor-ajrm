@@ -19,6 +19,11 @@ module.exports = {
     issues: [218, 222],
     fixedIn: '2.5.16',
   },
+  'rerender-cancels-update': {
+    summary: 'when the application renders again inside the wait, what the user typed is never reported',
+    issues: [],
+    fixedIn: '2.5.16',
+  },
   'caret-lost-on-update': {
     summary:
       'on a root made with createRoot every update moves the caret away from where the user was typing: to the start of the content, or in WebKit to the start of the token',

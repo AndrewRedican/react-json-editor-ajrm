@@ -47,7 +47,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
     totalHeight!: string;
     totalWidth!: string;
     timer?: number | false;
-    updateTime!: number | false;
+    updateTime: number | false;
     waitAfterKeyPress!: number;
     resetConfiguration!: boolean | undefined;
     constructor(props: JSONInputProperties){
@@ -73,6 +73,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         this.stopEvent           = this.stopEvent           .bind(this);
         this.refContent     = null;
         this.refLabels      = null;
+        this.updateTime     = false;
         this.updateInternalProps();
         this.renderCount         = 1;
         this.state  = {
@@ -142,11 +143,13 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             if(mounted && !this.timer) this.timer = setInterval(this.scheduledUpdate,100);
         }
         else
+        {
             if(this.timer){
                 clearInterval(this.timer);
                 this.timer = false;
             }
-        this.updateTime         = false;
+            this.updateTime = false;
+        }
         this.waitAfterKeyPress  = 'waitAfterKeyPress' in this.props? this.props.waitAfterKeyPress! : 1000;
         this.resetConfiguration = 'reset' in this.props ? this.props.reset : false;
     }
@@ -685,6 +688,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         if(!componentShouldUpdate) return;
 
         const data = this.tokenize(placeholder) as PlaceholderTokens;
+        this.updateTime = false;
         this.setState({
             prevPlaceholder : placeholder,
             plainText       : data.indentation,
