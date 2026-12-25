@@ -47,6 +47,10 @@ jobs:
       - name: Test the audit gate
         run: npm run test:audit
 
+      # The sources that are TypeScript, in strict mode. Nothing is emitted: Babel builds.
+      - name: Check types
+        run: npm run typecheck
+
       - name: Test
         run: npm test
 
