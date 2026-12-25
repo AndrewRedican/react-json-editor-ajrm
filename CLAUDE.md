@@ -24,13 +24,14 @@ If a change would touch any of these, stop and ask.
 
 ## Commits
 
-`type(scope): subject`, one line, lower case, imperative, no full stop, at most 72 characters.
+`type(scope): subject`, one line, imperative, no full stop, at most 72 characters. Lower case,
+as in hyperfrontend, except a name written as the code writes it (`onChange`, `JSONInput`).
 No body. No trailers of any kind, including co-author and tool attribution lines.
 
 - Types: `feat` `fix` `security` `docs` `style` `refactor` `perf` `test` `build` `ci` `chore`
   `revert`.
 - Scopes: `editor` for anything in the published package; `repo`, `ci`, `deps`, `release` for
-  the rest. The list is in `commit.config.cjs`.
+  the rest. The list is in `commit.config.cjs`. `npm run cz` asks for each part in turn.
 - `feat` releases a minor; `fix`, `security`, `perf` and `revert` release a patch; nothing else
   releases. A breaking change is not allowed in 2.x.
 - A correction to code that no release has shipped is not a `fix`.
