@@ -6,8 +6,10 @@ const moduleSystem = (BABEL_ENV && BABEL_ENV.startsWith('modules:')) ? BABEL_ENV
 
 // For the ES configuration only transpile react to valid JavaScript.
 // For commonjs transpile to old JS versions.
+// The TypeScript preset comes last, so it runs first: it only removes the types from .ts and
+// .tsx files and leaves a .js file as it is.
 const presets = moduleSystem === "es"
-  ? ['@babel/preset-react']
+  ? ['@babel/preset-react', '@babel/preset-typescript']
   : [
     ['@babel/preset-env', {
       targets: {
@@ -20,7 +22,8 @@ const presets = moduleSystem === "es"
       },
       modules: moduleSystem,
     }],
-    '@babel/preset-react'
+    '@babel/preset-react',
+    '@babel/preset-typescript'
   ];
 
 // The ES system does not polyfill etc, while the others do.

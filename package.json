@@ -34,8 +34,8 @@
     "audit-gate": "node scripts/audit.mjs --omit dev --level low && node scripts/audit.mjs --root e2e/browser --level low && node scripts/audit.mjs --root e2e/packaging --level low",
     "test:release": "npm run build && npm pack ./dist",
     "build": "npm run build:commonjs && npm run build:es && npm run build:copy-files && npm run test",
-    "build:commonjs": "cross-env NODE_ENV=production BABEL_ENV=modules:commonjs babel ./src --out-dir ./dist/ --ignore *.test.js",
-    "build:es": "cross-env NODE_ENV=production BABEL_ENV=modules:es babel ./src --out-dir ./dist/es --ignore *.test.js",
+    "build:commonjs": "cross-env NODE_ENV=production BABEL_ENV=modules:commonjs babel ./src --out-dir ./dist/ --ignore *.test.js --extensions .js,.ts,.tsx",
+    "build:es": "cross-env NODE_ENV=production BABEL_ENV=modules:es babel ./src --out-dir ./dist/es --ignore *.test.js --extensions .js,.ts,.tsx",
     "build:copy-files": "node ./scripts/copy-files.js",
     "release": "npm run build && npm publish ./dist"
   },
@@ -48,11 +48,13 @@
       "<rootDir>/e2e/packaging/"
     ],
     "transform": {
-      "^.+\\.js$": "<rootDir>/test/jest.transform.js"
+      "^.+\\.(js|ts|tsx)$": "<rootDir>/test/jest.transform.js"
     },
     "moduleFileExtensions": [
       "js",
-      "jsx"
+      "jsx",
+      "ts",
+      "tsx"
     ],
     "testURL": "http://localhost",
     "setupFiles": [
