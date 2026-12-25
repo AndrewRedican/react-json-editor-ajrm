@@ -350,6 +350,32 @@ describe('the tarball', () => {
     }
     assert.deepEqual(undeclared, [])
   })
+
+  // The build writes the paths of the @babel/runtime helpers into the files, and the manifest
+  // admits every 7.x of it: the oldest is in the react16.2 environment, the newest in the others.
+  test('each es file imports only its own files and declared dependencies', () => {
+    const declared = new Set([...Object.keys(manifest.dependencies || {}), ...Object.keys(manifest.peerDependencies || {})])
+    const problems = []
+    for (const file of walk(packageRoot).filter((name) => name.endsWith('.js') && name.startsWith('es/'))) {
+      const sources = parseModule(path.join(packageRoot, file))
+        .body.filter((node) => /^(Import|ExportNamed|ExportAll)Declaration$/.test(node.type) && node.source)
+        .map((node) => node.source.value)
+      for (const specifier of sources) {
+        const name = specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]
+        const resolve = () =>
+          specifier.startsWith('.') ? require.resolve(path.join(packageRoot, path.dirname(file), specifier)) : consumer.resolve(specifier)
+        if (!specifier.startsWith('.') && !declared.has(name))
+          problems.push(`${file} imports ${specifier}, which the manifest does not declare`)
+        else
+          try {
+            resolve()
+          } catch {
+            problems.push(`${file} imports ${specifier}, which does not resolve`)
+          }
+      }
+    }
+    assert.deepEqual(problems, [])
+  })
 })
 
 describe('the manifest', () => {
