@@ -3,14 +3,15 @@
 #
 #   type(scope): subject
 #
-# one line, lower case, no full stop, at most 72 characters, no body and no trailers.
+# one line, no full stop, at most 72 characters, no body and no trailers. Lower case by
+# convention, which nothing checks, so that a subject can name onChange.
 #
 # Git runs this once the clone has been told where the hooks are:
 #
 #   git config core.hooksPath .githooks
 #
 # cl, from @hyperfrontend/versioning, checks the type and the scope against the lists in
-# commit.config.cjs, and the length and the case. The checks before it are the ones cl 0.14
+# commit.config.cjs, and the length. The checks before it are the ones cl 0.14
 # has no rule for.
 set -eu
 
