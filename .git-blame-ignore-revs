@@ -1,0 +1,5 @@
+# Commits that only reformat. `git blame --ignore-revs-file .git-blame-ignore-revs` skips them,
+# and GitHub does so by itself.
+
+# style(repo): format the tests and the tooling
+db8878aa82d29eb6ccf8123462ad3d6ce1316ad9
