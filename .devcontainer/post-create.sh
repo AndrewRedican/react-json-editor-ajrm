@@ -30,14 +30,15 @@ if [[ -f package-lock.json ]]; then
   npm ci --ignore-scripts --no-audit --no-fund || warn "npm ci failed; if the error is a 404 for mitsuketa, roadmap step B0 has not been done yet"
 fi
 
-# The commit-msg hook is in .githooks; Git runs it once this clone is told to look there.
-if [[ -x .githooks/commit-msg ]]; then
-  git config core.hooksPath .githooks || warn "could not switch the commit-msg hook on"
-fi
-
-# Hyperfrontend's Git hooks are installed by a `prepare` script, which --ignore-scripts has
-# just skipped. Once the workspace is adopted (roadmap step F3), install them explicitly.
-if [[ -f hf.json ]] && [[ -x node_modules/.bin/hf ]]; then
+# The Git hooks are hyperfrontend's: hooks.config.ts names their steps, and `hf generate hooks`
+# writes the stubs into .git/hooks. A `prepare` script would do it, and --ignore-scripts has
+# just skipped every script, so it is done here. The generator writes into core.hooksPath when
+# one is set, and a clone made before the workspace was adopted has it set to .githooks, where
+# the steps' own scripts live; it is cleared first.
+if [[ -f hooks.config.ts ]] && [[ -x node_modules/.bin/hf ]]; then
+  if [[ "$(git config --get core.hooksPath || true)" == *.githooks ]]; then
+    git config --unset core.hooksPath || warn "could not clear core.hooksPath"
+  fi
   npx hf generate hooks || warn "could not install the Git hooks"
 fi
 
