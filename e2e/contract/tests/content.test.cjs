@@ -25,7 +25,16 @@ const valuesFor = ({ placeholder, text, props = {} }) => {
   }
 }
 
-const sample = { name: 'editor', count: 3, ratio: -0.5, on: true, off: false, nothing: null, list: [1, 'two', { deep: [] }], 'two words': {} }
+const sample = {
+  name: 'editor',
+  count: 3,
+  ratio: -0.5,
+  on: true,
+  off: false,
+  nothing: null,
+  list: [1, 'two', { deep: [] }],
+  'two words': {},
+}
 
 describe('the content values of valid content', () => {
   test('there are six keys, in this order', () => {
@@ -65,8 +74,14 @@ describe('the content values of valid content', () => {
     assert.equal(typeof markupText, 'string')
     const container = document.createElement('div')
     container.innerHTML = markupText
-    assert.deepEqual(Array.from(container.children).map((child) => child.tagName), ['SPAN', 'BR', 'SPAN', 'SPAN', 'SPAN', 'BR', 'SPAN'])
-    assert.deepEqual(Array.from(container.querySelectorAll('span')).map((span) => span.textContent), ['{', 'a', ':', '1', '}'])
+    assert.deepEqual(
+      Array.from(container.children).map((child) => child.tagName),
+      ['SPAN', 'BR', 'SPAN', 'SPAN', 'SPAN', 'BR', 'SPAN']
+    )
+    assert.deepEqual(
+      Array.from(container.querySelectorAll('span')).map((span) => span.textContent),
+      ['{', 'a', ':', '1', '}']
+    )
   })
 
   test('lines is one more than the number of lines rendered', () => {
@@ -116,7 +131,10 @@ describe('the content values of invalid content', () => {
 
   test('error.reason is a sentence from the locale', () => {
     assert.equal(valuesFor({ placeholder: {}, text: '{ a: }' }).error.reason, 'A colon can only be followed by a value')
-    assert.equal(valuesFor({ placeholder: {}, text: '[1,,2]' }).error.reason, 'Trailing or leading commas in arrays and objects are not permitted')
+    assert.equal(
+      valuesFor({ placeholder: {}, text: '[1,,2]' }).error.reason,
+      'Trailing or leading commas in arrays and objects are not permitted'
+    )
     assert.equal(valuesFor({ placeholder: {}, text: '{ a: 1' }).error.reason, "Open '{' curly brace is missing closing '}' curly brace")
   })
 
@@ -138,6 +156,9 @@ describe('the content values of invalid content', () => {
   test('markupText marks the offending token with the type error', () => {
     const container = document.createElement('div')
     container.innerHTML = valuesFor({ placeholder: {}, text: '{ a: }' }).markupText
-    assert.deepEqual(Array.from(container.querySelectorAll('span[type="error"]')).map((span) => span.textContent), [':'])
+    assert.deepEqual(
+      Array.from(container.querySelectorAll('span[type="error"]')).map((span) => span.textContent),
+      [':']
+    )
   })
 })

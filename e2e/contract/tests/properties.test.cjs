@@ -44,7 +44,10 @@ describe('locale', () => {
     const changes = []
     withEditor({ locale: spanish, onChange: (values) => changes.push(values) }, (editor) => {
       breakContent(editor)
-      const expected = format(spanish.invalidToken.termSequence.permitted, { firstTerm: spanish.symbols.colon, secondTerm: spanish.types.value })
+      const expected = format(spanish.invalidToken.termSequence.permitted, {
+        firstTerm: spanish.symbols.colon,
+        secondTerm: spanish.types.value,
+      })
       assert.equal(changes[0].error.reason, expected)
       assert.notEqual(expected, 'A colon can only be followed by a value')
     })
@@ -68,7 +71,10 @@ describe('locale', () => {
 describe('placeholder', () => {
   test('an object is rendered as text', () => {
     withEditor({ placeholder: { a: 1 } }, (editor) => {
-      assert.equal(plain(editor.content.innerHTML.replace(/<br>/g, '\n').replace(/<[^>]+>|&nbsp;/g, (tag) => (tag === '&nbsp;' ? ' ' : ''))), '{\n  a: 1\n}')
+      assert.equal(
+        plain(editor.content.innerHTML.replace(/<br>/g, '\n').replace(/<[^>]+>|&nbsp;/g, (tag) => (tag === '&nbsp;' ? ' ' : ''))),
+        '{\n  a: 1\n}'
+      )
     })
   })
 
@@ -95,7 +101,11 @@ describe('placeholder', () => {
     })
   }
 
-  for (const [label, value] of [['a string', 'text'], ['a number', 5], ['a boolean', true]]) {
+  for (const [label, value] of [
+    ['a string', 'text'],
+    ['a number', 5],
+    ['a boolean', true],
+  ]) {
     test(`${label} throws a string from a lifecycle method`, () => {
       const boundary = errorBoundary()
       const editor = mountEditor({ placeholder: value }, { wrap: boundary.wrap })
@@ -134,7 +144,8 @@ describe('viewOnly', () => {
   test('by default keys are left to the browser, except Tab', (context) => {
     recordExecCommand(context)
     withEditor({ placeholder: { a: 1 } }, (editor) => {
-      for (const key of ['x', 'Backspace', 'Delete', 'ArrowLeft']) assert.equal(keyDown(editor.content, { key }).defaultPrevented, false, key)
+      for (const key of ['x', 'Backspace', 'Delete', 'ArrowLeft'])
+        assert.equal(keyDown(editor.content, { key }).defaultPrevented, false, key)
       assert.equal(keyPress(editor.content, 'x').defaultPrevented, false)
       assert.equal(keyDown(editor.content, { key: 'Tab' }).defaultPrevented, true)
     })
@@ -143,7 +154,8 @@ describe('viewOnly', () => {
   test('blocks typing, Backspace, Delete and Tab', (context) => {
     const commands = recordExecCommand(context)
     withEditor({ placeholder: { a: 1 }, viewOnly: true }, (editor) => {
-      for (const key of ['x', 'a', 'c', 'Enter', 'Backspace', 'Delete', 'Tab']) assert.equal(keyDown(editor.content, { key }).defaultPrevented, true, key)
+      for (const key of ['x', 'a', 'c', 'Enter', 'Backspace', 'Delete', 'Tab'])
+        assert.equal(keyDown(editor.content, { key }).defaultPrevented, true, key)
       assert.equal(keyPress(editor.content, 'x').defaultPrevented, true)
       assert.deepEqual(commands, [])
     })
@@ -155,7 +167,8 @@ describe('viewOnly', () => {
       assert.equal(keyDown(editor.content, { key: 'c', ctrlKey: true }).defaultPrevented, false)
       assert.equal(keyDown(editor.content, { key: 'a', metaKey: true }).defaultPrevented, false)
       assert.equal(keyDown(editor.content, { key: 'c', metaKey: true }).defaultPrevented, false)
-      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) assert.equal(keyDown(editor.content, { key }).defaultPrevented, false, key)
+      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
+        assert.equal(keyDown(editor.content, { key }).defaultPrevented, false, key)
     })
   })
 
@@ -315,19 +328,27 @@ describe('onKeyPressUpdate and waitAfterKeyPress', () => {
 
   for (const key of ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
     test(`${key} arms an update too`, (context) => {
-      assert.deepEqual(updatesAfter(context, {}, [900, 200], (content) => keyDown(content, { key })), [0, 1])
+      assert.deepEqual(
+        updatesAfter(context, {}, [900, 200], (content) => keyDown(content, { key })),
+        [0, 1]
+      )
     })
   }
 
   test('Tab arms an update too', (context) => {
     recordExecCommand(context)
-    assert.deepEqual(updatesAfter(context, {}, [900, 200], (content) => keyDown(content, { key: 'Tab' })), [0, 1])
+    assert.deepEqual(
+      updatesAfter(context, {}, [900, 200], (content) => keyDown(content, { key: 'Tab' })),
+      [0, 1]
+    )
   })
 
   test('a key pressed with Ctrl or Cmd arms nothing', (context) => {
     const press = (content) => {
       const code = 'c'.charCodeAt(0)
-      content.dispatchEvent(new window.KeyboardEvent('keypress', { bubbles: true, cancelable: true, key: 'c', charCode: code, keyCode: code, ctrlKey: true }))
+      content.dispatchEvent(
+        new window.KeyboardEvent('keypress', { bubbles: true, cancelable: true, key: 'c', charCode: code, keyCode: code, ctrlKey: true })
+      )
     }
     assert.deepEqual(updatesAfter(context, {}, [5000], press), [0])
   })
@@ -393,7 +414,10 @@ describe('error', () => {
     withEditor({ id: 'custom', placeholder: { a: 1 }, error: { reason: 'Not allowed', line: 2 } }, (editor) => {
       assert.equal(editor.find('[name="outer-box"] > div:not([name])').style.opacity, '0')
       const labels = editor.findAll('#custom-labels div')
-      assert.deepEqual(labels.map((label) => label.style.color), ['rgb(212, 212, 212)', 'red', 'rgb(212, 212, 212)'])
+      assert.deepEqual(
+        labels.map((label) => label.style.color),
+        ['rgb(212, 212, 212)', 'red', 'rgb(212, 212, 212)']
+      )
     })
   })
 
@@ -459,7 +483,8 @@ describe('theme', () => {
 
 describe('colors', () => {
   const sample = { key: 'text', n: 1, flag: true }
-  const colorOf = (editor, type, value) => editor.findAll(`[contenteditable] span[type="${type}"]`).find((span) => value === undefined || span.textContent === value).style.color
+  const colorOf = (editor, type, value) =>
+    editor.findAll(`[contenteditable] span[type="${type}"]`).find((span) => value === undefined || span.textContent === value).style.color
 
   for (const [name, type, value] of [
     ['string', 'string', undefined],
@@ -470,7 +495,9 @@ describe('colors', () => {
     ['default', 'symbol', '{'],
   ]) {
     test(`${name} colours its tokens`, () => {
-      withEditor({ placeholder: sample, colors: { [name]: 'rgb(1, 2, 3)' } }, (editor) => assert.equal(colorOf(editor, type, value), 'rgb(1, 2, 3)'))
+      withEditor({ placeholder: sample, colors: { [name]: 'rgb(1, 2, 3)' } }, (editor) =>
+        assert.equal(colorOf(editor, type, value), 'rgb(1, 2, 3)')
+      )
     })
   }
 
@@ -502,7 +529,9 @@ describe('colors', () => {
   })
 
   test('keys_whiteSpace is accepted', () => {
-    withEditor({ placeholder: sample, colors: { keys_whiteSpace: 'rgb(1, 2, 3)' } }, (editor) => assert.ok(editor.content.innerHTML.length > 0))
+    withEditor({ placeholder: sample, colors: { keys_whiteSpace: 'rgb(1, 2, 3)' } }, (editor) =>
+      assert.ok(editor.content.innerHTML.length > 0)
+    )
   })
 
   test('neither built-in theme has an error colour', () => {
@@ -537,9 +566,12 @@ describe('style', () => {
 
   for (const [name, target] of Object.entries(targets)) {
     test(`${name} adds to the inline style of its element`, () => {
-      withEditor({ id: 's', placeholder: { a: 1 }, error: { reason: 'r', line: 1 }, style: { [name]: { letterSpacing: '3px' } } }, (editor) => {
-        assert.equal(target(editor).style.letterSpacing, '3px')
-      })
+      withEditor(
+        { id: 's', placeholder: { a: 1 }, error: { reason: 'r', line: 1 }, style: { [name]: { letterSpacing: '3px' } } },
+        (editor) => {
+          assert.equal(target(editor).style.letterSpacing, '3px')
+        }
+      )
     })
   }
 
@@ -553,9 +585,12 @@ describe('style', () => {
     ['contentBox', 'padding', '7px'],
   ]) {
     test(`${name} is applied last, over the component's own ${property}`, () => {
-      withEditor({ id: 's', placeholder: { a: 1 }, error: { reason: 'r', line: 1 }, style: { [name]: { [property]: value } } }, (editor) => {
-        assert.equal(targets[name](editor).style[property], value)
-      })
+      withEditor(
+        { id: 's', placeholder: { a: 1 }, error: { reason: 'r', line: 1 }, style: { [name]: { [property]: value } } },
+        (editor) => {
+          assert.equal(targets[name](editor).style[property], value)
+        }
+      )
     })
   }
 
@@ -573,8 +608,20 @@ describe('style', () => {
 
 describe('a property that changes after mount', () => {
   test('height, colors, style and theme show in the same render', { expectFailure: knownDefect('properties-one-render-late') }, () => {
-    const first = { id: 'late', placeholder: { a: 1 }, height: '100px', colors: { background: 'rgb(1, 1, 1)' }, style: { body: { letterSpacing: '1px' } } }
-    const second = { id: 'late', placeholder: { a: 1 }, height: '200px', colors: { background: 'rgb(2, 2, 2)' }, style: { body: { letterSpacing: '2px' } } }
+    const first = {
+      id: 'late',
+      placeholder: { a: 1 },
+      height: '100px',
+      colors: { background: 'rgb(1, 1, 1)' },
+      style: { body: { letterSpacing: '1px' } },
+    }
+    const second = {
+      id: 'late',
+      placeholder: { a: 1 },
+      height: '200px',
+      colors: { background: 'rgb(2, 2, 2)' },
+      style: { body: { letterSpacing: '2px' } },
+    }
     withEditor(first, (editor) => {
       editor.rerender(second)
       assert.equal(editor.find('#late-outer-box').style.height, '200px')

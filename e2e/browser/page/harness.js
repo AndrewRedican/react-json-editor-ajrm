@@ -35,7 +35,7 @@ export function start({ React, ReactDOM, ReactDOMClient, JSONInput, locale, vers
         }
       },
       delay,
-      ...rest,
+      ...rest
     )
 
   /** Resolve, with the time, once the next frame has been produced. */
@@ -109,7 +109,10 @@ export function start({ React, ReactDOM, ReactDOMClient, JSONInput, locale, vers
     const nodes = []
     for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node)
     // The text may run over several tokens, so it is looked for in the text of them all.
-    const index = nodes.map((node) => node.nodeValue).join('').indexOf(text)
+    const index = nodes
+      .map((node) => node.nodeValue)
+      .join('')
+      .indexOf(text)
     if (index === -1) return false
     let remaining = side === 'after' ? index + text.length : index
     for (const node of nodes) {
@@ -187,7 +190,14 @@ export function start({ React, ReactDOM, ReactDOMClient, JSONInput, locale, vers
    * @param {boolean} [options.light] Remember the size of each reported value, not the value.
    * @param {boolean} [options.controlled] Pass each reported value back as `placeholder`.
    */
-  harness.mount = ({ props = {}, root = harness.roots[harness.roots.length - 1], strict = false, portal = false, light = false, controlled = false } = {}) => {
+  harness.mount = ({
+    props = {},
+    root = harness.roots[harness.roots.length - 1],
+    strict = false,
+    portal = false,
+    light = false,
+    controlled = false,
+  } = {}) => {
     const host = document.getElementById('app')
     const element = (next) => wrap(editor(next, { light, controlled }), { strict, portal })
     if (root === 'legacy') {
@@ -255,6 +265,6 @@ export function start({ React, ReactDOM, ReactDOMClient, JSONInput, locale, vers
         entry.painted = time
       })
     },
-    true,
+    true
   )
 }

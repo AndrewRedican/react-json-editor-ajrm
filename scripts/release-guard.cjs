@@ -54,18 +54,22 @@ const isPrerelease = (version) => version.includes('-')
  * @returns {string | null}
  */
 function refusal({ version, tag, equals, manifestVersion, published, rehearsal = false }) {
-  if (!tag) return 'no dist-tag was given. A release always names its tag: next for a prerelease, latest for the stable version that follows it'
+  if (!tag)
+    return 'no dist-tag was given. A release always names its tag: next for a prerelease, latest for the stable version that follows it'
   if (!tagShape.test(tag)) return `"${tag}" cannot be a dist-tag`
   if (!version || !versionShape.test(version)) return `"${version || ''}" is not a version`
-  if (!rehearsal && version !== manifestVersion) return `package.json is at ${manifestVersion}. The chore(release) commit sets ${version} first, and the workflow is started from that commit`
+  if (!rehearsal && version !== manifestVersion)
+    return `package.json is at ${manifestVersion}. The chore(release) commit sets ${version} first, and the workflow is started from that commit`
   if (published.includes(version)) return `${version} is on the registry already`
   if (isPrerelease(version)) {
-    if (!isPrereleaseTag(tag)) return `${version} is a prerelease and ${tag} is a tag for stable versions. A prerelease goes to next or to a next-<line> tag`
+    if (!isPrereleaseTag(tag))
+      return `${version} is a prerelease and ${tag} is a tag for stable versions. A prerelease goes to next or to a next-<line> tag`
     if (equals) return `${version} is a prerelease, and only a stable version is compared with the prerelease before it`
     return null
   }
   if (isPrereleaseTag(tag)) return `${version} is a stable version and ${tag} is a prerelease tag`
-  if (!equals) return `${version} is a stable version: name the prerelease it must be identical to, or "none" for a security fix that had no public prerelease`
+  if (!equals)
+    return `${version} is a stable version: name the prerelease it must be identical to, or "none" for a security fix that had no public prerelease`
   if (equals === 'none') return null
   if (!equals.startsWith(`${version}-`)) return `${equals} is not a prerelease of ${version}`
   if (!published.includes(equals)) return `${equals} is not on the registry, so ${version} cannot be compared with it`
@@ -129,26 +133,56 @@ function contents(tarball) {
  */
 function compare(candidate, other) {
   const [now, before] = [contents(candidate), contents(other)]
-  const added = Object.keys(now.files).filter((file) => !(file in before.files)).sort()
-  const removed = Object.keys(before.files).filter((file) => !(file in now.files)).sort()
-  const changed = Object.keys(now.files).filter((file) => file in before.files && now.files[file] !== before.files[file]).sort()
-  const fields = [...new Set([...Object.keys(now.manifest), ...Object.keys(before.manifest)])].filter((field) => JSON.stringify(now.manifest[field]) !== JSON.stringify(before.manifest[field])).sort()
+  const added = Object.keys(now.files)
+    .filter((file) => !(file in before.files))
+    .sort()
+  const removed = Object.keys(before.files)
+    .filter((file) => !(file in now.files))
+    .sort()
+  const changed = Object.keys(now.files)
+    .filter((file) => file in before.files && now.files[file] !== before.files[file])
+    .sort()
+  const fields = [...new Set([...Object.keys(now.manifest), ...Object.keys(before.manifest)])]
+    .filter((field) => JSON.stringify(now.manifest[field]) !== JSON.stringify(before.manifest[field]))
+    .sort()
   const versionOnly = changed.filter((file) => now.unversioned[file] === before.unversioned[file])
-  const identical = added.length === 0 && removed.length === 0 && changed.every((file) => file === 'package.json' || versionOnly.includes(file)) && fields.every((field) => field === 'version' || field === 'gitHead')
+  const identical =
+    added.length === 0 &&
+    removed.length === 0 &&
+    changed.every((file) => file === 'package.json' || versionOnly.includes(file)) &&
+    fields.every((field) => field === 'version' || field === 'gitHead')
   return { added, removed, changed, versionOnly, fields, identical, now: now.manifest, before: before.manifest }
 }
 
 function render(result, names) {
-  const list = (title, items) => (items.length === 0 ? [`**${title}:** none`] : [`**${title}:** ${items.length}`, '', ...items.map((item) => `- \`${item}\``)])
+  const list = (title, items) =>
+    items.length === 0 ? [`**${title}:** none`] : [`**${title}:** ${items.length}`, '', ...items.map((item) => `- \`${item}\``)]
   const lines = [`### ${names.candidate} compared with ${names.other}`, '']
-  lines.push(...list('Files added', result.added), '', ...list('Files removed', result.removed), '', ...list('Files whose bytes differ', result.changed), '')
-  if (result.versionOnly.length > 0) lines.push(`Of those, ${result.versionOnly.map((file) => `\`${file}\``).join(' and ')} differ only in the version of the licence line at their head.`, '')
+  lines.push(
+    ...list('Files added', result.added),
+    '',
+    ...list('Files removed', result.removed),
+    '',
+    ...list('Files whose bytes differ', result.changed),
+    ''
+  )
+  if (result.versionOnly.length > 0)
+    lines.push(
+      `Of those, ${result.versionOnly.map((file) => `\`${file}\``).join(' and ')} differ only in the version of the licence line at their head.`,
+      ''
+    )
   if (result.fields.length === 0) lines.push('**Manifest fields that differ:** none')
   else {
     lines.push('**Manifest fields that differ:**', '', '| Field | Before | Now |', '| --- | --- | --- |')
-    for (const field of result.fields) lines.push(`| \`${field}\` | \`${JSON.stringify(result.before[field])}\` | \`${JSON.stringify(result.now[field])}\` |`)
+    for (const field of result.fields)
+      lines.push(`| \`${field}\` | \`${JSON.stringify(result.before[field])}\` | \`${JSON.stringify(result.now[field])}\` |`)
   }
-  lines.push('', result.identical ? 'The two are identical apart from `version` and `gitHead` in the manifest and the version in a licence line.' : 'The two differ in more than `version`, `gitHead` and the version in a licence line.')
+  lines.push(
+    '',
+    result.identical
+      ? 'The two are identical apart from `version` and `gitHead` in the manifest and the version in a licence line.'
+      : 'The two differ in more than `version`, `gitHead` and the version in a licence line.'
+  )
   return `${lines.join('\n')}\n`
 }
 
@@ -164,7 +198,13 @@ function notes(changelog, version) {
   const lines = changelog.split(/\r?\n/)
   const start = lines.findIndex((line) => line.startsWith(`## [${base}]`))
   const end = start === -1 ? -1 : lines.findIndex((line, index) => index > start && line.startsWith('## '))
-  const section = start === -1 ? '' : lines.slice(start + 1, end === -1 ? lines.length : end).join('\n').trim()
+  const section =
+    start === -1
+      ? ''
+      : lines
+          .slice(start + 1, end === -1 ? lines.length : end)
+          .join('\n')
+          .trim()
   if (version === base) return section === '' ? null : `${section}\n`
   const lead = `A prerelease of ${base}, on a prerelease dist-tag: \`npm install ${'react-json-editor-ajrm'}@${version}\`. Nobody receives it without asking for it.`
   return section === '' ? `${lead}\n` : `${lead}\n\nWhat ${base} will carry:\n\n${section}\n`
@@ -189,12 +229,21 @@ function main() {
     // Every version is asked for, not the one: npm answers a version it does not have and a
     // registry it cannot reach in the same way.
     const published = [].concat(JSON.parse(execFileSync('npm', ['view', name, 'versions', '--json'], { encoding: 'utf8' })))
-    const why = refusal({ version: given.version, tag: given.tag, equals: given.equals, manifestVersion, published, rehearsal: given.rehearsal })
+    const why = refusal({
+      version: given.version,
+      tag: given.tag,
+      equals: given.equals,
+      manifestVersion,
+      published,
+      rehearsal: given.rehearsal,
+    })
     if (why) {
       console.error(`release refused: ${why}`)
       process.exit(1)
     }
-    console.log(`${name}@${given.version} may be released to the dist-tag ${given.tag}${given.rehearsal ? ' (a rehearsal: nothing is submitted)' : ''}`)
+    console.log(
+      `${name}@${given.version} may be released to the dist-tag ${given.tag}${given.rehearsal ? ' (a rehearsal: nothing is submitted)' : ''}`
+    )
   } else if (command === 'stamp') {
     const manifest = stamp(path.resolve(given.dist || path.join(root, 'dist')), given.commit, given.version)
     console.log(`${manifest.name}@${manifest.version}: gitHead ${manifest.gitHead}`)

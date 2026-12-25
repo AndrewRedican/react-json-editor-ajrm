@@ -13,7 +13,7 @@ const languages = ['de', 'en', 'es', 'fr', 'hin', 'id', 'jpn', 'pt', 'ru', 'ta',
 
 // Each key, as a path into the object, with the placeholder names its string carries.
 const shape = {
-  'format': ['line', 'reason'],
+  format: ['line', 'reason'],
   'symbols.colon': [],
   'symbols.comma': [],
   'symbols.semicolon': [],
@@ -72,12 +72,14 @@ const shape = {
   'key.numberAndLetterMissingQuotes': [],
   'key.spaceMissingQuotes': [],
   'key.unexpectedString': [],
-  'noTrailingOrLeadingComma': [],
+  noTrailingOrLeadingComma: [],
 }
 
 /** The leaves of a locale object as [path, value] pairs. */
 function leaves(value, prefix = '') {
-  return Object.entries(value).flatMap(([key, child]) => (child !== null && typeof child === 'object' ? leaves(child, `${prefix}${key}.`) : [[`${prefix}${key}`, child]]))
+  return Object.entries(value).flatMap(([key, child]) =>
+    child !== null && typeof child === 'object' ? leaves(child, `${prefix}${key}.`) : [[`${prefix}${key}`, child]]
+  )
 }
 
 /** The names between braces in a string, such as `token` in "Unexpected '{token}'". */

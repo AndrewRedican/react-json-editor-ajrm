@@ -54,7 +54,8 @@ module.exports = {
     fixedIn: null,
   },
   'suspense-stops-updates': {
-    summary: 'on a root made with createRoot, once a sibling in the same Suspense boundary has suspended and resumed, no edit reaches onChange',
+    summary:
+      'on a root made with createRoot, once a sibling in the same Suspense boundary has suspended and resumed, no edit reaches onChange',
     issues: [],
     fixedIn: null,
   },

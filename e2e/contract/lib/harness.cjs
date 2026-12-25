@@ -171,7 +171,7 @@ function mountEditor(props = {}, { root = defaultRoot, wrap = (element) => eleme
         ref: (value) => {
           if (value) instance = value
         },
-      }),
+      })
     )
   const mounted = mount(element(props), { root })
   return {

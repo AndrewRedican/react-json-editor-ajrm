@@ -47,7 +47,16 @@ function conformance() {
       } catch {
         wellFormed = false
       }
-      return { id: `conformance-${path.basename(file, '.json')}`, source: 'conformance', kind: 'text', input: lenient.decode(bytes), file, bytes, expectation: expectations[file[0]], wellFormed }
+      return {
+        id: `conformance-${path.basename(file, '.json')}`,
+        source: 'conformance',
+        kind: 'text',
+        input: lenient.decode(bytes),
+        file,
+        bytes,
+        expectation: expectations[file[0]],
+        wellFormed,
+      }
     })
 }
 

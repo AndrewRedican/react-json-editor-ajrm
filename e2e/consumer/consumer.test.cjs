@@ -71,23 +71,32 @@ function failures(kind) {
   return [consumer.packageName, ...files()]
     .map((specifier) => load(specifier, kind))
     .filter((entry) => !entry.ok)
-    .map((entry) => ({ specifier: entry.specifier, code: (/\b(?:ERR_[A-Z_]+|MODULE_NOT_FOUND)\b/.exec(entry.message) || [entry.message])[0] }))
+    .map((entry) => ({
+      specifier: entry.specifier,
+      code: (/\b(?:ERR_[A-Z_]+|MODULE_NOT_FOUND)\b/.exec(entry.message) || [entry.message])[0],
+    }))
 }
 
 describe('the tarball, installed into an empty project', () => {
   test('no folder above the project has a node_modules to fall back on', () => {
     const above = []
     for (let folder = path.dirname(consumer.path); folder !== path.dirname(folder); folder = path.dirname(folder)) above.push(folder)
-    assert.deepEqual(above.filter((folder) => fs.existsSync(path.join(folder, 'node_modules'))), [])
+    assert.deepEqual(
+      above.filter((folder) => fs.existsSync(path.join(folder, 'node_modules'))),
+      []
+    )
   })
 
   test('the project holds the package, its dependency and React, and nothing else', () => {
     const installed = consumer.listFiles('node_modules').filter((file) => file.endsWith('/package.json'))
     const top = installed.filter((file) => file.split('/').length === (file.startsWith('@') ? 3 : 2))
-    assert.deepEqual(
-      top.map((file) => file.slice(0, -'/package.json'.length)).sort(),
-      ['@babel/runtime', 'react', 'react-dom', 'react-json-editor-ajrm', 'scheduler'],
-    )
+    assert.deepEqual(top.map((file) => file.slice(0, -'/package.json'.length)).sort(), [
+      '@babel/runtime',
+      'react',
+      'react-dom',
+      'react-json-editor-ajrm',
+      'scheduler',
+    ])
   })
 
   test('there are 32 files to load', () => {
@@ -119,7 +128,7 @@ describe('the package, called from the empty project', () => {
           format: typeof locale.default.format,
         }
       },
-      { kind: 'require' },
+      { kind: 'require' }
     )
     assert.deepEqual(found, expected)
   })

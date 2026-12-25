@@ -54,7 +54,10 @@ describe('the frame', () => {
   test('without an id no element carries one, and the name attributes stay', () => {
     withEditor({ placeholder: { a: 1 } }, (editor) => {
       assert.deepEqual(editor.findAll('[id]'), [])
-      assert.deepEqual(editor.findAll('[name]').map((element) => element.getAttribute('name')), frame.map(({ name }) => name))
+      assert.deepEqual(
+        editor.findAll('[name]').map((element) => element.getAttribute('name')),
+        frame.map(({ name }) => name)
+      )
     })
   })
 
@@ -72,7 +75,10 @@ describe('the frame', () => {
 
   test('the line-number column holds one element per rendered line', () => {
     withEditor({ id: 'editor', placeholder: { a: 1, b: 2 } }, (editor) => {
-      assert.deepEqual(editor.findAll('#editor-labels > div').map((label) => label.textContent), ['1', '2', '3', '4'])
+      assert.deepEqual(
+        editor.findAll('#editor-labels > div').map((label) => label.textContent),
+        ['1', '2', '3', '4']
+      )
     })
   })
 })

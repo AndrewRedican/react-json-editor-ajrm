@@ -37,9 +37,12 @@ function stop(code, message) {
 
 function argumentsOf(argv) {
   const options = { build: argv.indexOf('--no-build') === -1 }
-  argv = argv.filter(function (one) { return one !== '--no-build' })
+  argv = argv.filter(function (one) {
+    return one !== '--no-build'
+  })
   for (let index = 0; index < argv.length; index += 2) {
-    if (['--canary', '--package', '--work'].indexOf(argv[index]) === -1 || argv[index + 1] === undefined) stop(2, 'unknown or incomplete argument ' + argv[index])
+    if (['--canary', '--package', '--work'].indexOf(argv[index]) === -1 || argv[index + 1] === undefined)
+      stop(2, 'unknown or incomplete argument ' + argv[index])
     options[argv[index].slice(2)] = argv[index + 1]
   }
   if (!options.canary || !options.package || !options.work) stop(2, '--canary, --package and --work are all required')
@@ -73,7 +76,12 @@ function installedCopies(folder) {
   const modules = path.join(folder, 'node_modules')
   if (!fs.existsSync(modules)) return found
   fs.readdirSync(modules).forEach(function (name) {
-    const names = name.charAt(0) === '@' ? fs.readdirSync(path.join(modules, name)).map(function (inner) { return path.join(name, inner) }) : [name]
+    const names =
+      name.charAt(0) === '@'
+        ? fs.readdirSync(path.join(modules, name)).map(function (inner) {
+            return path.join(name, inner)
+          })
+        : [name]
     names.forEach(function (one) {
       const full = path.join(modules, one)
       if (one === packageName) found.push(full)
@@ -85,13 +93,16 @@ function installedCopies(folder) {
 
 function main() {
   const options = argumentsOf(process.argv.slice(2))
-  const canary = JSON.parse(fs.readFileSync(path.join(__dirname, 'canaries.json'), 'utf8')).filter(function (one) { return one.name === options.canary })[0]
+  const canary = JSON.parse(fs.readFileSync(path.join(__dirname, 'canaries.json'), 'utf8')).filter(function (one) {
+    return one.name === options.canary
+  })[0]
   if (!canary) stop(2, 'no canary is named ' + options.canary)
   const tarball = path.resolve(options.package)
   if (!fs.existsSync(tarball)) stop(2, 'no tarball at ' + tarball)
   const work = path.resolve(options.work)
   for (let above = work; above !== path.dirname(above); above = path.dirname(above)) {
-    if (fs.existsSync(path.join(above, 'node_modules')) || fs.existsSync(path.join(above, '.git'))) stop(2, work + ' is inside a repository or under a node_modules (' + above + ')')
+    if (fs.existsSync(path.join(above, 'node_modules')) || fs.existsSync(path.join(above, '.git')))
+      stop(2, work + ' is inside a repository or under a node_modules (' + above + ')')
   }
   fs.mkdirSync(work, { recursive: true })
   if (fs.readdirSync(work).length > 0) stop(2, work + ' is not empty')
@@ -101,10 +112,19 @@ function main() {
   fs.mkdirSync(reference)
   if (!run('tar -xzf ' + JSON.stringify(tarball) + ' -C ' + JSON.stringify(reference), work)) stop(2, 'could not unpack the tarball')
   const wanted = {}
-  filesUnder(path.join(reference, 'package')).forEach(function (file) { wanted[path.relative(path.join(reference, 'package'), file)] = sha256(file) })
+  filesUnder(path.join(reference, 'package')).forEach(function (file) {
+    wanted[path.relative(path.join(reference, 'package'), file)] = sha256(file)
+  })
 
   const clone = path.join(work, 'project')
-  const cloned = run('git init -q project && git -C project fetch -q --depth 1 ' + canary.repository + ' ' + canary.commit + ' && git -C project checkout -q FETCH_HEAD', work)
+  const cloned = run(
+    'git init -q project && git -C project fetch -q --depth 1 ' +
+      canary.repository +
+      ' ' +
+      canary.commit +
+      ' && git -C project checkout -q FETCH_HEAD',
+    work
+  )
   if (!cloned) stop(2, 'could not fetch ' + canary.repository + ' at ' + canary.commit)
   const project = path.join(clone, canary.folder)
 
@@ -122,7 +142,8 @@ function main() {
     fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n')
   }
   if (!run(canary.install, project)) stop(1, 'the project does not install')
-  if (canary.inject === 'npm-no-save' && !run('npm install --no-save --no-audit ' + JSON.stringify(tarball), project)) stop(1, 'the package does not install into the project')
+  if (canary.inject === 'npm-no-save' && !run('npm install --no-save --no-audit ' + JSON.stringify(tarball), project))
+    stop(1, 'the package does not install into the project')
 
   // A green build proves nothing if the lockfile's version was built. Every copy of the
   // package in the project must be this tarball, file for file.
@@ -132,7 +153,8 @@ function main() {
     Object.keys(wanted).forEach(function (file) {
       const installed = path.join(copy, file)
       if (file === 'package.json') return // npm writes its own fields into it
-      if (!fs.existsSync(installed) || sha256(installed) !== wanted[file]) stop(1, path.relative(work, copy) + ' is not the package under test: ' + file + ' differs')
+      if (!fs.existsSync(installed) || sha256(installed) !== wanted[file])
+        stop(1, path.relative(work, copy) + ' is not the package under test: ' + file + ' differs')
     })
     console.log('canary: ' + path.relative(work, copy) + ' is the package under test')
   })
@@ -142,13 +164,26 @@ function main() {
 
   const output = path.join(project, canary.output)
   if (!fs.existsSync(output)) stop(1, 'the build left nothing at ' + canary.output)
-  const scripts = filesUnder(output).filter(function (file) { return /\.(js|mjs|cjs)$/.test(file) })
+  const scripts = filesUnder(output).filter(function (file) {
+    return /\.(js|mjs|cjs)$/.test(file)
+  })
   const holding = scripts.filter(function (file) {
     const text = fs.readFileSync(file, 'utf8')
-    return marks.every(function (mark) { return text.indexOf(mark) !== -1 })
+    return marks.every(function (mark) {
+      return text.indexOf(mark) !== -1
+    })
   })
   if (holding.length === 0) stop(1, 'the project builds, and none of its ' + scripts.length + ' built scripts holds the editor')
-  console.log('\ncanary: ' + canary.name + ' builds, and the editor is in ' + holding.map(function (file) { return path.relative(project, file) }).join(', '))
+  console.log(
+    '\ncanary: ' +
+      canary.name +
+      ' builds, and the editor is in ' +
+      holding
+        .map(function (file) {
+          return path.relative(project, file)
+        })
+        .join(', ')
+  )
 }
 
 main()

@@ -20,11 +20,11 @@ const types = [
   { name: 'ci', description: 'Changes to CI configuration files and scripts' },
   { name: 'chore', description: 'Other changes that do not modify src or test files' },
   { name: 'revert', description: 'Reverts a previous commit' },
-];
+]
 
 // editor is the one project of the workspace (project.json): anything in the published
 // package. The others are everything around it.
-const scopes = ['editor', 'repo', 'ci', 'deps', 'release'];
+const scopes = ['editor', 'repo', 'ci', 'deps', 'release']
 
 module.exports = {
   types,
@@ -40,4 +40,4 @@ module.exports = {
     'header-max-length': ['error', { maxLength: 72 }],
     'imperative-mood': ['warn'],
   },
-};
+}

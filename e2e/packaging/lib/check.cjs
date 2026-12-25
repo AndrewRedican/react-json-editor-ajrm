@@ -23,7 +23,10 @@ function resolveFile(folder, pattern) {
   return found.length === 1 ? path.join(directory, found[0]) : null
 }
 
-const firstLine = (text) => String(text).split('\n').find((line) => line.trim() !== '') || ''
+const firstLine = (text) =>
+  String(text)
+    .split('\n')
+    .find((line) => line.trim() !== '') || ''
 
 /**
  * Run a built script in a window and wait for the editor.
@@ -41,19 +44,28 @@ async function checkBundle(folder, fixture) {
   const errors = []
   const virtualConsole = new VirtualConsole()
   virtualConsole.on('jsdomError', (error) => errors.push(firstLine(error.detail || error.message)))
-  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole })
+  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', {
+    runScripts: 'outside-only',
+    pretendToBeVisual: true,
+    virtualConsole,
+  })
   dom.window.addEventListener('error', (event) => errors.push(firstLine(event.error ? event.error.message : event.message)))
   try {
-    for (const script of Object.values(fixture.globals || {})) dom.window.eval(fs.readFileSync(path.join(folder, 'node_modules', script), 'utf8'))
+    for (const script of Object.values(fixture.globals || {}))
+      dom.window.eval(fs.readFileSync(path.join(folder, 'node_modules', script), 'utf8'))
     dom.window.eval(fs.readFileSync(file, 'utf8'))
   } catch (error) {
     dom.window.close()
     return { ok: false, detail: `the bundle throws when it runs: ${firstLine(error.message)}` }
   }
   const token = () => dom.window.document.querySelector('#editor span[type="key"]')
-  for (let waited = 0; waited < 3000 && !token() && errors.length === 0; waited += 50) await new Promise((resolve) => setTimeout(resolve, 50))
+  for (let waited = 0; waited < 3000 && !token() && errors.length === 0; waited += 50)
+    await new Promise((resolve) => setTimeout(resolve, 50))
   const found = token()
-  const result = found && found.textContent === 'a' ? { ok: true, detail: 'the editor mounts and shows its content' } : { ok: false, detail: errors.length > 0 ? `the bundle throws when it runs: ${errors[0]}` : 'the bundle runs and no editor appears' }
+  const result =
+    found && found.textContent === 'a'
+      ? { ok: true, detail: 'the editor mounts and shows its content' }
+      : { ok: false, detail: errors.length > 0 ? `the bundle throws when it runs: ${errors[0]}` : 'the bundle runs and no editor appears' }
   dom.window.close()
   return result
 }
@@ -62,7 +74,9 @@ async function checkBundle(folder, fixture) {
 function checkHtml(folder, fixture) {
   const file = resolveFile(folder, fixture.html)
   if (!file) return { ok: false, detail: `the build left no file at ${fixture.html}` }
-  return fs.readFileSync(file, 'utf8').includes(fixture.contains) ? { ok: true, detail: 'the server renders the editor into the page' } : { ok: false, detail: 'the page the server rendered does not hold the editor' }
+  return fs.readFileSync(file, 'utf8').includes(fixture.contains)
+    ? { ok: true, detail: 'the server renders the editor into the page' }
+    : { ok: false, detail: 'the page the server rendered does not hold the editor' }
 }
 
 module.exports = { checkBundle, checkHtml, firstLine }

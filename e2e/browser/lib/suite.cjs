@@ -138,7 +138,10 @@ class Editor {
     const before = await this.page.evaluate(() => window.harness.changes.length)
     await action()
     await this.page.waitForFunction((count) => window.harness.changes.length > count, before, { timeout: quiet }).catch(() => {})
-    return this.page.evaluate((count) => (window.harness.changes.length > count ? window.harness.changes[window.harness.changes.length - 1] : null), before)
+    return this.page.evaluate(
+      (count) => (window.harness.changes.length > count ? window.harness.changes[window.harness.changes.length - 1] : null),
+      before
+    )
   }
 
   /** The text before the caret and its length, or null when the caret is not in the editor. */

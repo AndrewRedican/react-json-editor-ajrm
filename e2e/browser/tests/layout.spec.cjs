@@ -20,7 +20,9 @@ const distances = (page) =>
       return range.getClientRects()[0].top
     }
     const offset = topOf(starts[0]) - labels[0].getBoundingClientRect().top
-    return starts.map((node, index) => (labels[index] ? Math.round(topOf(node) - labels[index].getBoundingClientRect().top - offset) : null))
+    return starts.map((node, index) =>
+      labels[index] ? Math.round(topOf(node) - labels[index].getBoundingClientRect().top - offset) : null
+    )
   })
 
 const scrollToEnd = (editor) =>

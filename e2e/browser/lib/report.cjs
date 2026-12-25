@@ -17,11 +17,15 @@ const { measuredOn } = require('./projects.cjs')
 const render = require('./render.cjs')
 
 // Playwright does not export this file; it is read where it lies.
-const playwrightBrowsers = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'playwright-core', 'browsers.json'), 'utf8')).browsers
+const playwrightBrowsers = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'playwright-core', 'browsers.json'), 'utf8')
+).browsers
 
 /** The version of each browser this Playwright drives. */
 const browserVersions = (names) =>
-  Object.fromEntries(names.map((name) => [name, (playwrightBrowsers.find((browser) => browser.name === name) || {}).browserVersion || 'unknown']))
+  Object.fromEntries(
+    names.map((name) => [name, (playwrightBrowsers.find((browser) => browser.name === name) || {}).browserVersion || 'unknown'])
+  )
 
 const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
 
@@ -38,7 +42,9 @@ function read(reportFile) {
     for (const spec of suite.specs || []) {
       for (const test of spec.tests) {
         const annotations = [...(test.annotations || []), ...test.results.flatMap((result) => result.annotations || [])]
-        const named = Array.from(new Set(annotations.filter((annotation) => annotation.type === 'defect').map((annotation) => annotation.description)))
+        const named = Array.from(
+          new Set(annotations.filter((annotation) => annotation.type === 'defect').map((annotation) => annotation.description))
+        )
         let outcome = 'failed'
         if (test.status === 'skipped') outcome = 'skipped'
         else if (test.status === 'expected') outcome = test.expectedStatus === 'failed' ? 'defect' : 'holds'
@@ -62,7 +68,14 @@ function read(reportFile) {
     const own = tests.filter((test) => test.project === name)
     if (own.length === 0) continue
     const count = (outcome) => own.filter((test) => test.outcome === outcome).length
-    projects.push({ name, tests: own.length, passed: count('holds') + count('defect'), failed: count('failed'), skipped: count('skipped'), knownDefects: count('defect') })
+    projects.push({
+      name,
+      tests: own.length,
+      passed: count('holds') + count('defect'),
+      failed: count('failed'),
+      skipped: count('skipped'),
+      knownDefects: count('defect'),
+    })
   }
   return { projects, tests }
 }
@@ -120,7 +133,8 @@ function recordMeasurements({ built, browsers, fragments, folder }) {
     const own = path.join(fragments, browser)
     if (!fs.existsSync(own)) continue
     const measurements = {}
-    for (const name of fs.readdirSync(own).sort()) measurements[path.basename(name, '.json')] = JSON.parse(fs.readFileSync(path.join(own, name), 'utf8'))
+    for (const name of fs.readdirSync(own).sort())
+      measurements[path.basename(name, '.json')] = JSON.parse(fs.readFileSync(path.join(own, name), 'utf8'))
     const file = path.join(folder, `measurements.${browser}.json`)
     writeJson(file, { ...header(built, [browser]), measuredOn: measuredOn(built.reacts), measurements })
     written.push(file)

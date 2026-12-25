@@ -62,11 +62,19 @@ test('a ledger without a published oracle is refused', () => {
 })
 
 test('a difference with no entry is unlisted', () => {
-  assert.deepEqual(check(['exponent-typed', 'exponent'], { deltas: [entry()] }), { listed: ['exponent-typed'], unlisted: ['exponent'], stale: [] })
+  assert.deepEqual(check(['exponent-typed', 'exponent'], { deltas: [entry()] }), {
+    listed: ['exponent-typed'],
+    unlisted: ['exponent'],
+    stale: [],
+  })
 })
 
 test('an entry whose case no longer differs is stale', () => {
-  assert.deepEqual(check([], { deltas: [entry()] }), { listed: [], unlisted: [], stale: [{ entry: 'exponent-accepted', cases: ['exponent-typed'] }] })
+  assert.deepEqual(check([], { deltas: [entry()] }), {
+    listed: [],
+    unlisted: [],
+    stale: [{ entry: 'exponent-accepted', cases: ['exponent-typed'] }],
+  })
 })
 
 test('with no difference and no entry there is nothing to report', () => {
@@ -74,7 +82,10 @@ test('with no difference and no entry there is nothing to report', () => {
 })
 
 test('the view groups the entries by release and escapes what would break a table', () => {
-  const view = render({ oracle: '2.5.14', deltas: [entry({ before: 'a | b\nc' }), entry({ id: 'later', release: '2.6.0', cases: ['exponent'] })] })
+  const view = render({
+    oracle: '2.5.14',
+    deltas: [entry({ before: 'a | b\nc' }), entry({ id: 'later', release: '2.6.0', cases: ['exponent'] })],
+  })
   assert.match(view, /^## 2\.5\.16$/m)
   assert.match(view, /^## 2\.6\.0$/m)
   assert.match(view, /a \\\| b<br>c/)

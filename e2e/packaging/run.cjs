@@ -43,7 +43,14 @@ function fail(message) {
 }
 
 function parseArguments(argv) {
-  const options = { package: null, only: null, record: null, floor: null, reuse: false, work: path.join(os.tmpdir(), `${packageName}-packaging`) }
+  const options = {
+    package: null,
+    only: null,
+    record: null,
+    floor: null,
+    reuse: false,
+    work: path.join(os.tmpdir(), `${packageName}-packaging`),
+  }
   for (let index = 0; index < argv.length; index += 1) {
     const name = argv[index]
     if (name === '--reuse') options.reuse = true
@@ -60,7 +67,10 @@ function parseArguments(argv) {
 /** Refuse a work folder from which Node or a bundler could reach somebody else's node_modules. */
 function refuseSharedModules(work) {
   for (let folder = work; ; folder = path.dirname(folder)) {
-    if (fs.existsSync(path.join(folder, 'node_modules'))) fail(`${work} is no place to build the fixtures: ${path.join(folder, 'node_modules')} would be found from it. Give another with --work`)
+    if (fs.existsSync(path.join(folder, 'node_modules')))
+      fail(
+        `${work} is no place to build the fixtures: ${path.join(folder, 'node_modules')} would be found from it. Give another with --work`
+      )
     if (folder === path.dirname(folder)) return
   }
 }
@@ -90,13 +100,25 @@ const environment = () => ({
 
 function run(command, args, cwd, timeout) {
   const result = spawnSync(command, args, { cwd, encoding: 'utf8', env: environment(), timeout, maxBuffer: 64 * 2 ** 20 })
-  return { ok: result.status === 0, output: `${result.stdout || ''}\n${result.stderr || ''}`, timedOut: result.error && result.error.code === 'ETIMEDOUT' }
+  return {
+    ok: result.status === 0,
+    output: `${result.stdout || ''}\n${result.stderr || ''}`,
+    timedOut: result.error && result.error.code === 'ETIMEDOUT',
+  }
 }
 
 /** The line of a failed command's output that says what went wrong, as well as one line can. */
 function reason(output) {
-  const lines = output.split('\n').map((line) => line.replace(/\u001b\[[0-9;]*m/g, '').trim()).filter(Boolean)
-  const telling = lines.find((line) => /\b(error|cannot|can't|could not|failed|unexpected|not found|is not)\b/i.test(line) && !/^npm (warn|notice)/i.test(line) && !/^> /.test(line))
+  const lines = output
+    .split('\n')
+    .map((line) => line.replace(/\u001b\[[0-9;]*m/g, '').trim())
+    .filter(Boolean)
+  const telling = lines.find(
+    (line) =>
+      /\b(error|cannot|can't|could not|failed|unexpected|not found|is not)\b/i.test(line) &&
+      !/^npm (warn|notice)/i.test(line) &&
+      !/^> /.test(line)
+  )
   return (telling || lines[lines.length - 1] || 'no output').slice(0, 220)
 }
 
@@ -117,8 +139,15 @@ async function runFixture(name, spec, options) {
   for (const output of outputs) fs.rmSync(path.join(folder, output), { recursive: true, force: true })
   const script = fixture.kind === 'command' ? fixture.command : 'build'
   const built = run('npm', ['run', script], folder, 15 * minutes)
-  if (!built.ok) return { works: false, version, stage: fixture.kind === 'command' ? 'the tests' : 'build', detail: built.timedOut ? 'no result in fifteen minutes' : reason(built.output), output: built.output }
-  if (fixture.kind === 'command') return { works: true, version, stage: 'the tests', detail: 'the consumer\'s tests pass' }
+  if (!built.ok)
+    return {
+      works: false,
+      version,
+      stage: fixture.kind === 'command' ? 'the tests' : 'build',
+      detail: built.timedOut ? 'no result in fifteen minutes' : reason(built.output),
+      output: built.output,
+    }
+  if (fixture.kind === 'command') return { works: true, version, stage: 'the tests', detail: "the consumer's tests pass" }
 
   const checked = fixture.kind === 'html' ? checkHtml(folder, fixture) : await checkBundle(folder, fixture)
   return { works: checked.ok, version, stage: 'check', detail: checked.detail }
@@ -128,9 +157,16 @@ const cell = (text) => String(text).replace(/\|/g, '\\|')
 
 function render(recorded) {
   const lines = [`# Which consumers work with react-json-editor-ajrm ${recorded.package}`, '']
-  lines.push('Written by `e2e/packaging/run.cjs --record`; do not edit it. One row for each fixture of', '`e2e/packaging/fixtures/`: a small consumer with the toolchain its row names.', '')
+  lines.push(
+    'Written by `e2e/packaging/run.cjs --record`; do not edit it. One row for each fixture of',
+    '`e2e/packaging/fixtures/`: a small consumer with the toolchain its row names.',
+    ''
+  )
   lines.push('| Fixture | The consumer | Works | What happened |', '| --- | --- | --- | --- |')
-  for (const [name, row] of Object.entries(recorded.fixtures)) lines.push(`| \`${name}\` | ${cell(row.consumer)} | ${row.works ? 'yes' : '**no**'} | ${row.works ? cell(row.detail) : `At ${row.stage}: ${cell(row.detail)}`} |`)
+  for (const [name, row] of Object.entries(recorded.fixtures))
+    lines.push(
+      `| \`${name}\` | ${cell(row.consumer)} | ${row.works ? 'yes' : '**no**'} | ${row.works ? cell(row.detail) : `At ${row.stage}: ${cell(row.detail)}`} |`
+    )
   return `${lines.join('\n')}\n`
 }
 
@@ -167,7 +203,8 @@ async function main() {
 
   const width = Math.max(...names.map((name) => name.length))
   console.log(`\n=== packaging fixtures: ${packageName} ${recorded.package} (${recorded.kind}) ===\n`)
-  for (const name of names) console.log(`${name.padEnd(width)}  ${recorded.fixtures[name].works ? 'works' : 'no   '}  ${recorded.fixtures[name].detail}`)
+  for (const name of names)
+    console.log(`${name.padEnd(width)}  ${recorded.fixtures[name].works ? 'works' : 'no   '}  ${recorded.fixtures[name].detail}`)
 
   if (options.record) {
     const file = path.resolve(options.record)
@@ -187,7 +224,10 @@ async function main() {
     broken = broken.filter((name) => floor.fixtures[name].works)
     console.log(`\npackaging: against ${floor.package}: ${broken.length} consumer(s) that worked no longer work`)
     for (const name of broken) console.log(`    ${name}`)
-    if (gained.length > 0) console.log(`packaging: ${gained.length} consumer(s) work that did not: ${gained.join(', ')}. Record the file again to hold on to that`)
+    if (gained.length > 0)
+      console.log(
+        `packaging: ${gained.length} consumer(s) work that did not: ${gained.join(', ')}. Record the file again to hold on to that`
+      )
   } else {
     console.log(`\npackaging: ${names.length - broken.length} of ${names.length} consumers work`)
   }

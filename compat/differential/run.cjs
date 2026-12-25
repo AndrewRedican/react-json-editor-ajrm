@@ -128,7 +128,10 @@ async function main() {
   const environment = environments.environment(options.react)
 
   const sides = {}
-  for (const [side, value] of [['oracle', options.oracle || ledger.oracle], ['candidate', options.candidate]]) {
+  for (const [side, value] of [
+    ['oracle', options.oracle || ledger.oracle],
+    ['candidate', options.candidate],
+  ]) {
     const { spec, kind } = environments.resolveTarget(value)
     try {
       environments.install(options.react, spec)
@@ -139,7 +142,9 @@ async function main() {
     const out = path.join(folder, `${side}.jsonl`)
     const hung = await observe(environment, kind, out, all.length)
     sides[side] = { version, kind, observations: readObservations(out, ids), hung }
-    console.log(`differential: observed ${side} ${version} (${kind}) over ${all.length} cases${hung.length > 0 ? `; ${hung.length} never returned` : ''}`)
+    console.log(
+      `differential: observed ${side} ${version} (${kind}) over ${all.length} cases${hung.length > 0 ? `; ${hung.length} never returned` : ''}`
+    )
   }
 
   const differences = []
@@ -149,21 +154,32 @@ async function main() {
     const fields = fieldsThatDiffer(before, after)
     if (fields.length > 0) differences.push({ id, fields, before, after })
   }
-  const { listed, unlisted, stale } = ledgers.check(differences.map(({ id }) => id), ledger)
+  const { listed, unlisted, stale } = ledgers.check(
+    differences.map(({ id }) => id),
+    ledger
+  )
   if (options.save) fs.writeFileSync(path.join(folder, 'differences.json'), `${JSON.stringify(differences, null, 2)}\n`)
   else fs.rmSync(folder, { recursive: true, force: true })
 
-  console.log(`\n=== differential: ${sides.candidate.version} (${sides.candidate.kind}) against ${sides.oracle.version}, React ${options.react} ===\n`)
+  console.log(
+    `\n=== differential: ${sides.candidate.version} (${sides.candidate.kind}) against ${sides.oracle.version}, React ${options.react} ===\n`
+  )
   console.log(`  ${all.length} cases; ${all.length - differences.length} the same, ${differences.length} different`)
   console.log(`  ${listed.length} of the differences are in the ledger (${ledger.deltas.length} entries), ${unlisted.length} are not`)
-  for (const { id, fields } of differences.filter((one) => unlisted.includes(one.id)).slice(0, 25)) console.log(`    not in the ledger: ${id} (${fields.join(', ')})`)
+  for (const { id, fields } of differences.filter((one) => unlisted.includes(one.id)).slice(0, 25))
+    console.log(`    not in the ledger: ${id} (${fields.join(', ')})`)
   if (unlisted.length > 25) console.log(`    … and ${unlisted.length - 25} more`)
-  for (const { entry, cases: gone } of stale) console.log(`  the entry "${entry}" claims ${gone.length} case(s) that no longer differ: ${gone.slice(0, 10).join(', ')}${gone.length > 10 ? ', …' : ''}`)
+  for (const { entry, cases: gone } of stale)
+    console.log(
+      `  the entry "${entry}" claims ${gone.length} case(s) that no longer differ: ${gone.slice(0, 10).join(', ')}${gone.length > 10 ? ', …' : ''}`
+    )
   if (unlisted.length > 0 && !options.save) console.log('\n  run again with --save <folder> to read each difference in differences.json')
   const ok = unlisted.length === 0 && stale.length === 0
   if (ok) console.log('\ndifferential: every difference is in the ledger, and every entry of the ledger is borne out')
-  if (unlisted.length > 0) console.log('\ndifferential: FAILED; a difference is a regression until compat/intentional-deltas.json has an entry for it')
-  if (stale.length > 0) console.log('\ndifferential: FAILED; an entry that no difference bears out must leave compat/intentional-deltas.json')
+  if (unlisted.length > 0)
+    console.log('\ndifferential: FAILED; a difference is a regression until compat/intentional-deltas.json has an entry for it')
+  if (stale.length > 0)
+    console.log('\ndifferential: FAILED; an entry that no difference bears out must leave compat/intentional-deltas.json')
   process.exit(ok ? 0 : 1)
 }
 
