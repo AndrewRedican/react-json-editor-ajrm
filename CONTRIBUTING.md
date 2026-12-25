@@ -52,14 +52,14 @@ type(scope): subject
 - The subject is in the imperative ("add", not "added"), with no full stop, and in lower case except for a name written as the code writes it (`onChange`). The whole line is at most 72 characters.
 - There is no body and there are no trailers.
 
-A hook checks this before a commit is made. Switch it on once in your clone, after installing:
+A hook checks this before a commit is made. Install the hooks once in your clone, after installing the dependencies:
 
 ```
 npm ci --ignore-scripts
-git config core.hooksPath .githooks
+npx hf generate hooks
 ```
 
-The hook is `.githooks/commit-msg`, and the lists it checks against are in `commit.config.cjs`.
+The hooks are hyperfrontend's: `hooks.config.ts` names the steps of each. Before a commit the changed files are formatted; the message is checked by `.githooks/commit-msg` against the lists in `commit.config.cjs`; before a push the audit, the type check and the linter run. `npx hf hooks run pre-push` rehearses a push without pushing.
 
 `npm run cz` writes the message with you: it asks for the type, the scope and the subject in turn, shows the line, and commits what is staged.
 
@@ -71,7 +71,7 @@ Dependabot is off in this repository. One check, the audit gate, stands in its p
 npm run audit-gate
 ```
 
-It asks npm for the advisories against what consumers install and against the two test toolchains that are kept current (`e2e/browser`, `e2e/packaging`), and fails on any of them. It runs before every push (`.githooks/pre-push`, switched on by the same `core.hooksPath` setting), in CI on every push and pull request, before a release is built, and every Monday on its own, so that an advisory published on a day without a commit is still noticed.
+It asks npm for the advisories against what consumers install and against the two test toolchains that are kept current (`e2e/browser`, `e2e/packaging`), and fails on any of them. It runs before every push (the first `pre-push` step of `hooks.config.ts`), in CI on every push and pull request, before a release is built, and every Monday on its own, so that an advisory published on a day without a commit is still noticed.
 
 When it fails:
 

@@ -38,9 +38,11 @@ No body. No trailers of any kind, including co-author and tool attribution lines
 - One logical change per commit, with its test. Never reformat and change in the same commit.
 - Never use `--no-verify`. Never force-push. Never rewrite history on the default branch.
 
-The `commit-msg` hook in `.githooks/` refuses a message that breaks the first two paragraphs.
-A clone runs it after `git config core.hooksPath .githooks`; the devcontainer sets that. If
-`git config --get core.hooksPath` prints nothing, set it before the first commit.
+The hooks are hyperfrontend's: `hooks.config.ts` names their steps, and the `commit-msg` step
+refuses a message that breaks the first two paragraphs. A clone has them after
+`npx hf generate hooks`; the devcontainer runs that. If `.git/hooks/commit-msg` does not
+exist, run it before the first commit. `HF_HOOKS=0` and `HF_HOOKS_SKIP` are `--no-verify` by
+another name and are not used.
 
 ## Branches
 
