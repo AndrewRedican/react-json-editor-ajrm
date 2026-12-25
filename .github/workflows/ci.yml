@@ -131,3 +131,37 @@ jobs:
         env:
           REACT: ${{ matrix.react }}
         run: npm run contract -- --package "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz --react "$REACT"
+
+  # The candidate beside the last release, over the corpus: a difference in what a consumer
+  # can observe fails unless compat/intentional-deltas.json records it. See compat/README.md.
+  differential:
+    name: differential test against 2.5.14
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build
+        run: |
+          npm run build:commonjs
+          npm run build:es
+          npm run build:copy-files
+
+      # Only dist/ is ever packed, never the repository root.
+      - name: Pack the candidate
+        run: npm pack ./dist --pack-destination "$RUNNER_TEMP"
+
+      - name: Compare the candidate with the last release
+        run: npm run differential -- --candidate "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz
