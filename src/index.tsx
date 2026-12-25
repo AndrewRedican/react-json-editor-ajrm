@@ -4,9 +4,53 @@ import { identical, getType } from './mitsuketa';
 import err                    from './err';
 import { format }             from './locale';
 import defaultLocale          from './locale/en';
+import {
+    BracketPosition,
+    BracketState,
+    CharacterCount,
+    ColouredTokenType,
+    ContentBuffer,
+    ContentHandler,
+    ContentTokens,
+    EditorColors,
+    EditorStyle,
+    FallbackToken,
+    JSONInputProperties,
+    JSONInputState,
+    MergedToken,
+    NormalToken,
+    PlaceholderBuffer,
+    PlaceholderState,
+    PlaceholderToken,
+    PlaceholderTokens,
+    PlaceholderTokenType,
+    PlaceholderValue,
+    QuarkBuffer,
+    QuarkKind,
+    RawToken,
+    SpanToken,
+    Themes,
+    TokenError,
+    Tokenization,
+    TokenSpan,
+    TokenType,
+    Unread
+} from './types';
 
-class JSONInput extends Component {
-    constructor(props){
+class JSONInput extends Component<JSONInputProperties, JSONInputState> {
+    refContent: HTMLSpanElement | null;
+    refLabels: HTMLSpanElement | null;
+    renderCount: number;
+    colors!: EditorColors;
+    style!: EditorStyle;
+    confirmGood!: boolean | undefined;
+    totalHeight!: string;
+    totalWidth!: string;
+    timer?: number | false;
+    updateTime!: number | false;
+    waitAfterKeyPress!: number;
+    resetConfiguration!: boolean | undefined;
+    constructor(props: JSONInputProperties){
         super(props);
         this.updateInternalProps = this.updateInternalProps .bind(this);
         this.createMarkup        = this.createMarkup        .bind(this);
@@ -45,36 +89,36 @@ class JSONInput extends Component {
         }
     }
     updateInternalProps(){
-        let colors = {}, style = {}, theme = themes.dark_vscode_tribute;
+        let colors = {} as EditorColors, style = {} as EditorStyle, theme = themes.dark_vscode_tribute;
         if('theme' in this.props)
         if(typeof this.props.theme === 'string')
         if(this.props.theme in themes)
-        theme  = themes[this.props.theme];
+        theme  = themes[this.props.theme as keyof Themes];
         colors = theme;
         if('colors' in this.props)
             colors = {
-                default            : 'default'            in this.props.colors ? this.props.colors.default            : colors.default,
-                string             : 'string'             in this.props.colors ? this.props.colors.string             : colors.string,
-                number             : 'number'             in this.props.colors ? this.props.colors.number             : colors.number,
-                colon              : 'colon'              in this.props.colors ? this.props.colors.colon              : colors.colon,
-                keys               : 'keys'               in this.props.colors ? this.props.colors.keys               : colors.keys,
-                keys_whiteSpace    : 'keys_whiteSpace'    in this.props.colors ? this.props.colors.keys_whiteSpace    : colors.keys_whiteSpace,
-                primitive          : 'primitive'          in this.props.colors ? this.props.colors.primitive          : colors.primitive,
-                error              : 'error'              in this.props.colors ? this.props.colors.error              : colors.error,
-                background         : 'background'         in this.props.colors ? this.props.colors.background         : colors.background,
-                background_warning : 'background_warning' in this.props.colors ? this.props.colors.background_warning : colors.background_warning
+                default            : 'default'            in this.props.colors! ? this.props.colors!.default            : colors.default,
+                string             : 'string'             in this.props.colors! ? this.props.colors!.string             : colors.string,
+                number             : 'number'             in this.props.colors! ? this.props.colors!.number             : colors.number,
+                colon              : 'colon'              in this.props.colors! ? this.props.colors!.colon              : colors.colon,
+                keys               : 'keys'               in this.props.colors! ? this.props.colors!.keys               : colors.keys,
+                keys_whiteSpace    : 'keys_whiteSpace'    in this.props.colors! ? this.props.colors!.keys_whiteSpace    : colors.keys_whiteSpace,
+                primitive          : 'primitive'          in this.props.colors! ? this.props.colors!.primitive          : colors.primitive,
+                error              : 'error'              in this.props.colors! ? this.props.colors!.error              : colors.error,
+                background         : 'background'         in this.props.colors! ? this.props.colors!.background         : colors.background,
+                background_warning : 'background_warning' in this.props.colors! ? this.props.colors!.background_warning : colors.background_warning
             };
         this.colors = colors;
         if('style' in this.props)
             style = {
-                outerBox     : 'outerBox'     in this.props.style ?  this.props.style.outerBox     : {},
-                container    : 'container'    in this.props.style ?  this.props.style.container    : {},
-                warningBox   : 'warningBox'   in this.props.style ?  this.props.style.warningBox   : {},
-                errorMessage : 'errorMessage' in this.props.style ?  this.props.style.errorMessage : {},
-                body         : 'body'         in this.props.style ?  this.props.style.body         : {},
-                labelColumn  : 'labelColumn'  in this.props.style ?  this.props.style.labelColumn  : {},
-                labels       : 'labels'       in this.props.style ?  this.props.style.labels       : {},
-                contentBox   : 'contentBox'   in this.props.style ?  this.props.style.contentBox   : {}
+                outerBox     : 'outerBox'     in this.props.style! ?  (this.props.style as EditorStyle).outerBox     : {},
+                container    : 'container'    in this.props.style! ?  (this.props.style as EditorStyle).container    : {},
+                warningBox   : 'warningBox'   in this.props.style! ?  (this.props.style as EditorStyle).warningBox   : {},
+                errorMessage : 'errorMessage' in this.props.style! ?  (this.props.style as EditorStyle).errorMessage : {},
+                body         : 'body'         in this.props.style! ?  (this.props.style as EditorStyle).body         : {},
+                labelColumn  : 'labelColumn'  in this.props.style! ?  (this.props.style as EditorStyle).labelColumn  : {},
+                labels       : 'labels'       in this.props.style! ?  (this.props.style as EditorStyle).labels       : {},
+                contentBox   : 'contentBox'   in this.props.style! ?  (this.props.style as EditorStyle).contentBox   : {}
             };
         else
             style = {
@@ -103,7 +147,7 @@ class JSONInput extends Component {
                 this.timer = false;
             }
         this.updateTime         = false;
-        this.waitAfterKeyPress  = 'waitAfterKeyPress' in this.props? this.props.waitAfterKeyPress : 1000;
+        this.waitAfterKeyPress  = 'waitAfterKeyPress' in this.props? this.props.waitAfterKeyPress! : 1000;
         this.resetConfiguration = 'reset' in this.props ? this.props.reset : false;
     }
     render(){
@@ -376,7 +420,7 @@ class JSONInput extends Component {
             errorLine = error ? error.line : -1,
             lines     = this.state.lines ? this.state.lines : 1;
         let
-            labels    = new Array(lines);
+            labels    = new Array<number>(lines);
         for(var i = 0; i < lines - 1; i++) labels[i] = i + 1;
         return labels.map( number => {
             const color = number !== errorLine ? colors.default : 'red';
@@ -393,18 +437,18 @@ class JSONInput extends Component {
             );
         });
     }
-    createMarkup(markupText){
+    createMarkup(markupText: string | undefined){
         if(markupText===undefined) return { __html: '' };
         return { __html: '' + markupText };
     }
-    newSpan(i,token,depth){
+    newSpan(i: number,token: SpanToken,depth: Unread<number, typeof i>){
         let
             colors   = this.colors,
             type     = token.type,
             string   = token.string;
-        let color = '';
+        let color: string | undefined = '';
         switch(type){
-            case 'string' : case 'number' : case 'primitive' : case 'error' :     color = colors[token.type]; break;
+            case 'string' : case 'number' : case 'primitive' : case 'error' :     color = colors[token.type as ColouredTokenType]; break;
             case 'key'    : if(string===' ') color = colors.keys_whiteSpace; else color = colors.keys;        break;
             case 'symbol' : if(string===':') color = colors.colon;           else color = colors.default;     break;
             default : color = colors.default; break;
@@ -420,14 +464,14 @@ class JSONInput extends Component {
             '</span>'
         );
     }
-    getCursorPosition(countBR){
+    getCursorPosition(countBR?: TokenError | false){
         /**
          * Need to deprecate countBR
          * It is used to differenciate between good markup render, and aux render when error found
          * Adjustments based on coundBR account for usage of <br> instead of <span> for linebreaks to determine acurate cursor position
          * Find a way to consolidate render styles
          */
-        const isChildOf = node => {
+        const isChildOf = (node: Node | null) => {
             while (node !== null) {
                 if (node === this.refContent) return true;
                 node = node.parentNode;
@@ -435,10 +479,10 @@ class JSONInput extends Component {
             return false;
         };
         let
-            selection      = window.getSelection(),
+            selection      = window.getSelection()!,
             charCount      = -1,
             linebreakCount = 0,
-            node;
+            node: Node | null;
         if (selection.focusNode && isChildOf(selection.focusNode)) {
             node = selection.focusNode;
             charCount = selection.focusOffset;
@@ -447,7 +491,7 @@ class JSONInput extends Component {
                 if (node.previousSibling) {
                     node = node.previousSibling;
                     if(countBR) if(node.nodeName==='BR') linebreakCount++;
-                    charCount += node.textContent.length;
+                    charCount += node.textContent!.length;
                 } else {
                     node = node.parentNode;
                     if (node === null) break;
@@ -456,9 +500,9 @@ class JSONInput extends Component {
         }
         return charCount + linebreakCount;
     }
-    setCursorPosition(nextPosition) {
-        if([false,null,undefined].indexOf(nextPosition)>-1) return;
-        const createRange = (node, chars, range) => {
+    setCursorPosition(nextPosition: number) {
+        if(([false,null,undefined] as unknown[]).indexOf(nextPosition)>-1) return;
+        const createRange = (node: Node, chars: CharacterCount, range?: Range): Range => {
             if (!range) {
                 range = document.createRange();
                 range.selectNode(node);
@@ -468,7 +512,7 @@ class JSONInput extends Component {
                 range.setEnd(node, chars.count);
             } else if (node && chars.count >0) {
                 if (node.nodeType === Node.TEXT_NODE) {
-                    if (node.textContent.length < chars.count) chars.count -= node.textContent.length;
+                    if (node.textContent!.length < chars.count) chars.count -= node.textContent!.length;
                     else { range.setEnd(node, chars.count); chars.count = 0; }
                 } else
                 for (var lp = 0; lp < node.childNodes.length; lp++) {
@@ -478,24 +522,24 @@ class JSONInput extends Component {
             }
             return range;
         };
-        const setPosition = chars => {
+        const setPosition = (chars: number) => {
             if (chars < 0) return;
             let
-                selection = window.getSelection(),
-                range     = createRange(this.refContent, { count: chars });
+                selection = window.getSelection()!,
+                range     = createRange(this.refContent!, { count: chars });
             if (!range) return;
             range.collapse(false);
             selection.removeAllRanges();
             selection.addRange(range);
         };
         if(nextPosition > 0) setPosition(nextPosition);
-        else this.refContent.focus();
+        else this.refContent!.focus();
     }
     update(cursorOffset=0,updateCursorPosition=true){
         const
             container = this.refContent,
-            data      = this.tokenize(container);
-        if('onChange' in this.props) this.props.onChange({
+            data      = this.tokenize(container) as ContentTokens;
+        if('onChange' in this.props) (this.props.onChange as ContentHandler)({
             plainText  : data.indented,
             markupText : data.markup,
             json       : data.json,
@@ -526,17 +570,17 @@ class JSONInput extends Component {
         if('onKeyPressUpdate' in this.props) if(this.props.onKeyPressUpdate===false) return;
         this.updateTime = new Date().getTime() + this.waitAfterKeyPress;
     }
-    stopEvent(event){
+    stopEvent(event?: React.SyntheticEvent){
         if(!event) return;
         event.preventDefault();
         event.stopPropagation();
     }
-    onKeyPress(event){
+    onKeyPress(event: React.KeyboardEvent<HTMLSpanElement>){
         const ctrlOrMetaIsPressed = event.ctrlKey || event.metaKey;
         if(this.props.viewOnly && !ctrlOrMetaIsPressed) this.stopEvent(event);
         if (!ctrlOrMetaIsPressed) this.setUpdateTime();
     }
-    onKeyDown(event){
+    onKeyDown(event: React.KeyboardEvent<HTMLSpanElement>){
         const viewOnly = !!this.props.viewOnly;
         const ctrlOrMetaIsPressed = event.ctrlKey || event.metaKey;
 
@@ -563,7 +607,7 @@ class JSONInput extends Component {
                 break;
         }
     }
-    onPaste(event){
+    onPaste(event: React.ClipboardEvent<HTMLSpanElement>){
         if (this.props.viewOnly) {
             this.stopEvent(event);
         } else {
@@ -580,8 +624,8 @@ class JSONInput extends Component {
         if('viewOnly' in this.props) if(this.props.viewOnly) return;
         const
             container = this.refContent,
-            data      = this.tokenize(container);
-        if('onBlur' in this.props) this.props.onBlur({
+            data      = this.tokenize(container) as ContentTokens;
+        if('onBlur' in this.props) (this.props.onBlur as ContentHandler)({
             plainText  : data.indented,
             markupText : data.markup,
             json       : data.json,
@@ -590,8 +634,8 @@ class JSONInput extends Component {
             error      : data.error
         });
     }
-    onScroll(event){
-        this.refLabels.scrollTop = event.target.scrollTop;
+    onScroll(event: React.UIEvent<HTMLSpanElement>){
+        this.refLabels!.scrollTop = (event.target as HTMLElement).scrollTop;
     }
     componentDidUpdate(){
         this.updateInternalProps();
@@ -610,7 +654,7 @@ class JSONInput extends Component {
 
         const { placeholder } = this.props;
 
-        const placeholderHasEmptyValues = [undefined,null].indexOf(placeholder) > -1;
+        const placeholderHasEmptyValues = ([undefined,null] as unknown[]).indexOf(placeholder) > -1;
         if(placeholderHasEmptyValues) return;
 
         const { prevPlaceholder, jsObject } = this.state;
@@ -638,7 +682,7 @@ class JSONInput extends Component {
 
         if(!componentShouldUpdate) return;
 
-        const data = this.tokenize(placeholder);
+        const data = this.tokenize(placeholder) as PlaceholderTokens;
         this.setState({
             prevPlaceholder : placeholder,
             plainText       : data.indentation,
@@ -648,7 +692,7 @@ class JSONInput extends Component {
         });
 
     }
-    tokenize(something){
+    tokenize(something: unknown): Tokenization {
         if(typeof something !== 'object') return console.error('tokenize() expects object type properties only. Got \'' + typeof something + '\' type instead.');
         const locale = this.props.locale || defaultLocale;
         const newSpan = this.newSpan;
@@ -657,14 +701,14 @@ class JSONInput extends Component {
          *     DOM NODE || ONBLUR OR UPDATE
          */
 
-        if('nodeType' in something){
+        if('nodeType' in something!){
             const
-                containerNode = something.cloneNode(true),
+                containerNode = (something as Node).cloneNode(true),
                 hasChildren   = containerNode.hasChildNodes();
             if(!hasChildren) return '';
             const children = containerNode.childNodes;
 
-            let buffer = {
+            let buffer: ContentBuffer = {
                 tokens_unknown   : [],
                 tokens_proto     : [],
                 tokens_split     : [],
@@ -679,36 +723,36 @@ class JSONInput extends Component {
             }
             for(var i = 0; i < children.length; i++){
                 let child = children[i];
-                let info = {};
+                let info = {} as RawToken;
                 switch(child.nodeName){
                     case 'SPAN' :
                         info = {
-                            string : child.textContent,
-                            type   : child.attributes.type.textContent
+                            string : child.textContent!,
+                            type   : (child as TokenSpan).attributes.type.textContent
                         };
                         buffer.tokens_unknown.push(info);
                     break;
                     case 'DIV' :
-                        buffer.tokens_unknown.push({ string : child.textContent, type : 'unknown' });
+                        buffer.tokens_unknown.push({ string : child.textContent!, type : 'unknown' });
                     break;
                     case 'BR' :
                         if(child.textContent==='')
                         buffer.tokens_unknown.push({ string : '\n', type : 'unknown' });
                     break;
                     case '#text' :
-                        buffer.tokens_unknown.push({ string : child.wholeText, type : 'unknown' });
+                        buffer.tokens_unknown.push({ string : (child as Text).wholeText, type : 'unknown' });
                     break;
                     case 'FONT' :
-                        buffer.tokens_unknown.push({ string : child.textContent, type : 'unknown' });
+                        buffer.tokens_unknown.push({ string : child.textContent!, type : 'unknown' });
                     break;
                     default :
                         console.error('Unrecognized node:',{child})
                     break;
                 }
             }
-            function quarkize(text,prefix=''){
+            function quarkize(text: string,prefix=''){
                 let
-                    buffer = {
+                    buffer: QuarkBuffer = {
                         active    : false,
                         string    : '',
                         number    : '',
@@ -717,14 +761,14 @@ class JSONInput extends Component {
                         delimiter : '',
                         quarks    : []
                     };
-                function pushAndStore(char,type){
+                function pushAndStore(char: string,type: QuarkKind){
                     switch(type){
                         case 'symbol' : case 'delimiter' :
                             if(buffer.active) buffer.quarks.push({
                                 string : buffer[buffer.active],
                                 type   : prefix + '-' + buffer.active
                             });
-                            buffer[buffer.active] = '';
+                            buffer[buffer.active as QuarkKind] = '';
                             buffer.active  = type;
                             buffer[buffer.active] = char;
                         break;
@@ -734,7 +778,7 @@ class JSONInput extends Component {
                                     string : buffer[buffer.active],
                                     type   : prefix + '-' + buffer.active
                                 });
-                                buffer[buffer.active] = '';
+                                buffer[buffer.active as QuarkKind] = '';
                                 buffer.active  = type;
                                 buffer[buffer.active] = char;
                             }
@@ -793,12 +837,12 @@ class JSONInput extends Component {
                 let token = buffer.tokens_unknown[i];
                 buffer.tokens_proto = buffer.tokens_proto.concat(quarkize(token.string,'proto'));
             }
-            function validToken(string,type){
+            function validToken(string: string,type: string){
                 const quotes = '\'"';
                 let
                     firstChar = '',
                     lastChar  = '',
-                    quoteType = false;
+                    quoteType: number | false = false;
                 switch(type){
                     case 'primitive' : if(['true','false','null','undefined'].indexOf(string)===-1) return false; break;
                     case 'string' :
@@ -872,14 +916,14 @@ class JSONInput extends Component {
                     type     = token.type,
                     string   = token.string,
                     length   = string.length,
-                    fallback = [];
+                    fallback = [] as string[];
                 if(type.indexOf('-') > -1){
                     type = type.slice(type.indexOf('-') + 1);
                     if(type!=='string') fallback.push('string');
                     fallback.push('key');
                     fallback.push('error');
                 }
-                let tokul = {
+                let tokul: FallbackToken = {
                     string   : string,
                     length   : length,
                     type     : type,
@@ -899,7 +943,7 @@ class JSONInput extends Component {
                 }
                 return false;
             }
-            let buffer2 = {
+            let buffer2: BracketState = {
                 brackets   : [],
                 stringOpen : false,
                 isValue    : false
@@ -909,8 +953,8 @@ class JSONInput extends Component {
                 const
                     type   = token.type,
                     string = token.string;
-                let normalToken = {
-                    type   : type,
+                let normalToken: NormalToken = {
+                    type   : type as TokenType,
                     string : string
                 };
                 switch(type){
@@ -930,7 +974,7 @@ class JSONInput extends Component {
                                 buffer2.isValue = buffer2.brackets[buffer2.brackets.length - 1]==='[';
                             break;
                             case ',' :
-                                if(tokenFollowed().type==='colon') break;
+                                if((tokenFollowed() as NormalToken).type==='colon') break;
                                 buffer2.isValue = buffer2.brackets[buffer2.brackets.length - 1]==='[';
                             break;
                             case ':' :
@@ -992,7 +1036,7 @@ class JSONInput extends Component {
             }
             for(var i = 0; i < buffer.tokens_normalize.length; i++){
                 const token = buffer.tokens_normalize[i];
-                let mergedToken = {
+                let mergedToken: MergedToken = {
                     string  : token.string,
                     type    : token.type,
                     tokens  : [i]
@@ -1020,14 +1064,14 @@ class JSONInput extends Component {
                     '_$'
                 );
             var
-                error = false,
+                error = false as TokenError | false,
                 line  = buffer.tokens_merge.length > 0 ? 1 : 0;
             buffer2 = {
                 brackets   : [],
                 stringOpen : false,
                 isValue    : false
             };
-            function setError(tokenID,reason,offset=0){
+            function setError(tokenID: number,reason: string,offset=0){
                 error = {
                     token  : tokenID,
                     line   : line,
@@ -1035,7 +1079,7 @@ class JSONInput extends Component {
                 };
                 buffer.tokens_merge[tokenID+offset].type = 'error';
             }
-            function followedBySymbol(tokenID,options){
+            function followedBySymbol(tokenID: number,options: string[]){
                 if(tokenID===undefined) console.error('tokenID argument must be an integer.');
                 if(options===undefined) console.error('options argument must be an array.');
                 if(tokenID===buffer.tokens_merge.length-1) return false;
@@ -1052,7 +1096,7 @@ class JSONInput extends Component {
                 }
                 return false;
             }
-            function followsSymbol(tokenID,options){
+            function followsSymbol(tokenID: number,options: string[]){
                 if(tokenID===undefined) console.error('tokenID argument must be an integer.');
                 if(options===undefined) console.error('options argument must be an array.');
                 if(tokenID===0) return false;
@@ -1069,7 +1113,7 @@ class JSONInput extends Component {
                 }
                 return false;
             }
-            function typeFollowed(tokenID){
+            function typeFollowed(tokenID: number){
                 if(tokenID===undefined) console.error('tokenID argument must be an integer.');
                 if(tokenID===0) return false;
                 for(var i = tokenID - 1; i >= 0; i--){
@@ -1081,14 +1125,14 @@ class JSONInput extends Component {
                 }
                 return false;
             }
-            let bracketList = [];
+            let bracketList: BracketPosition[] = [];
             for(var i = 0; i < buffer.tokens_merge.length; i++){
                 if(error) break;
                 let
                     token  = buffer.tokens_merge[i],
                     string = token.string,
                     type   = token.type,
-                    found  = false;
+                    found: string | boolean = false;
 
                 switch(type){
                     case 'space' : break;
@@ -1100,7 +1144,7 @@ class JSONInput extends Component {
                                 found = followsSymbol(i,['}',']']);
                                 if(found){
                                     setError(i,format(locale.invalidToken.tokenSequence.prohibited, {
-                                        firstToken: buffer.tokens_merge[found].string,
+                                        firstToken: buffer.tokens_merge[found as unknown as number].string,
                                         secondToken: string
                                     }));
                                     break;
@@ -1273,7 +1317,7 @@ class JSONInput extends Component {
                             }));
                         }
                         if(quotes.indexOf(firstChar)===-1 && quotes.indexOf(lastChar)===-1)
-                        for(var h = 0; h < string.length; h++){
+                        for(var h: Unread<number, typeof quote_primary> = 0; h < string.length; h++){
                             if(error) break;
                             const c = string.charAt(h);
                             if(alphanumeric.indexOf(c)===-1){
@@ -1288,8 +1332,8 @@ class JSONInput extends Component {
                         if('key'===type)
                         if('key'===typeFollowed(i)){
                             if(i>0)
-                            if(!isNaN(buffer.tokens_merge[i-1])){
-                                buffer.tokens_merge[i-1] += buffer.tokens_merge[i];
+                            if(!isNaN(buffer.tokens_merge[i-1] as unknown as number)){
+                                (buffer.tokens_merge[i-1] as MergedToken | string) += buffer.tokens_merge[i] as MergedToken & string;
                                 setError(i,format(locale.key.numberAndLetterMissingQuotes));
                                 break;
                             }
@@ -1380,7 +1424,7 @@ class JSONInput extends Component {
                 let
                     round = 0,
                     delta = false;
-                function removePair(index){
+                function removePair(index: number){
                     bracketList.splice(index + 1,1);
                     bracketList.splice(index,1);
                     if(!delta) delta = true;
@@ -1411,7 +1455,7 @@ class JSONInput extends Component {
             }
             catch(err){
                 const
-                    errorMessage = err.message,
+                    errorMessage = (err as Error).message,
                     subsMark   = errorMessage.indexOf('position');
                 if(subsMark===-1) throw new Error('Error parsing failed');
                 const
@@ -1420,7 +1464,7 @@ class JSONInput extends Component {
                 let
                     charTotal  = 0,
                     tokenIndex = 0,
-                    token      = false,
+                    token      = false as MergedToken | false,
                     _line      = 1,
                     exitWhile  = false;
                 while(charTotal < errPosition && !exitWhile){
@@ -1433,8 +1477,8 @@ class JSONInput extends Component {
                 }
                 line = _line;
                 let backslashCount = 0;
-                for(let i = 0; i < token.string.length; i++){
-                    const char = token.string.charAt(i);
+                for(let i = 0; i < (token as MergedToken).string.length; i++){
+                    const char = (token as MergedToken).string.charAt(i);
                     if(char==='\\')
                         backslashCount = backslashCount > 0 ? backslashCount + 1 : 1;
                     else{
@@ -1449,7 +1493,7 @@ class JSONInput extends Component {
                 }
                 if(!error)
                 setError(tokenIndex,format(locale.invalidToken.unexpected, {
-                    token: token.string
+                    token: (token as MergedToken).string
                 }));
             }
             let
@@ -1506,7 +1550,7 @@ class JSONInput extends Component {
             }
             if(error){
                 let _line_fallback = 1;
-                function countCarrigeReturn(string){
+                function countCarrigeReturn(string: string){
                     let count = 0;
                     for(var i = 0; i < string.length; i++){
                         if(['\n','\r'].indexOf(string[i])>-1) count++;
@@ -1533,12 +1577,12 @@ class JSONInput extends Component {
                 if(['space','linebreak'].indexOf(token.type)===-1) buffer.tokens_plainText += token.string;
             }
             if(error){
-                function isFunction(functionToCheck) {
+                function isFunction(functionToCheck: unknown) {
                     return functionToCheck && {}.toString.call(functionToCheck) === '[object Function]';
                 }
                 if('modifyErrorText' in this.props)
                 if(isFunction(this.props.modifyErrorText))
-                error.reason = this.props.modifyErrorText(error.reason);
+                error.reason = this.props.modifyErrorText!(error.reason);
             }
             return {
                 tokens   : buffer.tokens_merge,
@@ -1556,8 +1600,8 @@ class JSONInput extends Component {
          *     JS OBJECTS || PLACEHOLDER
          */
 
-        if(!('nodeType' in something)){
-            let buffer = {
+        if(!('nodeType' in something!)){
+            let buffer: PlaceholderBuffer = {
                 inputText       : JSON.stringify(something),
                 position        : 0,
                 currentChar     : '',
@@ -1570,11 +1614,11 @@ class JSONInput extends Component {
                 tokens          : []
             };
 
-            function escape_character(){
+            function escape_character(): Unread<boolean, typeof extract> {
                 if(buffer.currentChar!=='\\') return false;
                 return true;
             }
-            function extract(string,position){
+            function extract(string: string,position: number){
                 return string.slice(0, position) + string.slice(position + 1);
             }
             function determine_string(){
@@ -1613,7 +1657,7 @@ class JSONInput extends Component {
                 buffer.tokenSecondary = '';
                 return true;
             }
-            function add_tokenPrimary(value){
+            function add_tokenPrimary(value: string){
                 if(value.length===0) return false;
                 buffer.tokens.push(value);
                 return true;
@@ -1627,12 +1671,12 @@ class JSONInput extends Component {
                     c = escape_character();
                 if(!a&&!b&&!c) if(!buffer.stringOpen) buffer.tokenSecondary += buffer.currentChar;
             }
-            let buffer2 = { brackets : [], isValue : false, tokens: [] };
+            let buffer2: PlaceholderState = { brackets : [], isValue : false, tokens: [] };
             buffer2.tokens = buffer.tokens.map( token => {
                 let
-                    type   = '',
+                    type: PlaceholderTokenType = '',
                     string = '',
-                    value  = '';
+                    value: PlaceholderValue = '';
                 switch(token){
                     case ',' :
                         type   = 'symbol';
@@ -1682,7 +1726,7 @@ class JSONInput extends Component {
                         break;
                     default :
                         const C = token.charAt(0);
-                        function stripQuotesFromKey(text){
+                        function stripQuotesFromKey(text: string){
                             if(text.length===0) return text;
                             if(['""',"''"].indexOf(text)>-1) return "''";
                             let wrappedInQuotes = false;
@@ -1696,18 +1740,18 @@ class JSONInput extends Component {
                             const
                                 nonAlphaNumeric = text.replace(/\w/g,''),
                                 alphaNumeric    = text.replace(/\W+/g,''),
-                                mayRemoveQuotes = ((nonAlphaNumeric,text) => {
+                                mayRemoveQuotes = ((nonAlphaNumeric: string,text: Unread<string, typeof alphaNumeric>) => {
                                     let numberAndLetter = false;
                                     for(var i = 0; i < text.length; i++){
-                                        if(i===0) if(isNaN(text.charAt(i))) break;
-                                        if(isNaN(text.charAt(i))){
+                                        if(i===0) if(isNaN(text.charAt(i) as unknown as number)) break;
+                                        if(isNaN(text.charAt(i) as unknown as number)){
                                             numberAndLetter = true;
                                             break;
                                         }
                                     }
                                     return !(nonAlphaNumeric.length > 0 || numberAndLetter);
                                 })(nonAlphaNumeric,text),
-                                hasQuotes = (string => {
+                                hasQuotes = ((string: string) => {
                                     for(var i = 0; i < string.length; i++){
                                         if(["'",'"'].indexOf(string.charAt(i))>-1) return true;
                                     }
@@ -1744,7 +1788,7 @@ class JSONInput extends Component {
                             value = string;
                             break;
                         }
-                        if(!isNaN(token)){
+                        if(!isNaN(token as unknown as number)){
                             type   = 'number';
                             string = token;
                             value  = Number(token);
@@ -1771,7 +1815,7 @@ class JSONInput extends Component {
                 let token = buffer2.tokens[i];
                 clean += token.string;
             }
-            function indent(number) {
+            function indent(number: number) {
                 var space = [];
                 for (var i = 0; i < number * 2; i++) space.push(' ');
                 return (number > 0 ? '\n' : '') + space.join('');
@@ -1782,14 +1826,14 @@ class JSONInput extends Component {
                 switch(token.string){
                     case '[' : case '{' :
                         const nextToken = i < (buffer2.tokens.length - 1) - 1 ? buffer2.tokens[i+1] : '';
-                        if('}]'.indexOf(nextToken.string)===-1)
+                        if('}]'.indexOf((nextToken as PlaceholderToken).string)===-1)
                             indentation += token.string + indent(token.depth);
                         else
                             indentation += token.string;
                         break;
                     case ']' : case '}' :
                         const prevToken = i > 0 ? buffer2.tokens[i-1] : '';
-                        if('[{'.indexOf(prevToken.string)===-1)
+                        if('[{'.indexOf((prevToken as PlaceholderToken).string)===-1)
                             indentation += indent(token.depth) + token.string;
                         else
                             indentation += token.string;
@@ -1800,7 +1844,7 @@ class JSONInput extends Component {
                 }
             }
             let lines = 1;
-            function indentII(number){
+            function indentII(number: number){
                 var space = [];
                 if(number > 0 ) lines++;
                 for (var i = 0; i < number * 2; i++) space.push('&nbsp;');
@@ -1814,14 +1858,14 @@ class JSONInput extends Component {
                 switch(token.string){
                     case '{' : case '[' :
                         const nextToken = i < (buffer2.tokens.length - 1) - 1 ? buffer2.tokens[i+1] : '';
-                        if('}]'.indexOf(nextToken.string)===-1)
+                        if('}]'.indexOf((nextToken as PlaceholderToken).string)===-1)
                             markup += span + indentII(token.depth);
                         else
                             markup += span;
                         break;
                     case '}' : case ']' :
                         const prevToken = i > 0 ? buffer2.tokens[i-1] : '';
-                        if('[{'.indexOf(prevToken.string)===-1)
+                        if('[{'.indexOf((prevToken as PlaceholderToken).string)===-1)
                             markup += indentII(token.depth) + ( lastIndex === i ? '<br>' : '' ) + span;
                         else
                             markup += span;
@@ -1837,7 +1881,7 @@ class JSONInput extends Component {
                 noSpaces : clean,
                 indented : indentation,
                 json     : JSON.stringify(something),
-                jsObject : something,
+                jsObject : something!,
                 markup   : markup,
                 lines    : lines
             };
