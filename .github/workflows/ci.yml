@@ -57,6 +57,10 @@ jobs:
       - name: Test the ledger
         run: npm run test:ledger
 
+      # What the release workflow refuses, and how it compares two tarballs.
+      - name: Test the release guard
+        run: npm run test:release-guard
+
       - name: Build
         run: |
           npm run build:commonjs
