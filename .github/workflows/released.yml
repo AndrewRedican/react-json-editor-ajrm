@@ -19,6 +19,12 @@ on:
 permissions:
   contents: read
 
+# Named, so that a step fails when any command of a pipe fails. Unnamed, the shell would
+# take the exit code of the last command alone, and a refusal piped into tee would pass.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: released-${{ inputs.version }}
   cancel-in-progress: false
