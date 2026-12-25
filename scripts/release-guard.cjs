@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * What the release workflow asks before and after it builds. Three commands:
+ * What the release workflows ask before and after they build. Four commands:
  *
  *   decide   --version <v> --tag <t> [--equals <prerelease | none>] [--rehearsal]
  *            Refuse a release that must not happen: no dist-tag, a version package.json
@@ -16,7 +16,11 @@
  *            Print, as Markdown, how two tarballs differ: files added, removed and changed,
  *            and fields of the manifest. With --identical, fail unless they differ only in
  *            `version` and `gitHead` of the manifest and in the version that the build
- *            writes into the licence line at the head of the two entry files.
+ *            writes into the licence line at the head of the two entry files. With
+ *            --exact, fail unless no file differs at all.
+ *   notes    --version <v> [--changelog CHANGELOG.md]
+ *            Print the changelog's section for a version, as the text of its GitHub
+ *            release. A prerelease gets the section of the version it leads to.
  *
  * Exit code 0 when the answer is yes, 1 when it is a refusal or a difference that is not
  * allowed, 2 when the question could not be answered.
@@ -148,12 +152,30 @@ function render(result, names) {
   return `${lines.join('\n')}\n`
 }
 
+/**
+ * The text of a version's GitHub release: its section of the changelog, without the heading.
+ *
+ * @param {string} changelog The whole changelog.
+ * @param {string} version The version, or a prerelease of it.
+ * @returns {string | null} Null when a stable version has no section, or an empty one.
+ */
+function notes(changelog, version) {
+  const base = version.split('-')[0]
+  const lines = changelog.split(/\r?\n/)
+  const start = lines.findIndex((line) => line.startsWith(`## [${base}]`))
+  const end = start === -1 ? -1 : lines.findIndex((line, index) => index > start && line.startsWith('## '))
+  const section = start === -1 ? '' : lines.slice(start + 1, end === -1 ? lines.length : end).join('\n').trim()
+  if (version === base) return section === '' ? null : `${section}\n`
+  const lead = `A prerelease of ${base}, on a prerelease dist-tag: \`npm install ${'react-json-editor-ajrm'}@${version}\`. Nobody receives it without asking for it.`
+  return section === '' ? `${lead}\n` : `${lead}\n\nWhat ${base} will carry:\n\n${section}\n`
+}
+
 function options(argv) {
   const found = {}
   for (let index = 0; index < argv.length; index += 1) {
     if (!argv[index].startsWith('--')) throw new Error(`unknown argument ${argv[index]}`)
     const name = argv[index].slice(2)
-    if (name === 'identical' || name === 'rehearsal') found[name] = true
+    if (['identical', 'exact', 'rehearsal'].includes(name)) found[name] = true
     else found[name] = argv[(index += 1)]
   }
   return found
@@ -180,8 +202,16 @@ function main() {
     const result = compare(given.candidate, given.with)
     process.stdout.write(render(result, { candidate: path.basename(given.candidate), other: path.basename(given.with) }))
     if (given.identical && !result.identical) process.exit(1)
+    if (given.exact && result.added.length + result.removed.length + result.changed.length > 0) process.exit(1)
+  } else if (command === 'notes') {
+    const text = notes(fs.readFileSync(path.resolve(given.changelog || path.join(root, 'CHANGELOG.md')), 'utf8'), given.version || '')
+    if (text === null) {
+      console.error(`release refused: the changelog has no section for ${given.version}`)
+      process.exit(1)
+    }
+    process.stdout.write(text)
   } else {
-    throw new Error('the command is decide, stamp or compare')
+    throw new Error('the command is decide, stamp, compare or notes')
   }
 }
 
@@ -194,4 +224,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { compare, refusal, render, stamp }
+module.exports = { compare, notes, refusal, render, stamp }
