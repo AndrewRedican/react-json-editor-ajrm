@@ -42,8 +42,7 @@
     "build": "npm run build:commonjs && npm run build:es && npm run build:copy-files && npm run test",
     "build:commonjs": "cross-env NODE_ENV=production BABEL_ENV=modules:commonjs babel ./src --out-dir ./dist/ --ignore *.test.js --extensions .js,.ts,.tsx",
     "build:es": "cross-env NODE_ENV=production BABEL_ENV=modules:es babel ./src --out-dir ./dist/es --ignore *.test.js --extensions .js,.ts,.tsx",
-    "build:copy-files": "node ./scripts/copy-files.js",
-    "release": "npm run build && npm publish ./dist"
+    "build:copy-files": "node ./scripts/copy-files.js"
   },
   "jest": {
     "verbose": true,
