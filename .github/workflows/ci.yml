@@ -202,6 +202,41 @@ jobs:
       - name: Build the consumers with the candidate
         run: npm run packaging -- --package "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz --floor e2e/packaging/floor.json --work "$RUNNER_TEMP/packaging"
 
+  # The same tarball installed on its own into an empty project outside the checkout, and
+  # every file of it loaded there under plain Node with require and with import. See
+  # e2e/consumer/consumer.test.cjs.
+  consumer:
+    name: consumer test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build
+        run: |
+          npm run build:commonjs
+          npm run build:es
+          npm run build:copy-files
+
+      # Only dist/ is ever packed, never the repository root.
+      - name: Pack the candidate
+        run: npm pack ./dist --pack-destination "$RUNNER_TEMP"
+
+      - name: Load every file of the candidate as a consumer
+        run: PACKAGE_TARBALL="$(echo "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz)" npm run consumer
+
   # What a user's keys, caret and clipboard do, checked on the same tarball in the three
   # browsers Playwright drives, on every React. See e2e/browser/README.md.
   browser:
