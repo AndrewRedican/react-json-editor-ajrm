@@ -28,6 +28,12 @@ const within = (promise) => {
 
 /** Mount a document of a size and time it; the caret ends half way down, inside a string. */
 async function mount(editor, page, lines, props) {
+  // The editor of the sample before is taken out first. Firefox takes the focus from it when
+  // the page is left, the editor answers a blur with an update, and at the largest size the
+  // load below would wait minutes for that update.
+  await page.evaluate(() => {
+    if (window.harness && window.harness.mounted) window.harness.unmount()
+  })
   await editor.open()
   const mounting = page.evaluate(
     async ({ placeholder, root, extra }) => {
