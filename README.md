@@ -33,6 +33,18 @@ I've also set up a [discussion here](https://github.com/enio-ireland/enio/discus
    $ npm i --save react-json-editor-ajrm
 ```
 
+- With TypeScript: the package has no type declarations of its own. Install the community ones as well:
+
+```
+   $ npm i --save-dev @types/react-json-editor-ajrm
+```
+
+  They describe the component and not the locale modules. Add this line to a declaration file of your project, for example `global.d.ts`, so that a locale can be imported:
+
+```
+    declare module 'react-json-editor-ajrm/locale/*';
+```
+
 ## How to Use
 
 ```
