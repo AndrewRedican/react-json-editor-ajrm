@@ -29,6 +29,8 @@
     "cz": "node scripts/cz.cjs",
     "typecheck": "tsc --noEmit --project tsconfig.json",
     "lint": "hf run editor:lint",
+    "format": "hf format --write --all",
+    "format:check": "hf format --check --all",
     "contract": "node e2e/contract/run.cjs",
     "browser": "node e2e/browser/run.cjs",
     "packaging": "node e2e/packaging/run.cjs",
