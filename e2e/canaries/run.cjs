@@ -21,14 +21,14 @@
  */
 'use strict'
 
-var childProcess = require('child_process')
-var crypto = require('crypto')
-var fs = require('fs')
-var path = require('path')
+const childProcess = require('child_process')
+const crypto = require('crypto')
+const fs = require('fs')
+const path = require('path')
 
-var packageName = 'react-json-editor-ajrm'
+const packageName = 'react-json-editor-ajrm'
 // Two string literals of the editor that a minifier keeps. Both must be in what was built.
-var marks = ['-outer-box', '-warning-box']
+const marks = ['-outer-box', '-warning-box']
 
 function stop(code, message) {
   console.error('canary: ' + message)
@@ -36,9 +36,9 @@ function stop(code, message) {
 }
 
 function argumentsOf(argv) {
-  var options = { build: argv.indexOf('--no-build') === -1 }
+  const options = { build: argv.indexOf('--no-build') === -1 }
   argv = argv.filter(function (one) { return one !== '--no-build' })
-  for (var index = 0; index < argv.length; index += 2) {
+  for (let index = 0; index < argv.length; index += 2) {
     if (['--canary', '--package', '--work'].indexOf(argv[index]) === -1 || argv[index + 1] === undefined) stop(2, 'unknown or incomplete argument ' + argv[index])
     options[argv[index].slice(2)] = argv[index + 1]
   }
@@ -49,7 +49,7 @@ function argumentsOf(argv) {
 /** Run a command line; the project gets PATH and HOME and what its own entry names, no more. */
 function run(line, cwd, extra) {
   console.log('\n$ ' + line + '   (in ' + cwd + ')')
-  var env = Object.assign({ PATH: process.env.PATH, HOME: process.env.HOME, CI: 'true' }, extra || {})
+  const env = Object.assign({ PATH: process.env.PATH, HOME: process.env.HOME, CI: 'true' }, extra || {})
   return childProcess.spawnSync(line, { cwd: cwd, env: env, shell: true, stdio: 'inherit' }).status === 0
 }
 
@@ -58,9 +58,9 @@ function sha256(file) {
 }
 
 function filesUnder(folder) {
-  var found = []
+  let found = []
   fs.readdirSync(folder).forEach(function (name) {
-    var full = path.join(folder, name)
+    const full = path.join(folder, name)
     if (fs.statSync(full).isDirectory()) found = found.concat(filesUnder(full))
     else found.push(full)
   })
@@ -69,13 +69,13 @@ function filesUnder(folder) {
 
 /** Every folder named node_modules/react-json-editor-ajrm under the project, nested ones too. */
 function installedCopies(folder) {
-  var found = []
-  var modules = path.join(folder, 'node_modules')
+  let found = []
+  const modules = path.join(folder, 'node_modules')
   if (!fs.existsSync(modules)) return found
   fs.readdirSync(modules).forEach(function (name) {
-    var names = name.charAt(0) === '@' ? fs.readdirSync(path.join(modules, name)).map(function (inner) { return path.join(name, inner) }) : [name]
+    const names = name.charAt(0) === '@' ? fs.readdirSync(path.join(modules, name)).map(function (inner) { return path.join(name, inner) }) : [name]
     names.forEach(function (one) {
-      var full = path.join(modules, one)
+      const full = path.join(modules, one)
       if (one === packageName) found.push(full)
       else if (fs.existsSync(path.join(full, 'node_modules'))) found = found.concat(installedCopies(full))
     })
@@ -84,36 +84,36 @@ function installedCopies(folder) {
 }
 
 function main() {
-  var options = argumentsOf(process.argv.slice(2))
-  var canary = JSON.parse(fs.readFileSync(path.join(__dirname, 'canaries.json'), 'utf8')).filter(function (one) { return one.name === options.canary })[0]
+  const options = argumentsOf(process.argv.slice(2))
+  const canary = JSON.parse(fs.readFileSync(path.join(__dirname, 'canaries.json'), 'utf8')).filter(function (one) { return one.name === options.canary })[0]
   if (!canary) stop(2, 'no canary is named ' + options.canary)
-  var tarball = path.resolve(options.package)
+  const tarball = path.resolve(options.package)
   if (!fs.existsSync(tarball)) stop(2, 'no tarball at ' + tarball)
-  var work = path.resolve(options.work)
-  for (var above = work; above !== path.dirname(above); above = path.dirname(above)) {
+  const work = path.resolve(options.work)
+  for (let above = work; above !== path.dirname(above); above = path.dirname(above)) {
     if (fs.existsSync(path.join(above, 'node_modules')) || fs.existsSync(path.join(above, '.git'))) stop(2, work + ' is inside a repository or under a node_modules (' + above + ')')
   }
   fs.mkdirSync(work, { recursive: true })
   if (fs.readdirSync(work).length > 0) stop(2, work + ' is not empty')
 
   // The package as it must end up in the project: unpacked once, to compare with.
-  var reference = path.join(work, 'reference')
+  const reference = path.join(work, 'reference')
   fs.mkdirSync(reference)
   if (!run('tar -xzf ' + JSON.stringify(tarball) + ' -C ' + JSON.stringify(reference), work)) stop(2, 'could not unpack the tarball')
-  var wanted = {}
+  const wanted = {}
   filesUnder(path.join(reference, 'package')).forEach(function (file) { wanted[path.relative(path.join(reference, 'package'), file)] = sha256(file) })
 
-  var clone = path.join(work, 'project')
-  var cloned = run('git init -q project && git -C project fetch -q --depth 1 ' + canary.repository + ' ' + canary.commit + ' && git -C project checkout -q FETCH_HEAD', work)
+  const clone = path.join(work, 'project')
+  const cloned = run('git init -q project && git -C project fetch -q --depth 1 ' + canary.repository + ' ' + canary.commit + ' && git -C project checkout -q FETCH_HEAD', work)
   if (!cloned) stop(2, 'could not fetch ' + canary.repository + ' at ' + canary.commit)
-  var project = path.join(clone, canary.folder)
+  const project = path.join(clone, canary.folder)
 
   if (canary.inject === 'npm-overrides') {
     // npm 8 and later: the override reaches the package wherever it sits in the tree. A
     // direct dependency has to name the same thing, or npm refuses the override.
-    var manifestFile = path.join(project, 'package.json')
-    var manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'))
-    var spec = 'file:' + tarball
+    const manifestFile = path.join(project, 'package.json')
+    const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'))
+    const spec = 'file:' + tarball
     manifest.overrides = Object.assign({}, manifest.overrides)
     manifest.overrides[packageName] = spec
     ;['dependencies', 'devDependencies'].forEach(function (field) {
@@ -126,11 +126,11 @@ function main() {
 
   // A green build proves nothing if the lockfile's version was built. Every copy of the
   // package in the project must be this tarball, file for file.
-  var copies = installedCopies(project).concat(project === clone ? [] : installedCopies(clone))
+  const copies = installedCopies(project).concat(project === clone ? [] : installedCopies(clone))
   if (copies.length === 0) stop(1, 'the project has no ' + packageName + ' installed')
   copies.forEach(function (copy) {
     Object.keys(wanted).forEach(function (file) {
-      var installed = path.join(copy, file)
+      const installed = path.join(copy, file)
       if (file === 'package.json') return // npm writes its own fields into it
       if (!fs.existsSync(installed) || sha256(installed) !== wanted[file]) stop(1, path.relative(work, copy) + ' is not the package under test: ' + file + ' differs')
     })
@@ -140,11 +140,11 @@ function main() {
   if (!options.build) return console.log('\ncanary: ' + canary.name + ' installs with the package under test; not built')
   if (!run(canary.build, project, canary.environment)) stop(1, 'the project does not build')
 
-  var output = path.join(project, canary.output)
+  const output = path.join(project, canary.output)
   if (!fs.existsSync(output)) stop(1, 'the build left nothing at ' + canary.output)
-  var scripts = filesUnder(output).filter(function (file) { return /\.(js|mjs|cjs)$/.test(file) })
-  var holding = scripts.filter(function (file) {
-    var text = fs.readFileSync(file, 'utf8')
+  const scripts = filesUnder(output).filter(function (file) { return /\.(js|mjs|cjs)$/.test(file) })
+  const holding = scripts.filter(function (file) {
+    const text = fs.readFileSync(file, 'utf8')
     return marks.every(function (mark) { return text.indexOf(mark) !== -1 })
   })
   if (holding.length === 0) stop(1, 'the project builds, and none of its ' + scripts.length + ' built scripts holds the editor')
