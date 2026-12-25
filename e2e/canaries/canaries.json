@@ -13,14 +13,15 @@
   },
   {
     "name": "intelowl-frontend",
-    "what": "Create React App 5, React 17, npm. The editor arrives through the published library @certego/certego-ui, which requires the root and locale/en from its own bundle",
+    "what": "Create React App 5, React 17, npm. The editor arrives through the published library @certego/certego-ui, which requires the root and locale/en from its own bundle. Built as the project's Dockerfile builds it: a current Node, no CI variable, its public path. Its own workflow uses Node 18 and never builds, and on Node 18 the build runs out of memory",
     "repository": "https://github.com/intelowlproject/IntelOwl.git",
     "commit": "bf75e8b2f465f27c590cd0d7fea61d65fb6aab56",
-    "node": "18",
+    "node": "22",
     "folder": "frontend",
     "install": "npm install --no-optional --ignore-scripts --no-audit --no-fund",
     "inject": "npm-overrides",
     "build": "npm run build",
+    "environment": { "CI": "false", "PUBLIC_URL": "/static/reactapp/", "NODE_OPTIONS": "--max-old-space-size=4096" },
     "output": "build"
   },
   {
