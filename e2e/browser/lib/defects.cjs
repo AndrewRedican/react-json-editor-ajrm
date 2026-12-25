@@ -84,4 +84,9 @@ module.exports = {
     issues: [],
     fixedIn: null,
   },
+  'hydration-style-mismatch': {
+    summary: 'React 18 in a development build reports that the style of the content element differs from the server markup',
+    issues: [],
+    fixedIn: null,
+  },
 }
