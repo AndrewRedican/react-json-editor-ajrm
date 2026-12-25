@@ -1,0 +1,138 @@
+name: released
+
+# The second half of a release. The release workflow ends with a version staged on npm;
+# nobody can install it until the owner approves it there. Once that is done, this workflow
+# is started by hand with the version. It checks what the registry now holds against the
+# commit it claims to come from, and only then tags that commit and creates the GitHub
+# release.
+#
+# It publishes nothing and moves no dist-tag.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version that was approved on npmjs.com
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: released-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  # Read-only. Every step is a reason not to tag.
+  verify:
+    name: check what the registry holds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      commit: ${{ steps.registry.outputs.commit }}
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      # The whole history: the commit the registry names is checked out below.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      # The release workflow wrote the commit into the manifest, because npm does not
+      # record it for a tarball. A version without it was not made by that workflow.
+      - name: Read the commit the registry records
+        id: registry
+        run: |
+          commit="$(npm view "react-json-editor-ajrm@$VERSION" gitHead)"
+          if [[ ! "$commit" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::the registry records no commit for react-json-editor-ajrm@$VERSION"
+            exit 1
+          fi
+          git cat-file -e "$commit^{commit}"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "react-json-editor-ajrm@$VERSION was built from $commit"
+
+      - name: Refuse a version published without provenance
+        run: |
+          provenance="$(npm view "react-json-editor-ajrm@$VERSION" dist.attestations.provenance.predicateType)"
+          if [[ -z "$provenance" ]]; then
+            echo "::error::react-json-editor-ajrm@$VERSION has no provenance statement on the registry"
+            exit 1
+          fi
+          echo "provenance: $provenance"
+
+      # What anyone installing it gets, in a folder that has nothing else: the registry's
+      # signature and the provenance statement are both checked by npm itself.
+      - name: Check the signatures of what installs
+        run: |
+          mkdir "$RUNNER_TEMP/empty"
+          cd "$RUNNER_TEMP/empty"
+          npm init -y > /dev/null
+          npm install --ignore-scripts --no-audit --no-fund "react-json-editor-ajrm@$VERSION"
+          npm audit signatures
+
+      - name: Run the contract suite on the published version
+        run: npm run contract -- --package "$VERSION"
+
+      # The registry must hold what that commit builds, file for file. The build is the
+      # same three commands on the same Node, and it gives the same bytes.
+      - name: Build the commit the registry names
+        env:
+          COMMIT: ${{ steps.registry.outputs.commit }}
+        run: |
+          git checkout --detach "$COMMIT"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build:commonjs
+          npm run build:es
+          npm run build:copy-files
+          node scripts/release-guard.cjs stamp --commit "$COMMIT"
+          mkdir -p "$RUNNER_TEMP/rebuilt" "$RUNNER_TEMP/registry"
+          npm pack ./dist --pack-destination "$RUNNER_TEMP/rebuilt"
+          npm pack "react-json-editor-ajrm@$VERSION" --pack-destination "$RUNNER_TEMP/registry"
+
+      - name: Refuse a published tarball that the commit does not build
+        run: node scripts/release-guard.cjs compare --exact --candidate "$RUNNER_TEMP"/registry/react-json-editor-ajrm-*.tgz --with "$RUNNER_TEMP"/rebuilt/react-json-editor-ajrm-*.tgz | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The only job that can write to the repository, and it writes a tag and a release.
+  record:
+    name: tag the commit and create the GitHub release
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      COMMIT: ${{ needs.verify.outputs.commit }}
+    steps:
+      - name: Check out the released commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+
+      # Tags are bare version numbers, as the published history has them. The release is
+      # GitHub's latest only when the version is npm's latest.
+      - name: Create the tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/release-guard.cjs notes --version "$VERSION" > "$RUNNER_TEMP/notes.md"
+          flags=()
+          if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
+          if [[ "$(npm view react-json-editor-ajrm dist-tags.latest)" == "$VERSION" ]]; then flags+=(--latest); else flags+=(--latest=false); fi
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
