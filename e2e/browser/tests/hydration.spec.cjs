@@ -19,6 +19,8 @@ test('the markup of the server is hydrated without a warning', async ({ editor, 
   await expect(editor.content.locator('span[type]').first()).toBeVisible()
   await page.evaluate(() => window.harness.afterNextPaint())
   const complaints = editor.messages.filter(({ type, text }) => (type === 'error' || type === 'warning') && !aboutTheTest.test(text))
+  // Issue #196 reported a mismatch of `autoCapitalize`. No React here reports one.
+  expect(complaints.filter(({ text }) => /autocapitalize/i.test(text))).toEqual([])
   defect('hydration-style-mismatch', react === '18')
   expect(complaints).toEqual([])
   expect(editor.errors).toEqual([])
