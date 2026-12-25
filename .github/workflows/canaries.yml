@@ -1,0 +1,99 @@
+name: canaries
+
+# Real projects that depend on this package, built with a candidate in place of the version
+# their lockfiles name. Started by hand, before a release. See e2e/canaries/README.md.
+#
+# The second job runs other people's build scripts. It is given no permission, no secret
+# and no checkout of this repository: only the tarball and the two files that drive it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: A published version to build the canaries with. Leave empty for the candidate packed from this commit
+        required: false
+        default: ''
+
+permissions: {}
+
+jobs:
+  pack:
+    name: pack what the canaries are built with
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      canaries: ${{ steps.list.outputs.canaries }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      # Only dist/ is ever packed, never the repository root.
+      - name: Pack the candidate
+        if: inputs.version == ''
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build:commonjs
+          npm run build:es
+          npm run build:copy-files
+          mkdir -p "$RUNNER_TEMP/canaries"
+          npm pack ./dist --pack-destination "$RUNNER_TEMP/canaries"
+
+      - name: Fetch the published version
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/canaries"
+          npm pack "react-json-editor-ajrm@$VERSION" --pack-destination "$RUNNER_TEMP/canaries"
+
+      - name: List the canaries
+        id: list
+        run: |
+          cp e2e/canaries/run.cjs e2e/canaries/canaries.json "$RUNNER_TEMP/canaries/"
+          echo "canaries=$(node -e "console.log(JSON.stringify(require('./e2e/canaries/canaries.json').map(({ name, node }) => ({ name, node }))))")" >> "$GITHUB_OUTPUT"
+
+      - name: Hand over the tarball and the runner
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: canaries
+          path: ${{ runner.temp }}/canaries
+          if-no-files-found: error
+          retention-days: 7
+
+  canary:
+    name: ${{ matrix.canary.name }}
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        canary: ${{ fromJSON(needs.pack.outputs.canaries) }}
+    steps:
+      - name: Take the tarball and the runner
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: canaries
+          path: ${{ runner.temp }}/canaries
+
+      # The Node the project itself builds on, which for the oldest is Node 12.
+      - name: Set up the project's Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.canary.node }}
+
+      - name: Build the project with the package
+        env:
+          CANARY: ${{ matrix.canary.name }}
+        run: node "$RUNNER_TEMP/canaries/run.cjs" --canary "$CANARY" --package "$RUNNER_TEMP"/canaries/react-json-editor-ajrm-*.tgz --work "$RUNNER_TEMP/work"
