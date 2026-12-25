@@ -11,7 +11,7 @@ const path = require('node:path')
 const { execFileSync, spawnSync } = require('node:child_process')
 const { after, describe, test } = require('node:test')
 
-const { compare, refusal, render, stamp } = require('./release-guard.cjs')
+const { compare, notes, refusal, render, stamp } = require('./release-guard.cjs')
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'release-guard-test-'))
 after(() => fs.rmSync(work, { recursive: true, force: true }))
@@ -104,10 +104,28 @@ describe('two tarballs compared', () => {
     assert.match(render(result, { candidate: 'other.tgz', other: 'prerelease.tgz' }), /\| `exports` \| `undefined` \| `\{\}` \|/)
   })
 
+  test('the command fails with --exact when any file differs, and not when none does', () => {
+    const run = (candidate) => spawnSync(process.execPath, [path.join(__dirname, 'release-guard.cjs'), 'compare', '--exact', '--candidate', candidate, '--with', prerelease]).status
+    assert.deepEqual([run(stable), run(prerelease)], [1, 0])
+  })
+
   test('the command fails with --identical when more than version and gitHead differ, and not without it', () => {
     const run = (...extra) => spawnSync(process.execPath, [path.join(__dirname, 'release-guard.cjs'), 'compare', '--candidate', other, '--with', prerelease, ...extra], { encoding: 'utf8' })
     assert.equal(run('--identical').status, 1)
     assert.equal(run().status, 0)
     assert.equal(spawnSync(process.execPath, [path.join(__dirname, 'release-guard.cjs'), 'compare', '--candidate', stable, '--with', prerelease, '--identical']).status, 0)
   })
+})
+
+describe('the text of a GitHub release', () => {
+  const changelog = ['# Changelog', '', '## [Unreleased]', '', '## [1.0.1] - 2026-01-01', '### Fixed', '- One thing.', '', '## [1.0.0] - 2025-01-01', '### Added', '- Everything.', ''].join('\n')
+
+  test('a stable version gets its section without the heading', () => assert.equal(notes(changelog, '1.0.1'), '### Fixed\n- One thing.\n'))
+  test('the last section runs to the end of the file', () => assert.equal(notes(changelog, '1.0.0'), '### Added\n- Everything.\n'))
+  test('a prerelease gets the section of the version it leads to, and says what it is', () => {
+    assert.match(notes(changelog, '1.0.1-next.0'), /^A prerelease of 1\.0\.1, .*@1\.0\.1-next\.0`[^]*What 1\.0\.1 will carry:\n\n### Fixed\n- One thing\.\n$/)
+  })
+  test('a prerelease whose version has no section yet still gets a text', () => assert.match(notes(changelog, '1.1.0-next.0'), /^A prerelease of 1\.1\.0, [^\n]*\n$/))
+  test('a stable version with no section gets none', () => assert.equal(notes(changelog, '1.1.0'), null))
+  test('a stable version with an empty section gets none', () => assert.equal(notes('## [1.2.0]\n\n## [1.1.0]\n- x\n', '1.2.0'), null))
 })
