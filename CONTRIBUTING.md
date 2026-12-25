@@ -135,17 +135,11 @@ This is the checklist that I try to go through for every single pull request tha
   - [ ] _Outlines have not been defined yet._
 
 - [ ] **Check the Doc**
-
-- [ ] Does it have docs? If not:
-  - [ ] Comment on the PR "Can you please add docs for this feature to `docs/usage.rst`", or...
-  - [ ] Write the docs yourself.
-
-- [ ] If any new functions/classes are added, do they contain docstrings?
-- [ ] If any new features are added, are they in `README.rst`?
+  - [ ] If a property or an import path is added, is it in `README.md`?
+  - [ ] Does a change to what the component outputs have its entry in `compat/intentional-deltas.json`, with a test?
 
 - [ ] **Credit the Authors**
-  - [ ] Add name and URL to `AUTHORS.rst`.
-  - [ ] Copy and paste title and PR number into `HISTORY.rst`.
+  - [ ] Add them to the contributors table: `npm run contributors:add`.
   - [ ] Thank them for their hard work.
 
 - [ ] **Close Issues**
@@ -153,9 +147,9 @@ This is the checklist that I try to go through for every single pull request tha
   - [ ] Close any duplicate or related issues that can now be closed. Write thoughtful comments explaining how the issues were resolved.
 
 - [ ] **Release**
-  - [ ] Decide whether the changes in master make sense as a major, minor, or patch release.
+  - [ ] The types of the commits on `main` decide the release: `feat` makes a minor; `fix`, `security`, `perf` and `revert` make a patch; nothing else releases. A breaking change is not made in 2.x.
+  - [ ] Nothing is published from a developer's machine. The release workflow builds, tests and packs, and the owner approves it; a prerelease goes out first.
   - [ ] Look at the clock. If you're tired, release later when you have time to deal with release problems.
-  - [ ] Then follow all the steps in [post-release guidelines]().
 
 # Community
 
