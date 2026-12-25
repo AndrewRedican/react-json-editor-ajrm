@@ -46,23 +46,23 @@ module.exports = {
   'strict-mode-stops-updates': {
     summary: 'under StrictMode in a development build, on a root made with createRoot, no edit reaches onChange',
     issues: [218, 222],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'strict-mode-leaves-interval': {
     summary: 'under StrictMode in a development build an interval is still running after the editor is unmounted',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'suspense-stops-updates': {
     summary:
       'on a root made with createRoot, once a sibling in the same Suspense boundary has suspended and resumed, no edit reaches onChange',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'server-render-leaves-interval': {
     summary: 'each render on the server leaves an interval running in the server process',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'hydration-style-mismatch': {
     summary: 'React 18 in a development build reports that the style of the content element differs from the server markup',

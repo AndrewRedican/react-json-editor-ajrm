@@ -17,6 +17,16 @@ test('a typed character reaches onChange in the value', async ({ editor, page })
   expect(editor.errors).toEqual([])
 })
 
+// React 18 and later mount, unmount and mount again under StrictMode in a development build.
+test('under StrictMode in a development build a typed character still reaches onChange', async ({ editor, page, root, defect }) => {
+  await editor.mount({ placeholder }, { mode: 'development', strict: true })
+  await editor.placeCaret("'valu")
+  const change = await editor.attempt(() => page.keyboard.type('X'))
+  defect('strict-mode-stops-updates', root === 'concurrent')
+  expect(change && change.jsObject).toEqual({ name: 'valuXe', count: 12 })
+  expect(editor.errors).toEqual([])
+})
+
 test('Backspace and Delete remove a character each', async ({ editor, page }) => {
   await editor.mount({ placeholder })
   await editor.placeCaret("'valu")

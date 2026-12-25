@@ -14,6 +14,11 @@
 'use strict'
 
 module.exports = {
+  'strict-mode-stops-updates': {
+    summary: 'under StrictMode in a development build, on a root made with createRoot, nothing the user types reaches onChange',
+    issues: [218, 222],
+    fixedIn: '2.5.16',
+  },
   'caret-lost-on-update': {
     summary:
       'on a root made with createRoot every update moves the caret away from where the user was typing: to the start of the content, or in WebKit to the start of the token',

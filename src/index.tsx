@@ -88,7 +88,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             console.warn("[react-json-editor-ajrm - Deprecation Warning] You did not provide a 'locale' prop for your JSON input - This will be required in a future version. English has been set as a default.");
         }
     }
-    updateInternalProps(){
+    updateInternalProps(mounted?: boolean){
         let colors = {} as EditorColors, style = {} as EditorStyle, theme = themes.dark_vscode_tribute;
         if('theme' in this.props)
         if(typeof this.props.theme === 'string')
@@ -139,7 +139,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         this.totalHeight = totalHeight;
         this.totalWidth  = totalWidth;
         if((!('onKeyPressUpdate' in this.props)) || this.props.onKeyPressUpdate){
-            if(!this.timer) this.timer = setInterval(this.scheduledUpdate,100);
+            if(mounted && !this.timer) this.timer = setInterval(this.scheduledUpdate,100);
         }
         else
             if(this.timer){
@@ -638,14 +638,16 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         this.refLabels!.scrollTop = (event.target as HTMLElement).scrollTop;
     }
     componentDidUpdate(){
-        this.updateInternalProps();
+        this.updateInternalProps(true);
         this.showPlaceholder();
     }
     componentDidMount(){
+        this.updateInternalProps(true);
         this.showPlaceholder();
     }
     componentWillUnmount(){
         if(this.timer) clearInterval(this.timer);
+        this.timer = false;
     }
     showPlaceholder(){
 

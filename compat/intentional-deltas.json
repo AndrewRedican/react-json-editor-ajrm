@@ -7,11 +7,41 @@
       "before": "the update throws \"Cannot read properties of undefined (reading 'string')\", then and on every later update, and nothing is reported",
       "after": "the error \"'}' token cannot be followed by '{' token(s)\" is reported at the second bracket, with the closing bracket that precedes it named",
       "reason": "the message was built by using a boolean as the position of the preceding token",
-      "issues": [117, 167],
+      "issues": [
+        117,
+        167
+      ],
       "release": "2.5.16",
       "test": "e2e/contract/tests/content.test.cjs",
-      "cases": ["second-root-opened", "conformance-n_structure_double_array", "generated-184-damaged"],
-      "pins": ["contract:bracket-after-closed-throws"]
+      "cases": [
+        "second-root-opened",
+        "conformance-n_structure_double_array",
+        "generated-184-damaged"
+      ],
+      "pins": [
+        "contract:bracket-after-closed-throws"
+      ]
+    },
+    {
+      "id": "updates-survive-remount",
+      "input": "an editor under StrictMode in a development build, or beside a component that suspends, on a root made with createRoot; and an editor rendered on a server",
+      "before": "the interval that reports edits is started when the component is constructed and never started again, so once React has unmounted and mounted the editor again no edit reaches onChange; a component that is constructed and never mounted, as on a server, leaves its interval running",
+      "after": "the interval is started when the editor is mounted and stopped when it is unmounted, each time, so edits are reported after a remount and nothing is left running",
+      "reason": "React 18 and later unmount and mount a component again under StrictMode and after a Suspense boundary has suspended, and construct components they never mount",
+      "issues": [
+        218,
+        222
+      ],
+      "release": "2.5.16",
+      "test": "e2e/contract/tests/environments.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:strict-mode-stops-updates",
+        "contract:strict-mode-leaves-interval",
+        "contract:suspense-stops-updates",
+        "contract:server-render-leaves-interval",
+        "browser:strict-mode-stops-updates"
+      ]
     }
   ]
 }
