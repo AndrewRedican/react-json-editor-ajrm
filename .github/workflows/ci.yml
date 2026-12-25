@@ -55,6 +55,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # hyperfrontend's prettier settings, on everything .prettierignore does not list.
+      - name: Check formatting
+        run: npm run format:check
+
       - name: Test
         run: npm test
 
