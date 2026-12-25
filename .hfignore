@@ -1,0 +1,3 @@
+# The nested manifests are test fixtures and examples that are installed into, not projects.
+e2e/**/package.json
+example/**/package.json
