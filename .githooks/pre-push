@@ -3,9 +3,10 @@
 # in audit-exceptions.json. It is the check CI makes, made before the commits leave: what
 # consumers install, and the two test toolchains that are kept current.
 #
-# Git runs this once the clone has been told where the hooks are:
+# It is the first pre-push step of hooks.config.ts. Git runs the steps once the hooks are
+# installed:
 #
-#   git config core.hooksPath .githooks
+#   npx hf generate hooks
 #
 # It needs the registry: with no network there is no report, and the push is refused too.
 set -eu
