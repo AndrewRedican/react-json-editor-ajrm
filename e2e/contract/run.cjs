@@ -23,10 +23,12 @@
 
 const fs = require('node:fs')
 const path = require('node:path')
-const { spawn, spawnSync } = require('node:child_process')
+const { spawn } = require('node:child_process')
+
+const environments = require('./lib/environments.cjs')
 
 const here = __dirname
-const packageName = 'react-json-editor-ajrm'
+const { packageName } = environments
 
 function parseArguments(argv) {
   const options = { package: null, react: null, mode: 'both', only: null, reuse: false }
@@ -45,15 +47,6 @@ function parseArguments(argv) {
 function fail(message) {
   console.error(`contract: ${message}`)
   process.exit(2)
-}
-
-function npm(args, cwd) {
-  const result = spawnSync('npm', args, { cwd, encoding: 'utf8' })
-  if (result.status !== 0) {
-    console.error(result.stdout)
-    console.error(result.stderr)
-    fail(`npm ${args.join(' ')} failed in ${path.relative(process.cwd(), cwd) || '.'}`)
-  }
 }
 
 function runTests(files, env) {
@@ -90,16 +83,9 @@ function runTests(files, env) {
 async function main() {
   const options = parseArguments(process.argv.slice(2))
 
-  const asPath = path.resolve(options.package)
-  const isTarball = fs.existsSync(asPath) && fs.statSync(asPath).isFile()
-  const spec = isTarball ? asPath : `${packageName}@${options.package}`
-  const kind = isTarball ? 'candidate' : 'published'
+  const { spec, kind } = environments.resolveTarget(options.package)
 
-  const available = fs
-    .readdirSync(here)
-    .filter((name) => /^react\d+$/.test(name))
-    .map((name) => name.slice('react'.length))
-    .sort((a, b) => Number(a) - Number(b))
+  const available = environments.available()
   const majors = options.react ? options.react.split(',') : available
   for (const major of majors) if (!available.includes(major)) fail(`no environment for React ${major}`)
 
@@ -115,14 +101,16 @@ async function main() {
 
   const rows = []
   for (const major of majors) {
-    const environment = path.join(here, `react${major}`)
+    const environment = environments.environment(major)
     if (!options.reuse) {
-      npm(['ci', '--ignore-scripts', '--no-audit', '--no-fund'], environment)
-      npm(['install', '--no-save', '--ignore-scripts', '--no-audit', '--no-fund', spec], environment)
+      try {
+        environments.install(major, spec)
+      } catch (error) {
+        fail(error.message)
+      }
     }
-    const installed = path.join(environment, 'node_modules', packageName, 'package.json')
-    if (!fs.existsSync(installed)) fail(`${packageName} is not installed in react${major}; run without --reuse`)
-    const version = JSON.parse(fs.readFileSync(installed, 'utf8')).version
+    const version = environments.installedVersion(major)
+    if (!version) fail(`${packageName} is not installed in react${major}; run without --reuse`)
 
     for (const mode of modes) {
       console.log(`\n=== ${packageName} ${version} (${kind}), React ${major}, ${mode} ===\n`)
