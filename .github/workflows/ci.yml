@@ -49,6 +49,10 @@ jobs:
       - name: Test the commit message hook
         run: npm run test:commit-msg
 
+      # The inputs the suites compare versions over are the ones that were recorded.
+      - name: Test the corpus
+        run: npm run test:corpus
+
       - name: Build
         run: |
           npm run build:commonjs
