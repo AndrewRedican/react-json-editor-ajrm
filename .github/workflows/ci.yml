@@ -58,6 +58,10 @@ jobs:
       - name: Test the commit message hook
         run: npm run test:commit-msg
 
+      # The guided prompt offers the scopes the hook accepts.
+      - name: Test the commit prompt
+        run: npm run test:cz
+
       # The pre-push hook refuses a push when the audit gate fails.
       - name: Test the pre-push hook
         run: npm run test:pre-push
