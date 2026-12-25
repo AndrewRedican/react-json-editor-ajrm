@@ -1,4 +1,6 @@
-const dark_vscode_tribute = {
+import { Theme, Themes } from './types';
+
+const dark_vscode_tribute: Theme = {
     default            : '#D4D4D4',
     background         : '#1E1E1E',
     background_warning : '#1E1E1E',
@@ -10,7 +12,7 @@ const dark_vscode_tribute = {
     primitive          : '#6392C6'
 };
 
-const light_mitsuketa_tribute = {
+const light_mitsuketa_tribute: Theme = {
     default            : '#D4D4D4',
     background         : '#FCFDFD',
     background_warning : '#FEECEB',
@@ -22,7 +24,7 @@ const light_mitsuketa_tribute = {
     primitive          : '#386FA4'
 };
 
-const themes = {
+const themes: Themes = {
     dark_vscode_tribute     : dark_vscode_tribute,
     light_mitsuketa_tribute : light_mitsuketa_tribute
 };
