@@ -166,6 +166,42 @@ jobs:
       - name: Compare the candidate with the last release
         run: npm run differential -- --candidate "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz
 
+  # The same tarball installed into twelve small consumers, each with its own bundler,
+  # framework or test runner, and built there. A consumer that works with the last release
+  # must still work. Their toolchains are other people's code: install scripts stay off and
+  # the job holds no credential. See e2e/packaging/README.md.
+  packaging:
+    name: packaging fixtures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build
+        run: |
+          npm run build:commonjs
+          npm run build:es
+          npm run build:copy-files
+
+      # Only dist/ is ever packed, never the repository root.
+      - name: Pack the candidate
+        run: npm pack ./dist --pack-destination "$RUNNER_TEMP"
+
+      - name: Build the consumers with the candidate
+        run: npm run packaging -- --package "$RUNNER_TEMP"/react-json-editor-ajrm-*.tgz --floor e2e/packaging/floor.json --work "$RUNNER_TEMP/packaging"
+
   # What a user's keys, caret and clipboard do, checked on the same tarball in the three
   # browsers Playwright drives, on every React. See e2e/browser/README.md.
   browser:
