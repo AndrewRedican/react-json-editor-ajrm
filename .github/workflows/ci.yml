@@ -37,10 +37,15 @@ jobs:
       - name: Install
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      # Production dependencies only. The development tree is the 2018 toolchain, whose
-      # advisories leave with it; none of it is published.
+      # What consumers install, and the two test toolchains that are kept current. The
+      # development tree is the 2018 toolchain, whose advisories leave with it; none of it is
+      # published. An advisory with a dated exception in audit-exceptions.json is excused.
       - name: Audit what consumers install
-        run: npm audit --omit=dev
+        run: npm run audit-gate
+
+      # Which advisories fail the gate, and when an exception does.
+      - name: Test the audit gate
+        run: npm run test:audit
 
       - name: Test
         run: npm test
