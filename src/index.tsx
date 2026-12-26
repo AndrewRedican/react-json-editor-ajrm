@@ -746,7 +746,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                         buffer.tokens_unknown.push({ string : '\n', type : 'unknown' });
                     break;
                     case '#text' :
-                        buffer.tokens_unknown.push({ string : child.textContent!, type : 'unknown' });
+                        buffer.tokens_unknown.push({ string : (child as Text).data, type : 'unknown' });
                     break;
                     case 'FONT' :
                         buffer.tokens_unknown.push({ string : child.textContent!, type : 'unknown' });
