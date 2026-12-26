@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [2.5.15]
+No code change is needed to upgrade.
+
+### Changed
+- The README says what the component is and does. The notice of 2023 that announced the deprecation of the package is withdrawn: the package is maintained again.
+- The manifest gives the repository by its HTTPS address, which npm needs to link a release to the commit it was built from.
+
+## [2.5.14] - 2023-01-29
+### Changed
+- The README announced that the package would be deprecated. The code is that of 2.5.13.
+
 ## [2.5.13] - 2020-10-15
 ### Fix
 - Re-published project to fix import issue introduced on version `2.5.10`. @andrewredican
