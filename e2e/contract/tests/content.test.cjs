@@ -116,6 +116,28 @@ describe('the content values of valid content', () => {
     }
   })
 
+  // A drop leaves a span of the browser's own between the tokens, and a formatting shortcut
+  // wraps what is selected in an element.
+  test('text inside an element the editor did not create is read as text', { expectFailure: knownDefect('foreign-element-unread') }, () => {
+    const changes = []
+    const editor = mountEditor({ placeholder: {}, onChange: (values) => changes.push(values) })
+    try {
+      editor.content.innerHTML = ''
+      editor.content.appendChild(document.createTextNode('{ "a": '))
+      const dropped = editor.content.appendChild(document.createElement('span'))
+      dropped.textContent = '1'
+      const bold = editor.content.appendChild(document.createElement('b'))
+      bold.appendChild(document.createTextNode(', "b": [2,'))
+      bold.appendChild(document.createElement('br'))
+      bold.appendChild(document.createTextNode(' 3] }'))
+      flush(() => editor.instance.update())
+      assert.equal(changes[0].error, false)
+      assert.deepEqual(changes[0].jsObject, { a: 1, b: [2, 3] })
+    } finally {
+      editor.unmount()
+    }
+  })
+
   test('text typed in the display syntax is accepted', () => {
     const values = valuesFor({ placeholder: {}, text: "{ a: [1, 'two', null], b: { c: false } }" })
     assert.equal(values.error, false)

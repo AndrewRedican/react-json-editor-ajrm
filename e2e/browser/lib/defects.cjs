@@ -94,12 +94,12 @@ module.exports = {
     summary:
       'the bold, italic and underline shortcuts wrap the selection in an element the editor does not read, and the next update drops that text',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'span-without-type-throws': {
     summary: 'a span the editor did not create, such as the one a drop leaves between tokens, makes every update throw',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'hydration-style-mismatch': {
     summary: 'React 18 in a development build reports that the style of the content element differs from the server markup',

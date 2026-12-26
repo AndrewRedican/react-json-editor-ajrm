@@ -96,6 +96,22 @@
         "browser:caret-lost-after-paste",
         "contract:null-selection-throws"
       ]
+    },
+    {
+      "id": "foreign-elements-read",
+      "input": "the content holds an element the editor did not create: the span a browser leaves where text is dropped, or the element that the bold, italic or underline shortcut wraps a selection in",
+      "before": "a span without a type makes the update throw, then and on every later update; any other element is skipped with a console error, so the text inside it disappears at the next update",
+      "after": "what is inside such an element is read as if the element were not there: its text, its line breaks and the tokens it wraps",
+      "reason": "the element is editable by the browser, which puts elements of its own into it",
+      "issues": [],
+      "release": "2.5.16",
+      "test": "e2e/browser/tests/foreign.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:formatting-shortcut-erases-content",
+        "browser:span-without-type-throws",
+        "contract:foreign-element-unread"
+      ]
     }
   ]
 }

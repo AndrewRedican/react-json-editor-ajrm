@@ -726,35 +726,43 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 jsObject         : undefined,
                 markup           : ''
             }
-            for(var i = 0; i < children.length; i++){
-                let child = children[i];
-                let info = {} as RawToken;
-                switch(child.nodeName){
-                    case 'SPAN' :
-                        info = {
-                            string : child.textContent!,
-                            type   : (child as TokenSpan).attributes.type.textContent
-                        };
-                        buffer.tokens_unknown.push(info);
-                    break;
-                    case 'DIV' :
-                        buffer.tokens_unknown.push({ string : child.textContent!, type : 'unknown' });
-                    break;
-                    case 'BR' :
-                        if(child.textContent==='')
-                        buffer.tokens_unknown.push({ string : '\n', type : 'unknown' });
-                    break;
-                    case '#text' :
-                        buffer.tokens_unknown.push({ string : (child as Text).data, type : 'unknown' });
-                    break;
-                    case 'FONT' :
-                        buffer.tokens_unknown.push({ string : child.textContent!, type : 'unknown' });
-                    break;
-                    default :
-                        console.error('Unrecognized node:',{child})
-                    break;
+            const read = (nodes: NodeListOf<ChildNode>) => {
+                for(var i = 0; i < nodes.length; i++){
+                    let child = nodes[i];
+                    let info = {} as RawToken;
+                    switch(child.nodeName){
+                        case 'SPAN' :
+                            if(!(child as Element).hasAttribute('type')){
+                                read(child.childNodes);
+                                break;
+                            }
+                            info = {
+                                string : child.textContent!,
+                                type   : (child as TokenSpan).attributes.type.textContent
+                            };
+                            buffer.tokens_unknown.push(info);
+                        break;
+                        case 'DIV' :
+                            buffer.tokens_unknown.push({ string : child.textContent!, type : 'unknown' });
+                        break;
+                        case 'BR' :
+                            if(child.textContent==='')
+                            buffer.tokens_unknown.push({ string : '\n', type : 'unknown' });
+                        break;
+                        case '#text' :
+                            buffer.tokens_unknown.push({ string : (child as Text).data, type : 'unknown' });
+                        break;
+                        case 'FONT' :
+                            buffer.tokens_unknown.push({ string : child.textContent!, type : 'unknown' });
+                        break;
+                        default :
+                            if(child.nodeType===1) read(child.childNodes);
+                            else console.error('Unrecognized node:',{child})
+                        break;
+                    }
                 }
-            }
+            };
+            read(children);
             function quarkize(text: string,prefix=''){
                 let
                     buffer: QuarkBuffer = {

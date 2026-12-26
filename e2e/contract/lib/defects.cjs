@@ -74,6 +74,11 @@ module.exports = {
     issues: [149, 157, 207],
     fixedIn: '2.5.16',
   },
+  'foreign-element-unread': {
+    summary: 'a span without a type makes the update throw, and the text inside any other element the editor did not create is dropped',
+    issues: [],
+    fixedIn: '2.5.16',
+  },
   'null-selection-throws': {
     summary: 'an update throws where the window has no selection to give, as Firefox has none in a frame that is not displayed',
     issues: [],
