@@ -35,4 +35,4 @@ test/__snapshots__/
 dist/
 _/
 .hf/
-.claude/
+.claude/worktrees/
