@@ -101,6 +101,12 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.16',
   },
+  'block-loses-line-break': {
+    summary:
+      'the lines of a div or a paragraph the editor did not create, such as the ones a drop of several lines leaves, are read as one line',
+    issues: [],
+    fixedIn: '2.5.16',
+  },
   'hydration-style-mismatch': {
     summary: 'React 18 in a development build reports that the style of the content element differs from the server markup',
     issues: [],

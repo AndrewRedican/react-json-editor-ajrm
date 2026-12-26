@@ -79,6 +79,11 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.16',
   },
+  'block-loses-line-break': {
+    summary: 'the lines of a div or a paragraph the editor did not create are read as one line',
+    issues: [],
+    fixedIn: '2.5.16',
+  },
   'null-selection-throws': {
     summary: 'an update throws where the window has no selection to give, as Firefox has none in a frame that is not displayed',
     issues: [],

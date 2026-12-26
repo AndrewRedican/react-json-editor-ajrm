@@ -138,6 +138,23 @@ describe('the content values of valid content', () => {
     }
   })
 
+  // A browser puts each line of what is dropped or pasted as elements in a block of its own.
+  test(
+    'a div or a paragraph the editor did not create is a line of its own',
+    { expectFailure: knownDefect('block-loses-line-break') },
+    () => {
+      const changes = []
+      const editor = mountEditor({ placeholder: {}, onChange: (values) => changes.push(values) })
+      try {
+        editor.content.innerHTML = 'first<div>second</div><div>third<br></div><div><br></div><p>fifth</p>sixth'
+        flush(() => editor.instance.update())
+        assert.equal(changes[0].plainText, 'first\nsecond\nthird\n\nfifth\nsixth')
+      } finally {
+        editor.unmount()
+      }
+    }
+  )
+
   test('text typed in the display syntax is accepted', () => {
     const values = valuesFor({ placeholder: {}, text: "{ a: [1, 'two', null], b: { c: false } }" })
     assert.equal(values.error, false)

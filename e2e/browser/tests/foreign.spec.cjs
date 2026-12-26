@@ -46,6 +46,19 @@ test('text dropped between two tokens is read as text', async ({ editor, page, b
   expect(change.plainText).toContain('text outside the editor')
 })
 
+test('lines dropped between two tokens stay on lines of their own', async ({ editor, page, defect }) => {
+  await editor.mount({ placeholder })
+  await page.evaluate(() => {
+    document.getElementById('outside').innerHTML = '<div>first line</div><div>second line</div>'
+  })
+  const brace = await middleOf(editor, 'symbol')
+  await editor.dragOutsideTextTo(brace.x + 120, brace.y)
+  const change = await editor.attempt(() => page.keyboard.press('ArrowRight'))
+  // Chromium and WebKit leave a span and a div; Firefox leaves a paragraph of two.
+  defect('block-loses-line-break')
+  expect(plain(change.plainText)).toContain('first line\nsecond line\n  name')
+})
+
 test('text dropped inside a value reaches onChange', async ({ editor, page, defect }) => {
   await editor.mount({ placeholder })
   const value = await middleOf(editor, 'string')
