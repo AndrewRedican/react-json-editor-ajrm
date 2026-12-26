@@ -40,6 +40,18 @@ test('a typed character reaches onChange when the application renders again insi
   expect(editor.errors).toEqual([])
 })
 
+// The editor's own checks let this text through, and JSON.parse then refuses it.
+test('a text that only JSON.parse refuses is reported as an error', async ({ editor, page, defect }) => {
+  await editor.mount({ placeholder: {} })
+  await editor.content.click()
+  await page.keyboard.press('ControlOrMeta+a')
+  const change = await editor.attempt(() => page.keyboard.type('[,1]'))
+  defect('parse-error-throws')
+  expect(editor.errors).toEqual([])
+  expect(change.error).toMatchObject({ token: 1, line: 1 })
+  expect(change.jsObject).toBeUndefined()
+})
+
 test('Backspace and Delete remove a character each', async ({ editor, page }) => {
   await editor.mount({ placeholder })
   await editor.placeCaret("'valu")

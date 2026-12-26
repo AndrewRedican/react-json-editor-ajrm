@@ -127,6 +127,26 @@
         "browser:block-loses-line-break",
         "contract:block-loses-line-break"
       ]
+    },
+    {
+      "id": "parse-error-reported",
+      "input": "a text that passes the editor's own checks and that JSON.parse then refuses, such as [,1] or a string with a backslash before a character that is no escape",
+      "before": "the update throws \"Error parsing failed\", then and on every later update, whenever the engine's message names no position: Chromium for an unexpected token, Firefox and Safari always; a position of 0 throws a TypeError",
+      "after": "an error is reported at the offending token, which the editor finds itself when the engine names no position; its reason is the one 2.5.14 gives for every text that JSON.parse refuses",
+      "reason": "the position of the error was read out of the engine's message, which differs from engine to engine and from version to version",
+      "issues": [],
+      "release": "2.5.16",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "conformance-n_array_comma_and_number",
+        "conformance-n_array_missing_value",
+        "conformance-n_string_escaped_emoji",
+        "conformance-n_string_invalid_utf8_after_escape"
+      ],
+      "pins": [
+        "contract:parse-error-throws",
+        "browser:parse-error-throws"
+      ]
     }
   ]
 }

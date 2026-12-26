@@ -84,6 +84,11 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.16',
   },
+  'parse-error-throws': {
+    summary: 'content that only JSON.parse refuses makes the update throw unless the engine names a position above 0 in its message',
+    issues: [],
+    fixedIn: '2.5.16',
+  },
   'null-selection-throws': {
     summary: 'an update throws where the window has no selection to give, as Firefox has none in a frame that is not displayed',
     issues: [],

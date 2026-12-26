@@ -36,6 +36,79 @@ import {
     Unread
 } from './types';
 
+function locateJsonError(text: string){
+    let at = 0;
+    const
+        is = (set: string) => at < text.length && set.indexOf(text.charAt(at)) > -1,
+        take = (set: string) => is(set) && ++at > 0,
+        skip = (set: string) => {
+            const from = at;
+            while(is(set)) at++;
+            return at > from;
+        },
+        word = (expected: string) => {
+            for(let i = 0; i < expected.length; i++)
+                if(!take(expected.charAt(i))) return false;
+            return true;
+        },
+        number = () => {
+            take('-');
+            if(!take('0') && !skip('0123456789')) return false;
+            if(take('.') && !skip('0123456789')) return false;
+            if(take('eE')){
+                take('+-');
+                if(!skip('0123456789')) return false;
+            }
+            return true;
+        },
+        string = () => {
+            at++;
+            while(at < text.length){
+                if(take('"')) return true;
+                if(text.charAt(at) < ' ') return false;
+                if(take('\\')){
+                    if(take('u')){
+                        for(let i = 0; i < 4; i++)
+                            if(!take('0123456789abcdefABCDEF')) return false;
+                        continue;
+                    }
+                    if(!is('"\\/bfnrt')) return false;
+                }
+                at++;
+            }
+            return false;
+        },
+        value = (): boolean => {
+            skip(' \t\n\r');
+            if(is('"')) return string();
+            const open = text.charAt(at);
+            if(take('{[')){
+                const close = open === '{' ? '}' : ']';
+                skip(' \t\n\r');
+                if(take(close)) return true;
+                do{
+                    if(open === '{'){
+                        skip(' \t\n\r');
+                        if(!is('"') || !string()) return false;
+                        skip(' \t\n\r');
+                        if(!take(':')) return false;
+                    }
+                    if(!value()) return false;
+                    skip(' \t\n\r');
+                    if(take(close)) return true;
+                }
+                while(take(','));
+                return false;
+            }
+            if(is('t')) return word('true');
+            if(is('f')) return word('false');
+            if(is('n')) return word('null');
+            return number();
+        };
+    if(value()) skip(' \t\n\r');
+    return at;
+}
+
 class JSONInput extends Component<JSONInputProperties, JSONInputState> {
     refContent: HTMLSpanElement | null;
     refLabels: HTMLSpanElement | null;
@@ -1149,8 +1222,10 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 return false;
             }
             let bracketList: BracketPosition[] = [];
+            const jsonStarts: number[] = [];
             for(var i = 0; i < buffer.tokens_merge.length; i++){
                 if(error) break;
+                jsonStarts[i] = buffer.json.length;
                 let
                     token  = buffer.tokens_merge[i],
                     string = token.string,
@@ -1426,6 +1501,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     break;
                 }
             }
+            const escapedJson = buffer.json;
             let noEscapedSingleQuote = '';
             for(var i = 0; i < buffer.json.length; i++){
                 let
@@ -1478,12 +1554,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             }
             catch(err){
                 const
-                    errorMessage = (err as Error).message,
-                    subsMark   = errorMessage.indexOf('position');
-                if(subsMark===-1) throw new Error('Error parsing failed');
-                const
-                    errPositionStr = errorMessage.substring(subsMark + 9,errorMessage.length),
-                    errPosition    = parseInt(errPositionStr);
+                    positioned  = / at position (\d+)(?: \(line \d+ column \d+\))?$/.exec((err as Error).message),
+                    errPosition = positioned ? Math.max(1,parseInt(positioned[1])) : 0;
                 let
                     charTotal  = 0,
                     tokenIndex = 0,
@@ -1497,6 +1569,18 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     if(charTotal >= errPosition) break;
                     tokenIndex++;
                     if(!buffer.tokens_merge[tokenIndex+1]) exitWhile = true;
+                }
+                if(!positioned){
+                    let from = 0;
+                    for(let kept = locateJsonError(buffer.json); kept > 0; kept--){
+                        if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==="'") from++;
+                        from++;
+                    }
+                    for(let i = 0; i < buffer.tokens_merge.length; i++)
+                        if(jsonStarts[i] <= from && ['space','linebreak'].indexOf(buffer.tokens_merge[i].type)===-1) tokenIndex = i;
+                    for(let i = 0; i < tokenIndex; i++)
+                        if(buffer.tokens_merge[i].type==='linebreak') _line++;
+                    token = buffer.tokens_merge[tokenIndex];
                 }
                 line = _line;
                 let backslashCount = 0;

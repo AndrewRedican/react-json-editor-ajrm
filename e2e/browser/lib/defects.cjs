@@ -107,6 +107,11 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.16',
   },
+  'parse-error-throws': {
+    summary: 'content that only JSON.parse refuses, such as [,1], makes every update throw "Error parsing failed"',
+    issues: [],
+    fixedIn: '2.5.16',
+  },
   'hydration-style-mismatch': {
     summary: 'React 18 in a development build reports that the style of the content element differs from the server markup',
     issues: [],
