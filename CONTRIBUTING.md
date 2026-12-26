@@ -84,13 +84,10 @@ The development tree at the root is the 2018 toolchain. Its advisories are not g
 
 If you find a security vulnerability, do NOT open an issue. Follow the [security policy](SECURITY.md): it says where to write, what to include and when to expect an answer.
 
-### When filling an issue, make sure to answer these five questions:
+### When filing an issue, pick the template that fits and fill in every part of it:
 
-1. What version of node are you using (node version)? \* REQUIRED
-2. What operating system and processor architecture are you using? \* REQUIRED
-3. What did you do? \* REQUIRED
-4. What did you expect to see? \* REQUIRED
-5. What did you see instead? \* REQUIRED
+- **Bug Report**: what you did, what you expected and what you saw, with the version of the package, of React and of the browser.
+- **Regression**: something that worked in an earlier version and stopped working after an upgrade. Name the last version that worked and the first that does not.
 
 #### Complete Issue Policy: All questions must be answered when submitting an issue.
 
