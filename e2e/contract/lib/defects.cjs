@@ -69,6 +69,12 @@ module.exports = {
     issues: [],
     fixedIn: null,
   },
+  'markup-not-escaped': {
+    summary:
+      'text and colours are written into the markup as they are, so a tag in them becomes an element and a double quote ends an attribute',
+    issues: [87, 91, 113, 156, 206],
+    fixedIn: '2.5.15',
+  },
   'repository-not-https': {
     summary: 'the manifest gives the repository by its SSH address, and npm compares a provenance statement with the HTTPS one',
     issues: [],
