@@ -77,6 +77,25 @@
         "browser:adjacent-text-nodes-multiply",
         "contract:adjacent-text-nodes-multiply"
       ]
+    },
+    {
+      "id": "caret-kept-after-update",
+      "input": "the user types, or pastes, and the editor renders its content again; on a root made with createRoot for typing, on every root for a paste",
+      "before": "the caret is put back before React has rendered the new content, and the render then discards it: the caret jumps to the start of the content, or in WebKit to the start of the token, and the next key lands there. An update where the window has no selection throws",
+      "after": "the caret is put back once the new content is rendered, so it stays where the user was typing and the next key lands beside the last. Without a selection the update goes through and the caret is left alone",
+      "reason": "React batches the state change of an update on a root made with createRoot, and inside every event handler, so the content is rendered after the update returns",
+      "issues": [
+        88,
+        155
+      ],
+      "release": "2.5.16",
+      "test": "e2e/browser/tests/caret.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:caret-lost-on-update",
+        "browser:caret-lost-after-paste",
+        "contract:null-selection-throws"
+      ]
     }
   ]
 }

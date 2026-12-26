@@ -482,11 +482,11 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             return false;
         };
         let
-            selection      = window.getSelection()!,
+            selection      = window.getSelection(),
             charCount      = -1,
             linebreakCount = 0,
             node: Node | null;
-        if (selection.focusNode && isChildOf(selection.focusNode)) {
+        if (selection && selection.focusNode && isChildOf(selection.focusNode)) {
             node = selection.focusNode;
             charCount = selection.focusOffset;
             while (node) {
@@ -528,9 +528,9 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         const setPosition = (chars: number) => {
             if (chars < 0) return;
             let
-                selection = window.getSelection()!,
+                selection = window.getSelection(),
                 range     = createRange(this.refContent!, { count: chars });
-            if (!range) return;
+            if (!range || !selection) return;
             range.collapse(false);
             selection.removeAllRanges();
             selection.addRange(range);
@@ -558,9 +558,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             jsObject   : data.jsObject,
             lines      : data.lines,
             error      : data.error
-        });
+        }, updateCursorPosition ? () => this.setCursorPosition(cursorPosition) : undefined);
         this.updateTime = false;
-        if(updateCursorPosition) this.setCursorPosition(cursorPosition);
     }
     scheduledUpdate(){
         if('onKeyPressUpdate' in this.props) if(this.props.onKeyPressUpdate===false) return;

@@ -237,4 +237,4 @@ const plain = (text) => text.replace(/\u00a0/g, ' ')
 /** A text with all its white space taken out: what must not move when the layout changes. */
 const solid = (text) => text.replace(/\s/g, '')
 
-module.exports = { expect: base.expect, patient, plain, quiet, solid, target, test, wait }
+module.exports = { expect: base.expect, isPresent, patient, plain, quiet, solid, target, test, wait }

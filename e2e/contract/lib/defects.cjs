@@ -74,6 +74,11 @@ module.exports = {
     issues: [149, 157, 207],
     fixedIn: '2.5.16',
   },
+  'null-selection-throws': {
+    summary: 'an update throws where the window has no selection to give, as Firefox has none in a frame that is not displayed',
+    issues: [],
+    fixedIn: '2.5.16',
+  },
   'bracket-after-closed-throws': {
     summary: 'an opening bracket straight after a closing one makes the update throw, on that update and on every later one',
     issues: [117, 167],

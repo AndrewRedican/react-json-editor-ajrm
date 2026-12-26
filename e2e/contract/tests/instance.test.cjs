@@ -234,6 +234,23 @@ describe('keys and paste', () => {
   })
 })
 
+describe('the caret', () => {
+  // Firefox gives no selection in a frame that is not displayed.
+  test('an update where the window has no selection does not throw', { expectFailure: knownDefect('null-selection-throws') }, () => {
+    withEditor({ placeholder: { a: 1 } }, (editor) => {
+      const original = window.getSelection
+      window.getSelection = () => null
+      try {
+        setText(editor.content, '{ a: 2 }')
+        assert.doesNotThrow(() => flush(() => editor.instance.update()))
+        assert.equal(plain(editor.content.textContent), '{  a: 2}')
+      } finally {
+        window.getSelection = original
+      }
+    })
+  })
+})
+
 describe('what is synchronous', () => {
   for (const root of roots) {
     test(`after a synchronous mount the token spans are in the DOM (${root} root)`, () => {

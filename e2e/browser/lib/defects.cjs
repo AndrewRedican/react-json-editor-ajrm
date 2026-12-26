@@ -28,12 +28,12 @@ module.exports = {
     summary:
       'on a root made with createRoot every update moves the caret away from where the user was typing: to the start of the content, or in WebKit to the start of the token',
     issues: [88, 155],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'caret-lost-after-paste': {
     summary: 'after a paste the caret is moved away from the pasted text, on every kind of root',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'caret-drifts-when-reindented': {
     summary:
