@@ -82,14 +82,7 @@ The development tree at the root is the 2018 toolchain. Its advisories are not g
 
 # How to report a bug
 
-If you find a security vulnerability, do NOT open an issue. Email andrew.redican.mejia@gmail.com instead.
-In order to determine whether you are dealing with a security issue, ask yourself these two questions:
-
-- Can I access something that's not mine, or something I shouldn't have access to?
-- Can I disable something for other people?
-
-If you don’t want to use your personal contact information, set up a “security@” email address. Larger projects might have more formal processes for disclosing security, including encrypted communication. (Disclosure: I am not a security expert.)
-If the answer to either of those two questions are "yes", then you're probably dealing with a security issue. Note that even if you answer "no" to both questions, you may still be dealing with a security issue, so if you're unsure, just email us at andrew.redican.mejia@gmail.com.
+If you find a security vulnerability, do NOT open an issue. Follow the [security policy](SECURITY.md): it says where to write, what to include and when to expect an answer.
 
 ### When filling an issue, make sure to answer these five questions:
 
