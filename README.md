@@ -1,107 +1,71 @@
-**Warning:** 
-
-As you may already know, the react-json-editor-ajrm's orignal project is not actively maintained and that
-it will eventually be deprecated. So I've decided to set an official date for deprecation. The tentative date for this is June 15, 2023.
-
-### What does deprecation mean?
-- It means the Github project will be archived as read only.
-- It means the npm packages will appear deprecated, but it **WILL NOT be deleted**.
-- It means the new project will be available officially on that date.
-
-I would like to thank those who used it in their projects and those who have contributed in some way to the project. I simply no longer wish to maintain this project. It was made in the early days of my software engineer career, and it has not caught up to today's standards nor mine.
-
-But don't fret. I intend to breathe new life into this project rewriting it from the ground up.
-
-I would like to take the learnings of the past, and avoid some of the issues react-json-editor-ajrm currently has. I would also like to highlight the things done well, and I wish to carry on.
-
-I've setup home for this new project here [enio](https://github.com/enio-ireland/enio).
-I've also set up a [discussion here](https://github.com/enio-ireland/enio/discussions/62) if you have any questions or comments.
-
-<br>
+<p align="center">
+  <img src="https://i.imgur.com/ewtebIW.gif" alt="react-json-editor-ajrm in use">
+</p>
 
 # react-json-editor-ajrm
 
-![npm](https://img.shields.io/npm/v/react-json-editor-ajrm.svg) ![npm](https://img.shields.io/npm/dm/react-json-editor-ajrm.svg) [![All Contributors](https://img.shields.io/badge/all_contributors-18-orange.svg?style=flat-square)](#contributors)
+![npm](https://img.shields.io/npm/v/react-json-editor-ajrm.svg) ![npm](https://img.shields.io/npm/dm/react-json-editor-ajrm.svg) [![All Contributors](https://img.shields.io/badge/all_contributors-18-orange.svg?style=flat-square)](#contributors) ![license](https://img.shields.io/npm/l/react-json-editor-ajrm.svg)
 
-<p align="center"><img src=https://i.imgur.com/ewtebIW.gif><br /><br />A stylish, editor-like, modular, react component for viewing, editing, and debugging javascript object syntax!</p>
+A React component for viewing and editing JSON as text, with syntax colouring and error messages in eleven languages.
 
-## Installing Dependency
+> This package was once announced as deprecated and went unmaintained for a time. It is maintained again.
 
-- Using node package manager:
+## What is react-json-editor-ajrm?
 
-```
-   $ npm i --save react-json-editor-ajrm
-```
+`JSONInput` shows a JavaScript value as coloured, editable text. While the user types it checks the syntax, marks the token that is wrong and says why, and hands the content back as text, as JSON and as a JavaScript value. It reads what people write by hand, keys without quotes and strings in single quotes included.
 
-- With TypeScript: the package has no type declarations of its own. Install the community ones as well:
+### Key Features
 
-```
-   $ npm i --save-dev @types/react-json-editor-ajrm
-```
+- **Editing as in a text editor** - the content is one editable text, with line numbers beside it
+- **Syntax feedback** - the offending token is marked and a message names the line and the reason; an error of your own can be shown through `error`
+- **Content values** - every change reports `plainText`, `markupText`, `json` and `jsObject`
+- **Themes and colours** - two built-in themes, and each colour can be set through `colors`
+- **Styling** - each part of the component takes a style of its own through `style`
+- **Eleven locales** - English, German, Spanish, French, Hindi, Indonesian, Japanese, Portuguese, Russian, Tamil and Chinese
+- **View only** - the same display without editing, through `viewOnly`
 
-  They describe the component and not the locale modules. Add this line to a declaration file of your project, for example `global.d.ts`, so that a locale can be imported:
+## Installation
 
-```
-    declare module 'react-json-editor-ajrm/locale/*';
-```
-
-## How to Use
-
-```
-    import JSONInput from 'react-json-editor-ajrm';
-    import locale    from 'react-json-editor-ajrm/locale/en';
-
-    <JSONInput
-        id          = 'a_unique_id'
-        placeholder = { sampleObject }
-        colors      = { darktheme }
-        locale      = { locale }
-        height      = '550px'
-    />
+```bash
+npm install react-json-editor-ajrm
 ```
 
-*Hint*: There are two different root paths: `react-json-editor-ajrm` and `react-json-editor-ajrm/es`. The first contains polyfilled ES5 code, the second unpolyfilled ES6. The `react-json-editor-ajrm/es` version is **not compatible** with [`create-react-app`](https://github.com/facebook/create-react-app). If you are unsure of which one you need/want, pick the first - it has the best compatibility with tools and browsers.
+### TypeScript
 
-## Examples
+The package has no type declarations of its own. Install the community ones as well:
 
-The `./examples` folder contains two examples:
-
-1. webpack-project - A basic example without much overload
-2. create-react-app-project - A small example using the create-react-app template
-
-## Testing right away!
-
-1. Fork and/or clone this Github repository
-2. Go to an example project under [react-json-editor-ajrm/example](https://github.com/AndrewRedican/react-json-editor-ajrm/tree/main/example):
-
-```
-    $ cd path/to/repo/react-json-editor-ajrm/example/webpack-project
+```bash
+npm install --save-dev @types/react-json-editor-ajrm
 ```
 
-3. Install example project dependencies:
+They describe the component and not the locale modules. Add this line to a declaration file of your project, for example `global.d.ts`, so that a locale can be imported:
 
-```
-    $ npm i
-```
-
-4. Serve sample website to port 8080:
-
-```
-   $ npm start
+```ts
+declare module 'react-json-editor-ajrm/locale/*'
 ```
 
-5. Open `http://localhost:8080` in the web browser
+## Quick Start
 
-## Features
+```jsx
+import JSONInput from 'react-json-editor-ajrm'
+import locale from 'react-json-editor-ajrm/locale/en'
 
-1. Write as if you are in a text editor.
-2. Checks for syntax mistakes and provides feedback; Custom errors can also be overlaid on the editor.
-3. You can customize color palette as you please.
-4. Accepts a javascript object in `placeholder` property to display after component mounts.
-5. For any valid textContent, calculates and makes available in this.state as plain text, markup text, and javascript object.
-6. Locale support for `English`, `German`, `Spanish`, `Chinese`, `French`, `Indonesian`, `Russian`, `Hindi`, `Japanese` and `Tamil`.
+const Editor = () => (
+  <JSONInput
+    id="a_unique_id"
+    placeholder={{ name: 'value', count: 12 }}
+    locale={locale}
+    height="550px"
+    onChange={({ jsObject, error }) => {
+      if (!error) console.log(jsObject)
+    }}
+  />
+)
+```
 
-## Component Properties
+## API Overview
+
+### Properties
 
 | Name                          | Description                                                                                                                                                                                                                                                                                     |   Type   | Required  |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------: | :-------: |
@@ -143,7 +107,9 @@ The `./examples` folder contains two examples:
 | style.[labels]()              | Property to modify the default style of each row label.                                                                                                                                                                                                                                         |  object  | Optional  |
 | style.[contentBox]()          | Property to modify the default style of the container div of the code.                                                                                                                                                                                                                          |  object  | Optional  |
 
-## Component Sections
+### Sections
+
+The names `style` takes, as the component nests them:
 
 ```
     outerBox
@@ -157,7 +123,7 @@ The `./examples` folder contains two examples:
                    +----- auto generated markup
 ```
 
-## Content Values
+### Content Values
 
 Whenever RJEA re-renders its content, any function passed onto `onChange` property will receive a single object parameter with the following keys and values:
 
@@ -170,20 +136,58 @@ Whenever RJEA re-renders its content, any function passed onto `onChange` proper
 | lines      | Number of lines rendered for content to be displayed.                                                                                                                                                 |
 | error      | Returns `false` unless the content's syntax is incorrect, in which case returns an object with a `token` and a `line` number which corresponds to the location at which error occurred and a `reason` |
 
-## Built-In Themes
+### Themes
 
-RJEA supports built-in theme. Here is the [list](https://github.com/AndrewRedican/react-json-editor-ajrm/wiki/Built-In-Themes).
+`theme` takes the name of a built-in theme:
 
-## Built With
+| Name                      | Background                        |
+| ------------------------- | --------------------------------- |
+| `dark_vscode_tribute`     | Dark; used when no theme is given |
+| `light_mitsuketa_tribute` | Light                             |
 
-- [**React.js**](https://reactjs.org/)
-- [**Babel.js**](https://babeljs.io/) for transpiling.
-- [**Enzyme**](http://airbnb.io/enzyme/) for react-specific testing utilities.
-- [**Jest**](https://jestjs.io/docs/en/tutorial-react) for unit testing, also react-specific tests.
+### Locales
 
-## License
+A locale is imported by its name, `react-json-editor-ajrm/locale/<name>`:
 
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
+| Name    | Language   |
+| ------- | ---------- |
+| `de`    | German     |
+| `en`    | English    |
+| `es`    | Spanish    |
+| `fr`    | French     |
+| `hin`   | Hindi      |
+| `id`    | Indonesian |
+| `jpn`   | Japanese   |
+| `pt`    | Portuguese |
+| `ru`    | Russian    |
+| `ta`    | Tamil      |
+| `zh-cn` | Chinese    |
+
+## Compatibility
+
+### Peer Dependencies
+
+| Package   | Version   |
+| --------- | --------- |
+| react     | >= 16.2.0 |
+| react-dom | >= 16.2.0 |
+
+### Output Formats
+
+| Import                      | Syntax | Polyfilled |
+| --------------------------- | ------ | :--------: |
+| `react-json-editor-ajrm`    | ES5    |     ✅     |
+| `react-json-editor-ajrm/es` | ES2015 |     ❌     |
+
+If you are unsure which one you need, use the first: it works with the most tools and browsers. The locales of the second are under `react-json-editor-ajrm/es/locale/<name>`.
+
+## Security
+
+To report a vulnerability, follow the [security policy](https://github.com/AndrewRedican/react-json-editor-ajrm/blob/main/SECURITY.md). Do not open an issue for it.
+
+## Contributing
+
+See the [contributing guide](https://github.com/AndrewRedican/react-json-editor-ajrm/blob/main/CONTRIBUTING.md).
 
 ## Contributors
 
@@ -224,3 +228,7 @@ Thanks goes to these wonderful people :smile::
 <!-- ALL-CONTRIBUTORS-LIST:END -->
 
 This project follows the [all-contributors](https://github.com/kentcdodds/all-contributors) specification. Contributions of any kind welcome!
+
+## License
+
+[MIT](https://github.com/AndrewRedican/react-json-editor-ajrm/blob/main/LICENSE.md)
