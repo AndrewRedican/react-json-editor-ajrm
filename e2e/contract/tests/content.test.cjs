@@ -204,6 +204,56 @@ describe('the content values of invalid content', () => {
     }
   )
 
+  /** The text of the tokens that the markup of a report marks as the error. */
+  const marked = (values) => {
+    const container = document.createElement('div')
+    container.innerHTML = values.markupText
+    return Array.from(container.querySelectorAll('span[type="error"]')).map((span) => span.textContent)
+  }
+
+  // The editor's own checks let a few texts through that JSON.parse then refuses.
+  test('content that only JSON.parse refuses is reported, not thrown', { expectFailure: knownDefect('parse-error-throws') }, () => {
+    const values = valuesFor({ placeholder: {}, text: '[,1]' })
+    assert.equal(values.jsObject, undefined)
+    assert.equal(values.error.token, 1)
+    assert.equal(values.error.line, 1)
+    assert.deepEqual(marked(values), [','])
+    // Keys without quotes and strings in single quotes are longer in the JSON than in the content.
+    const displayed = valuesFor({ placeholder: {}, text: "{\n  name: 'it\\'s',\n  list: [,1]\n}" })
+    assert.equal(displayed.error.line, 3)
+    assert.deepEqual(marked(displayed), [','])
+  })
+
+  // Each engine words the failure in its own way, and only V8 names a position, in some of its messages.
+  for (const [engine, message, token] of [
+    ['Firefox', 'JSON.parse: bad escaped character at line 1 column 4 of the JSON data', 1],
+    ['Safari', 'JSON Parse error: Invalid escape character x', 1],
+    ['an engine that names the position 0', 'Unexpected token x in JSON at position 0', 0],
+  ]) {
+    test(
+      `a failure of JSON.parse worded as by ${engine} is reported, not thrown`,
+      { expectFailure: knownDefect('parse-error-throws') },
+      () => {
+        const parse = JSON.parse
+        JSON.parse = (text, reviver) => {
+          try {
+            return parse(text, reviver)
+          } catch {
+            throw new SyntaxError(message)
+          }
+        }
+        try {
+          const values = valuesFor({ placeholder: {}, text: String.raw`["\x"]` })
+          assert.equal(values.jsObject, undefined)
+          assert.equal(values.error.token, token)
+          assert.equal(values.error.line, 1)
+        } finally {
+          JSON.parse = parse
+        }
+      }
+    )
+  }
+
   test('jsObject is undefined', () => {
     const values = broken()
     assert.equal('jsObject' in values, true)
@@ -220,11 +270,6 @@ describe('the content values of invalid content', () => {
   })
 
   test('markupText marks the offending token with the type error', () => {
-    const container = document.createElement('div')
-    container.innerHTML = valuesFor({ placeholder: {}, text: '{ a: }' }).markupText
-    assert.deepEqual(
-      Array.from(container.querySelectorAll('span[type="error"]')).map((span) => span.textContent),
-      [':']
-    )
+    assert.deepEqual(marked(valuesFor({ placeholder: {}, text: '{ a: }' })), [':'])
   })
 })

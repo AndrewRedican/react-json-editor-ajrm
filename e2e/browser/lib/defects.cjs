@@ -107,6 +107,17 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.16',
   },
+  'parse-error-throws': {
+    summary: 'content that only JSON.parse refuses, such as [,1], makes every update throw "Error parsing failed"',
+    issues: [],
+    fixedIn: '2.5.16',
+  },
+  'update-time-quadratic': {
+    summary:
+      'the time of an update grows with the square of the content: reading 20,000 lines takes several times as long as showing them did',
+    issues: [75, 143, 146, 152, 185, 229],
+    fixedIn: '2.5.16',
+  },
   'hydration-style-mismatch': {
     summary: 'React 18 in a development build reports that the style of the content element differs from the server markup',
     issues: [],
