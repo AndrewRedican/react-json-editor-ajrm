@@ -69,6 +69,11 @@ module.exports = {
     issues: [],
     fixedIn: null,
   },
+  'adjacent-text-nodes-multiply': {
+    summary: 'each of several text nodes side by side is read as the whole run of them, so the text is read several times over',
+    issues: [149, 157, 207],
+    fixedIn: '2.5.16',
+  },
   'bracket-after-closed-throws': {
     summary: 'an opening bracket straight after a closing one makes the update throw, on that update and on every later one',
     issues: [117, 167],

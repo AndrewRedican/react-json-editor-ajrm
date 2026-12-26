@@ -57,6 +57,26 @@
         "contract:rerender-cancels-update",
         "browser:rerender-cancels-update"
       ]
+    },
+    {
+      "id": "adjacent-text-read-once",
+      "input": "a text of several lines is pasted, or cut and pasted back: the browser leaves it in the content as several text nodes side by side",
+      "before": "each of the text nodes is read as the whole run of them, so the text is read as many times over as there are nodes, and an error is reported for content that is valid",
+      "after": "each text node is read once, and what was pasted is what is reported",
+      "reason": "the text of a node was taken from wholeText, which is the text of the node and of every text node beside it",
+      "issues": [
+        149,
+        157,
+        207,
+        5
+      ],
+      "release": "2.5.16",
+      "test": "e2e/browser/tests/paste.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:adjacent-text-nodes-multiply",
+        "contract:adjacent-text-nodes-multiply"
+      ]
     }
   ]
 }

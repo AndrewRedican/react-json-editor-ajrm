@@ -55,7 +55,7 @@ module.exports = {
     summary:
       'each of several text nodes side by side is read as the whole run of them; a pasted text of several lines is such a run in every browser, so it is read several times over and what is reported is not what was pasted',
     issues: [149, 157, 207],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'carriage-returns-rejected': {
     summary: 'a carriage return that the browser leaves in pasted text is reported as a token that is not allowed',

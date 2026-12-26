@@ -101,6 +101,21 @@ describe('the content values of valid content', () => {
     assert.equal(values.json, '{"a":[1,"two",null],"b":{"c":false}}')
   })
 
+  // A browser leaves a pasted text of several lines as text nodes side by side.
+  test('text held in several text nodes side by side is read once', { expectFailure: knownDefect('adjacent-text-nodes-multiply') }, () => {
+    const changes = []
+    const editor = mountEditor({ placeholder: {}, onChange: (values) => changes.push(values) })
+    try {
+      editor.content.innerHTML = ''
+      for (const part of ['{ "a": 1,', '\n', ' "b": [2, 3] }']) editor.content.appendChild(document.createTextNode(part))
+      flush(() => editor.instance.update())
+      assert.equal(changes[0].error, false)
+      assert.deepEqual(changes[0].jsObject, { a: 1, b: [2, 3] })
+    } finally {
+      editor.unmount()
+    }
+  })
+
   test('text typed in the display syntax is accepted', () => {
     const values = valuesFor({ placeholder: {}, text: "{ a: [1, 'two', null], b: { c: false } }" })
     assert.equal(values.error, false)
