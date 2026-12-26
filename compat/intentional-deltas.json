@@ -147,6 +147,20 @@
         "contract:parse-error-throws",
         "browser:parse-error-throws"
       ]
+    },
+    {
+      "id": "no-warning-without-locale",
+      "input": "an editor without the locale property",
+      "before": "each editor prints, when it is constructed, a console warning that the property was not provided and will be required in a future version",
+      "after": "nothing is printed; the messages are English, as before",
+      "reason": "English is the default and stays the default: no 2.x release may require a property, so the warning announced a change that cannot come",
+      "issues": [],
+      "release": "2.5.16",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:locale-warning-printed"
+      ]
     }
   ]
 }

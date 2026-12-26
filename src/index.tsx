@@ -157,9 +157,6 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             lines           : false,
             error           : false
         };
-        if (!this.props.locale) {
-            console.warn("[react-json-editor-ajrm - Deprecation Warning] You did not provide a 'locale' prop for your JSON input - This will be required in a future version. English has been set as a default.");
-        }
     }
     updateInternalProps(mounted?: boolean){
         let colors = {} as EditorColors, style = {} as EditorStyle, theme = themes.dark_vscode_tribute;

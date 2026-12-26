@@ -99,6 +99,11 @@ module.exports = {
     issues: [117, 167],
     fixedIn: '2.5.16',
   },
+  'locale-warning-printed': {
+    summary: 'without the locale property every editor prints a warning that the property will be required, which no 2.x release may do',
+    issues: [],
+    fixedIn: '2.5.16',
+  },
   'repository-not-https': {
     summary: 'the manifest gives the repository by its SSH address, and npm compares a provenance statement with the HTTPS one',
     issues: [],
