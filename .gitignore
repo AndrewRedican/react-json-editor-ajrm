@@ -7,6 +7,7 @@
 /e2e/browser/build/
 /e2e/browser/results/
 /_/
+.claude/worktrees
 # What hyperfrontend's workspace keeps for itself, and what a clone sets for itself alone.
 .hf/
 hooks.local.config.ts

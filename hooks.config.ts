@@ -28,4 +28,7 @@ export default defineHooks({
       failText: 'The type check or the linter failed, so nothing was pushed. Read the output above.',
     },
   ],
+  // why: work reaches main through a pull request, so `npx hf push` opens the one of the branch it
+  // pushed, or names the one already open
+  changeRequests: { open: true },
 })

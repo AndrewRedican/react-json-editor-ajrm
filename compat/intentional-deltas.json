@@ -112,6 +112,21 @@
         "browser:span-without-type-throws",
         "contract:foreign-element-unread"
       ]
+    },
+    {
+      "id": "block-lines-kept",
+      "input": "the content holds a div or a paragraph the editor did not create, as a browser leaves when several lines are dropped into it",
+      "before": "the text of a div is read without its own line breaks and joined to the text before and after it, so two lines become one; a paragraph is skipped with a console error",
+      "after": "a div or a paragraph is read as a line of its own: a line break stands before and after it unless one is there already, and the line breaks inside it are kept",
+      "reason": "a browser shows such an element on a line of its own, and the editor reports what is shown",
+      "issues": [],
+      "release": "2.5.16",
+      "test": "e2e/browser/tests/foreign.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:block-loses-line-break",
+        "contract:block-loses-line-break"
+      ]
     }
   ]
 }

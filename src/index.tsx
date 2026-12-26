@@ -27,7 +27,6 @@ import {
     PlaceholderValue,
     QuarkBuffer,
     QuarkKind,
-    RawToken,
     SpanToken,
     Themes,
     TokenError,
@@ -726,34 +725,38 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 jsObject         : undefined,
                 markup           : ''
             }
+            let pending = false;
+            const add = (string: string, type: string) => {
+                const tokens = buffer.tokens_unknown;
+                if(pending && tokens.length > 0 && tokens[tokens.length - 1].string.slice(-1) !== '\n') tokens.push({ string : '\n', type : 'unknown' });
+                pending = false;
+                tokens.push({ string : string, type : type });
+            };
             const read = (nodes: NodeListOf<ChildNode>) => {
                 for(var i = 0; i < nodes.length; i++){
                     let child = nodes[i];
-                    let info = {} as RawToken;
                     switch(child.nodeName){
                         case 'SPAN' :
                             if(!(child as Element).hasAttribute('type')){
                                 read(child.childNodes);
                                 break;
                             }
-                            info = {
-                                string : child.textContent!,
-                                type   : (child as TokenSpan).attributes.type.textContent
-                            };
-                            buffer.tokens_unknown.push(info);
+                            add(child.textContent!, (child as TokenSpan).attributes.type.textContent);
                         break;
-                        case 'DIV' :
-                            buffer.tokens_unknown.push({ string : child.textContent!, type : 'unknown' });
+                        case 'DIV' : case 'P' :
+                            pending = true;
+                            read(child.childNodes);
+                            pending = true;
                         break;
                         case 'BR' :
                             if(child.textContent==='')
-                            buffer.tokens_unknown.push({ string : '\n', type : 'unknown' });
+                            add('\n', 'unknown');
                         break;
                         case '#text' :
-                            buffer.tokens_unknown.push({ string : (child as Text).data, type : 'unknown' });
+                            add((child as Text).data, 'unknown');
                         break;
                         case 'FONT' :
-                            buffer.tokens_unknown.push({ string : child.textContent!, type : 'unknown' });
+                            add(child.textContent!, 'unknown');
                         break;
                         default :
                             if(child.nodeType===1) read(child.childNodes);
