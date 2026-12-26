@@ -924,7 +924,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             }
             for(var i = 0; i < buffer.tokens_unknown.length; i++){
                 let token = buffer.tokens_unknown[i];
-                buffer.tokens_proto = buffer.tokens_proto.concat(quarkize(token.string,'proto'));
+                const quarks = quarkize(token.string,'proto');
+                for(let quark = 0; quark < quarks.length; quark++) buffer.tokens_proto.push(quarks[quark]);
             }
             function validToken(string: string,type: string){
                 const quotes = '\'"';
@@ -995,7 +996,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 let token = buffer.tokens_proto[i];
                 if(token.type.indexOf('proto')===-1){
                     if(!validToken(token.string,token.type)){
-                        buffer.tokens_split = buffer.tokens_split.concat(quarkize(token.string,'split'));
+                        const quarks = quarkize(token.string,'split');
+                        for(let quark = 0; quark < quarks.length; quark++) buffer.tokens_split.push(quarks[quark]);
                     } else buffer.tokens_split.push(token);
                 } else buffer.tokens_split.push(token);
             }
