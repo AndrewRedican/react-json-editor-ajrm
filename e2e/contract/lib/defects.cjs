@@ -127,6 +127,12 @@ module.exports = {
     issues: [188, 200],
     fixedIn: '2.5.17',
   },
+  'double-quote-in-single-quoted-string': {
+    summary:
+      'a double quote typed inside a string in single quotes, which is how the editor displays every string, is written into the JSON unescaped: the content is reported as an error, "Unexpected \'\\\\\' token found"',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'paste-left-to-insert-text': {
     summary:
       "pasted text is handed to the browser's insertText command, which holds the page for seconds on a large text and changes its spaces and line endings on the way in",

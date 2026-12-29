@@ -1247,6 +1247,20 @@
       "pins": [
         "contract:backslash-before-closing-quote"
       ]
+    },
+    {
+      "id": "double-quote-escaped-in-single-quoted-string",
+      "input": "a text in which a string or a key in single quotes holds a double quote that is not escaped, such as { a: 'say \"hi\" twice' }: what a user makes by typing a double quote into a string the editor displays",
+      "before": "the string is written into the JSON between double quotes with its own double quotes as they are, which is not JSON: the content is reported as an error, \"Unexpected '\\' token found\", and no value",
+      "after": "each such double quote is written into the JSON as \\\", and the value is reported. What is displayed and plainText keep the text as it was typed",
+      "reason": "the editor displays strings in single quotes and reads them back, so a double quote inside one is text; JSON comes out of it only if the quote is escaped on the way",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:double-quote-in-single-quoted-string"
+      ]
     }
   ]
 }

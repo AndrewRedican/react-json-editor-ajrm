@@ -272,6 +272,15 @@ function moveCaret(content: HTMLElement | null, before: string): void {
     selection.removeAllRanges();
     selection.addRange(range);
 }
+function escapeDoubleQuotes(text: string): string {
+    let escaped = '';
+    for(let i = 0; i < text.length; i++){
+        const char = text.charAt(i);
+        if(char === '\\' && i + 1 < text.length) escaped += char + text.charAt(++i);
+        else escaped += char === '"' ? '\\"' : char;
+    }
+    return escaped;
+}
 function escapeMarkup(text: string, attribute?: boolean): string {
     const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     return attribute ? escaped.replace(/"/g,'&quot;') : escaped;
@@ -1608,7 +1617,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                                 break;
                             }
                         }
-                        if(firstChar==="'") string = '"' + string.slice(1,-1) + '"';
+                        if(firstChar==="'") string = '"' + escapeDoubleQuotes(string.slice(1,-1)) + '"';
                         else if (firstChar!=='"') string = '"' + string + '"';
                         if('key'===type)
                         if('key'===typeFollowed(i)){

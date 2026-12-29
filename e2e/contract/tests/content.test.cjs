@@ -394,6 +394,18 @@ describe('valid JSON that holds what the editor took for something else', () => 
     assert.deepEqual(values.jsObject, { a: 'say "hi"', b: "it's" })
   })
 
+  // The editor displays strings in single quotes, so this is what typing a double quote into one makes.
+  test(
+    'a double quote inside a string in single quotes is part of the string',
+    { expectFailure: knownDefect('double-quote-in-single-quoted-string') },
+    () => {
+      const values = valuesFor({ placeholder: {}, text: `{ a: 'say "hi" twice', 'b"c': "it's" }` })
+      assert.equal(values.error, false)
+      assert.deepEqual(values.jsObject, { a: 'say "hi" twice', 'b"c': "it's" })
+      assert.equal(values.json, JSON.stringify({ a: 'say "hi" twice', 'b"c': "it's" }))
+    }
+  )
+
   test('true, false and null between tokens are still values', () => {
     const values = valuesFor({ placeholder: {}, text: '{ "a": true, "b": [false, null], "c": "true" }' })
     assert.equal(values.error, false)
