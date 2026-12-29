@@ -36,7 +36,13 @@ module.exports = {
   'explicit-undefined-throws': {
     summary: 'colors or style passed as an explicit undefined throws from the constructor',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.17',
+  },
+  'explicit-undefined-not-default': {
+    summary:
+      'an explicit undefined is not read as the default: for confirmGood the check mark is left out, for onKeyPressUpdate no update follows a key, for waitAfterKeyPress there is no wait, and for onChange or onBlur the update or the blur throws',
+    issues: [],
+    fixedIn: '2.5.17',
   },
   'rerender-cancels-update': {
     summary: 'a re-render of the parent inside the wait cancels the pending update, so onChange never fires for that edit',

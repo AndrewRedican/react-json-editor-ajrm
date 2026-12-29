@@ -359,7 +359,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         if(this.props.theme in themes)
         theme  = themes[this.props.theme as keyof Themes];
         colors = theme;
-        if('colors' in this.props)
+        if(this.props.colors)
             colors = {
                 default            : 'default'            in this.props.colors! ? this.props.colors!.default            : colors.default,
                 string             : 'string'             in this.props.colors! ? this.props.colors!.string             : colors.string,
@@ -373,7 +373,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 background_warning : 'background_warning' in this.props.colors! ? this.props.colors!.background_warning : colors.background_warning
             };
         this.colors = colors;
-        if('style' in this.props)
+        if(this.props.style)
             style = {
                 outerBox     : 'outerBox'     in this.props.style! ?  (this.props.style as EditorStyle).outerBox     : {},
                 container    : 'container'    in this.props.style! ?  (this.props.style as EditorStyle).container    : {},
@@ -396,13 +396,13 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 contentBox   : {}
             };
         this.style = style;
-        this.confirmGood = 'confirmGood' in this.props ? this.props.confirmGood : true;
+        this.confirmGood = this.props.confirmGood !== undefined ? this.props.confirmGood : true;
         const
             totalHeight  = (this.props.height||'610px'),
             totalWidth   = (this.props.width||'479px');
         this.totalHeight = totalHeight;
         this.totalWidth  = totalWidth;
-        if((!('onKeyPressUpdate' in this.props)) || this.props.onKeyPressUpdate){
+        if(this.props.onKeyPressUpdate === undefined || this.props.onKeyPressUpdate){
             if(mounted && !this.timer) this.timer = setInterval(this.scheduledUpdate,100);
         }
         else
@@ -413,7 +413,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             }
             this.updateTime = false;
         }
-        this.waitAfterKeyPress  = 'waitAfterKeyPress' in this.props? this.props.waitAfterKeyPress! : 1000;
+        this.waitAfterKeyPress  = this.props.waitAfterKeyPress !== undefined ? this.props.waitAfterKeyPress : 1000;
         this.resetConfiguration = 'reset' in this.props ? this.props.reset : false;
     }
     render(){
@@ -806,7 +806,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             data      = this.tokenize(container) as ContentTokens,
             before    = updateCursorPosition && cursorOffset === 0 ? caretText(container) : null;
         this.caret = before;
-        if('onChange' in this.props) (this.props.onChange as ContentHandler)({
+        if(this.props.onChange) (this.props.onChange as ContentHandler)({
             plainText  : data.indented,
             markupText : data.markup,
             json       : data.json,
@@ -897,7 +897,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         const
             container = this.refContent,
             data      = this.tokenize(container) as ContentTokens;
-        if('onBlur' in this.props) (this.props.onBlur as ContentHandler)({
+        if(this.props.onBlur) (this.props.onBlur as ContentHandler)({
             plainText  : data.indented,
             markupText : data.markup,
             json       : data.json,

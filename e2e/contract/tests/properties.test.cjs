@@ -226,6 +226,20 @@ describe('onChange and onBlur', () => {
     })
   })
 
+  test(
+    'an explicit undefined for either is the same as leaving it out',
+    { expectFailure: knownDefect('explicit-undefined-not-default') },
+    () => {
+      withEditor({ placeholder: { a: 1 }, onChange: undefined, onBlur: undefined }, (editor) => {
+        setText(editor.content, '{ a: 2 }')
+        flush(() => editor.instance.update())
+        assert.equal(plain(editor.content.textContent), '{  a: 2}')
+        editor.content.focus()
+        editor.content.blur()
+      })
+    }
+  )
+
   test('neither is required', (context) => {
     recordExecCommand(context)
     withEditor({ placeholder: { a: 1 } }, (editor) => {
@@ -257,6 +271,10 @@ describe('confirmGood', () => {
 
   test('false leaves the check mark out', () => {
     withEditor({ placeholder: { a: 1 }, confirmGood: false }, (editor) => assert.equal(checkMark(editor), null))
+  })
+
+  test('an explicit undefined is the same as leaving it out', { expectFailure: knownDefect('explicit-undefined-not-default') }, () => {
+    withEditor({ placeholder: { a: 1 }, confirmGood: undefined }, (editor) => assert.ok(checkMark(editor)))
   })
 })
 
@@ -352,6 +370,14 @@ describe('onKeyPressUpdate and waitAfterKeyPress', () => {
   test('onKeyPressUpdate false stops the automatic update', (context) => {
     assert.deepEqual(updatesAfter(context, { onKeyPressUpdate: false }, [5000]), [0])
   })
+
+  test(
+    'an explicit undefined for either is the same as leaving it out',
+    { expectFailure: knownDefect('explicit-undefined-not-default') },
+    (context) => {
+      assert.deepEqual(updatesAfter(context, { onKeyPressUpdate: undefined, waitAfterKeyPress: undefined }, [900, 200, 5000]), [0, 1, 1])
+    }
+  )
 
   test('with onKeyPressUpdate false the content still updates on paste', (context) => {
     recordExecCommand(context)

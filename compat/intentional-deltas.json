@@ -1495,6 +1495,21 @@
       "pins": [
         "contract:change-on-refused-paste"
       ]
+    },
+    {
+      "id": "explicit-undefined-is-the-default",
+      "input": "a property is passed as an explicit undefined, as a wrapper does that hands its own optional properties on: colors, style, confirmGood, onKeyPressUpdate, waitAfterKeyPress, onChange or onBlur",
+      "before": "colors or style: the constructor throws. confirmGood: no check mark. onKeyPressUpdate: no update after a key. waitAfterKeyPress: the update comes without a wait. onChange: the update throws before the content is shown anew. onBlur: the blur throws",
+      "after": "each is read as if the property had been left out: the theme's colours, no extra style, the check mark, an update one second after the last key, and no callback",
+      "reason": "to React and to TypeScript a property that is undefined and a property that is absent are the same thing",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:explicit-undefined-throws",
+        "contract:explicit-undefined-not-default"
+      ]
     }
   ]
 }
