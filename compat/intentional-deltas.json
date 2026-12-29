@@ -1561,8 +1561,8 @@
     {
       "id": "empty-content-reported-as-empty",
       "input": "the content holds no token: the user deleted everything, and the browser left nothing behind or left a line break; or the content is white space alone",
-      "before": "with nothing left, onChange and onBlur receive undefined for all six values, and the state loses its values with them. With a line break or white space left, plainText is that white space (\"\\n\")",
-      "after": "in both cases the six values are those of an empty editor: plainText, markupText and json are '', jsObject is undefined, lines is 1 and error is false",
+      "before": "with nothing left, onChange and onBlur receive undefined for all six values, and the state loses its values with them, because tokenize gives '' for an element without children. With a line break or white space left, plainText is that white space (\"\\n\")",
+      "after": "in both cases the six values are those of an empty editor: plainText, markupText and json are '', jsObject is undefined, lines is 1 and error is false. tokenize gives an object for an element without children too, with no tokens",
       "reason": "an editor that shows nothing holds an empty text; the application should not have to know what a browser leaves behind when everything is deleted",
       "issues": [
         100
