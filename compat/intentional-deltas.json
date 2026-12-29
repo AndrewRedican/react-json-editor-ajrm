@@ -1125,6 +1125,27 @@
       "pins": [
         "contract:tab-rejected"
       ]
+    },
+    {
+      "id": "pasted-text-inserted-whole",
+      "input": "text is pasted while the selection is inside the editor",
+      "before": "the text is handed to the browser's insertText command. In Chromium and WebKit its time grows with the square of the lines pasted: 2,000 lines hold the page for 6 to 20 seconds. On the way in the browser turns some of the spaces of a run into non-breaking spaces, which reach plainText and, in Firefox, the value of a string; WebKit keeps a carriage return, which is then reported as an error; and the page hears one input event for each line, and in WebKit a beforeinput event",
+      "after": "the editor replaces the selection with the text as one text node, and 2,000 lines take a fraction of a second in every browser. Spaces stay ordinary spaces; a tab stays a tab; \\r\\n and a lone \\r become line breaks; the page hears one input event, of type insertText, and no beforeinput. Without a selection inside the editor, as in a portal window, the text goes through insertText as before",
+      "reason": "the editor reads the content again straight after a paste, so nothing is gained from the elements the browser's command builds for each line, and what the command changes in the text on the way is not what was pasted",
+      "issues": [
+        143,
+        152,
+        229
+      ],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/paste.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:paste-holds-page",
+        "browser:pasted-spaces-become-non-breaking",
+        "browser:carriage-returns-rejected",
+        "contract:paste-left-to-insert-text"
+      ]
     }
   ]
 }

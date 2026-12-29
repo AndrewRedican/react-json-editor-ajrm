@@ -151,6 +151,27 @@ function locateJsonError(text: string){
     return at;
 }
 
+function insertAtSelection(content: HTMLElement | null, text: string): boolean {
+    const selection = window.getSelection();
+    if(!content || !selection || selection.rangeCount === 0) return false;
+    const range = selection.getRangeAt(0);
+    if(!content.contains(range.commonAncestorContainer)) return false;
+    const node = document.createTextNode(text.replace(/\r\n?/g,'\n'));
+    range.deleteContents();
+    range.insertNode(node);
+    range.setStart(node, node.data.length);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    let notice: Event;
+    if(typeof InputEvent === 'function') notice = new InputEvent('input', { bubbles : true, inputType : 'insertText', data : text });
+    else {
+        notice = document.createEvent('Event');
+        notice.initEvent('input', true, false);
+    }
+    content.dispatchEvent(notice);
+    return true;
+}
 function escapeMarkup(text: string, attribute?: boolean): string {
     const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     return attribute ? escaped.replace(/"/g,'&quot;') : escaped;
@@ -730,7 +751,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         } else {
             event.preventDefault();
             var text = event.clipboardData.getData('text/plain');
-            document.execCommand('insertText', false, text);
+            if(!insertAtSelection(this.refContent, text)) document.execCommand('insertText', false, text);
         }
         this.update();
     }

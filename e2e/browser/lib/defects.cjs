@@ -63,10 +63,22 @@ module.exports = {
     issues: [149, 157, 207],
     fixedIn: '2.5.16',
   },
+  'paste-holds-page': {
+    summary:
+      "a paste goes in through the browser's insertText command, whose time grows with the square of the lines pasted in Chromium and WebKit: 2,000 lines hold the page for 6 to 20 seconds",
+    issues: [143, 152, 229],
+    fixedIn: '2.5.17',
+  },
+  'pasted-spaces-become-non-breaking': {
+    summary:
+      'of a run of spaces in pasted text the browser makes some non-breaking spaces, which reach plainText and, in Firefox, the value of a string',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'carriage-returns-rejected': {
     summary: 'a carriage return that the browser leaves in pasted text is reported as a token that is not allowed',
     issues: [157, 207],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'zero-width-space-rejected': {
     summary: 'a zero-width space in pasted text is not read as white space',

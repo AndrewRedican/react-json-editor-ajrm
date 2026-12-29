@@ -109,6 +109,12 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.17',
   },
+  'paste-left-to-insert-text': {
+    summary:
+      "pasted text is handed to the browser's insertText command, which holds the page for seconds on a large text and changes its spaces and line endings on the way in",
+    issues: [143, 152, 229],
+    fixedIn: '2.5.17',
+  },
   'markup-not-escaped': {
     summary:
       'text and colours are written into the markup as they are, so a tag in them becomes an element and a double quote ends an attribute',
