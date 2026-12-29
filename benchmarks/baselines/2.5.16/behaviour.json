@@ -1,0 +1,1705 @@
+{
+  "package": "2.5.16",
+  "kind": "published",
+  "entry": "es/index.js",
+  "react": {
+    "16": "16.14.0",
+    "17": "17.0.2",
+    "18": "18.3.1",
+    "19": "19.3.1"
+  },
+  "browsers": {
+    "chromium": "161.0.8219.4",
+    "firefox": "162.0.1",
+    "webkit": "27.2"
+  },
+  "projects": [
+    "chromium-react16-legacy",
+    "chromium-react17-legacy",
+    "chromium-react18-legacy",
+    "chromium-react18-concurrent",
+    "chromium-react19-concurrent",
+    "firefox-react16-legacy",
+    "firefox-react17-legacy",
+    "firefox-react18-legacy",
+    "firefox-react18-concurrent",
+    "firefox-react19-concurrent",
+    "webkit-react16-legacy",
+    "webkit-react17-legacy",
+    "webkit-react18-legacy",
+    "webkit-react18-concurrent",
+    "webkit-react19-concurrent"
+  ],
+  "defects": {
+    "caret-drifts-when-reindented": {
+      "summary": "the caret is put back by a count of characters, so an update that changes the white space before it leaves it beside other text",
+      "issues": [
+        88,
+        155
+      ]
+    },
+    "caret-lost-when-controlled": {
+      "summary": "when the application passes the reported value back as placeholder, the caret goes to the start of the content",
+      "issues": [
+        88,
+        155
+      ]
+    },
+    "carriage-returns-rejected": {
+      "summary": "a carriage return that the browser leaves in pasted text is reported as a token that is not allowed",
+      "issues": [
+        157,
+        207
+      ]
+    },
+    "colours-need-inline-style": {
+      "summary": "the colour of a token is a style attribute in markup, which a content policy without inline styles refuses",
+      "issues": []
+    },
+    "edit-without-key-unreported": {
+      "summary": "an edit made without a plain key press (a cut, a drop, text from an input method) never reaches onChange",
+      "issues": [
+        102
+      ]
+    },
+    "empty-content-misreported": {
+      "summary": "after everything is deleted onChange receives undefined for every value where the browser leaves nothing behind, and a line break as the text where it leaves one",
+      "issues": [
+        100
+      ]
+    },
+    "global-document-in-other-window": {
+      "summary": "rendered through a portal into another window, Tab and paste insert nothing and the caret is not put back, because the page's own document and selection are used",
+      "issues": [
+        159
+      ]
+    },
+    "hydration-style-mismatch": {
+      "summary": "React 18 in a development build reports that the style of the content element differs from the server markup",
+      "issues": []
+    },
+    "labels-ignore-wrapping": {
+      "summary": "a line that wraps pushes the lines after it down while their numbers stay where they were",
+      "issues": [
+        8,
+        145,
+        219
+      ]
+    },
+    "markup-assigned-as-string": {
+      "summary": "the content is assigned as a string of markup, which a page that requires trusted types refuses, so the editor does not render",
+      "issues": []
+    },
+    "non-breaking-space-enters-value": {
+      "summary": "of two spaces in a row the browser makes one a non-breaking space, and inside a string it reaches the value as one; Tab inside a string does the same",
+      "issues": []
+    },
+    "paste-holds-page": {
+      "summary": "a paste goes in through the browser's insertText command, whose time grows with the square of the lines pasted in Chromium and WebKit: 2,000 lines hold the page for 6 to 20 seconds",
+      "issues": [
+        143,
+        152,
+        229
+      ]
+    },
+    "pasted-spaces-become-non-breaking": {
+      "summary": "of a run of spaces in pasted text the browser makes some non-breaking spaces, which reach plainText and, in Firefox, the value of a string",
+      "issues": []
+    },
+    "undo-lost-on-update": {
+      "summary": "once an update has rendered the content again, undo and redo do nothing",
+      "issues": [
+        233
+      ]
+    },
+    "update-breaks-composition": {
+      "summary": "an update that falls inside an input-method composition ends it, and the text being composed is entered twice or in the wrong place",
+      "issues": []
+    },
+    "view-only-open-to-drop": {
+      "summary": "under viewOnly, text dropped into the editor is inserted: only keys and paste are refused",
+      "issues": []
+    },
+    "zero-width-space-rejected": {
+      "summary": "a zero-width space in pasted text is not read as white space",
+      "issues": []
+    }
+  },
+  "tests": [
+    {
+      "file": "caret.spec.cjs",
+      "title": "the caret stays where the user typed after an update",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "caret.spec.cjs",
+      "title": "the next key after an update lands where the last one did",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "caret.spec.cjs",
+      "title": "the caret stays with its text when an update removes white space before it",
+      "results": {
+        "chromium-react16-legacy": "defect: caret-drifts-when-reindented",
+        "chromium-react17-legacy": "defect: caret-drifts-when-reindented",
+        "chromium-react18-legacy": "defect: caret-drifts-when-reindented",
+        "chromium-react18-concurrent": "defect: caret-drifts-when-reindented",
+        "chromium-react19-concurrent": "defect: caret-drifts-when-reindented",
+        "firefox-react16-legacy": "defect: caret-drifts-when-reindented",
+        "firefox-react17-legacy": "defect: caret-drifts-when-reindented",
+        "firefox-react18-legacy": "defect: caret-drifts-when-reindented",
+        "firefox-react18-concurrent": "defect: caret-drifts-when-reindented",
+        "firefox-react19-concurrent": "defect: caret-drifts-when-reindented",
+        "webkit-react16-legacy": "defect: caret-drifts-when-reindented",
+        "webkit-react17-legacy": "defect: caret-drifts-when-reindented",
+        "webkit-react18-legacy": "defect: caret-drifts-when-reindented",
+        "webkit-react18-concurrent": "defect: caret-drifts-when-reindented",
+        "webkit-react19-concurrent": "defect: caret-drifts-when-reindented"
+      }
+    },
+    {
+      "file": "caret.spec.cjs",
+      "title": "the caret stays with its text when an update indents a new line",
+      "results": {
+        "chromium-react16-legacy": "defect: caret-drifts-when-reindented",
+        "chromium-react17-legacy": "defect: caret-drifts-when-reindented",
+        "chromium-react18-legacy": "defect: caret-drifts-when-reindented",
+        "chromium-react18-concurrent": "defect: caret-drifts-when-reindented",
+        "chromium-react19-concurrent": "defect: caret-drifts-when-reindented",
+        "firefox-react16-legacy": "defect: caret-drifts-when-reindented",
+        "firefox-react17-legacy": "defect: caret-drifts-when-reindented",
+        "firefox-react18-legacy": "defect: caret-drifts-when-reindented",
+        "firefox-react18-concurrent": "defect: caret-drifts-when-reindented",
+        "firefox-react19-concurrent": "defect: caret-drifts-when-reindented",
+        "webkit-react16-legacy": "defect: caret-drifts-when-reindented",
+        "webkit-react17-legacy": "defect: caret-drifts-when-reindented",
+        "webkit-react18-legacy": "defect: caret-drifts-when-reindented",
+        "webkit-react18-concurrent": "defect: caret-drifts-when-reindented",
+        "webkit-react19-concurrent": "defect: caret-drifts-when-reindented"
+      }
+    },
+    {
+      "file": "caret.spec.cjs",
+      "title": "the caret stays after a paste inside a value",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "caret.spec.cjs",
+      "title": "the caret stays in the editor when an update removes white space at the end",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "caret.spec.cjs",
+      "title": "the caret stays in the editor after several lines are pasted at the end",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "caret.spec.cjs",
+      "title": "the caret stays when the application hands the reported value back as placeholder",
+      "results": {
+        "chromium-react16-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react17-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react18-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react18-concurrent": "defect: caret-lost-when-controlled",
+        "chromium-react19-concurrent": "defect: caret-lost-when-controlled",
+        "firefox-react16-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react17-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react18-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react18-concurrent": "defect: caret-lost-when-controlled",
+        "firefox-react19-concurrent": "defect: caret-lost-when-controlled",
+        "webkit-react16-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react17-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react18-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react18-concurrent": "defect: caret-lost-when-controlled",
+        "webkit-react19-concurrent": "defect: caret-lost-when-controlled"
+      }
+    },
+    {
+      "file": "caret.spec.cjs",
+      "title": "the caret stays when the application hands the reported value back later",
+      "results": {
+        "chromium-react16-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react17-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react18-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react18-concurrent": "defect: caret-lost-when-controlled",
+        "chromium-react19-concurrent": "defect: caret-lost-when-controlled",
+        "firefox-react16-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react17-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react18-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react18-concurrent": "defect: caret-lost-when-controlled",
+        "firefox-react19-concurrent": "defect: caret-lost-when-controlled",
+        "webkit-react16-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react17-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react18-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react18-concurrent": "defect: caret-lost-when-controlled",
+        "webkit-react19-concurrent": "defect: caret-lost-when-controlled"
+      }
+    },
+    {
+      "file": "caret.spec.cjs",
+      "title": "the caret stays with its text when a key typed in quotes is handed back",
+      "results": {
+        "chromium-react16-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react17-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react18-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react18-concurrent": "defect: caret-lost-when-controlled",
+        "chromium-react19-concurrent": "defect: caret-lost-when-controlled",
+        "firefox-react16-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react17-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react18-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react18-concurrent": "defect: caret-lost-when-controlled",
+        "firefox-react19-concurrent": "defect: caret-lost-when-controlled",
+        "webkit-react16-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react17-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react18-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "caret.spec.cjs",
+      "title": "the caret stays inside a key typed in quotes when it is handed back",
+      "results": {
+        "chromium-react16-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react17-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react18-legacy": "defect: caret-lost-when-controlled",
+        "chromium-react18-concurrent": "defect: caret-lost-when-controlled",
+        "chromium-react19-concurrent": "defect: caret-lost-when-controlled",
+        "firefox-react16-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react17-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react18-legacy": "defect: caret-lost-when-controlled",
+        "firefox-react18-concurrent": "defect: caret-lost-when-controlled",
+        "firefox-react19-concurrent": "defect: caret-lost-when-controlled",
+        "webkit-react16-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react17-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react18-legacy": "defect: caret-lost-when-controlled",
+        "webkit-react18-concurrent": "defect: caret-lost-when-controlled",
+        "webkit-react19-concurrent": "defect: caret-lost-when-controlled"
+      }
+    },
+    {
+      "file": "foreign.spec.cjs",
+      "title": "the bold shortcut over a selection does not lose the content",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "foreign.spec.cjs",
+      "title": "the italic shortcut over a selection does not lose the content",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "foreign.spec.cjs",
+      "title": "the underline shortcut over a selection does not lose the content",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "foreign.spec.cjs",
+      "title": "text dropped between two tokens is read as text",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "foreign.spec.cjs",
+      "title": "lines dropped between two tokens stay on lines of their own",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "foreign.spec.cjs",
+      "title": "text dropped inside a value reaches onChange",
+      "results": {
+        "chromium-react16-legacy": "defect: edit-without-key-unreported",
+        "chromium-react17-legacy": "defect: edit-without-key-unreported",
+        "chromium-react18-legacy": "defect: edit-without-key-unreported",
+        "chromium-react18-concurrent": "defect: edit-without-key-unreported",
+        "chromium-react19-concurrent": "defect: edit-without-key-unreported",
+        "firefox-react16-legacy": "defect: edit-without-key-unreported",
+        "firefox-react17-legacy": "defect: edit-without-key-unreported",
+        "firefox-react18-legacy": "defect: edit-without-key-unreported",
+        "firefox-react18-concurrent": "defect: edit-without-key-unreported",
+        "firefox-react19-concurrent": "defect: edit-without-key-unreported",
+        "webkit-react16-legacy": "defect: edit-without-key-unreported",
+        "webkit-react17-legacy": "defect: edit-without-key-unreported",
+        "webkit-react18-legacy": "defect: edit-without-key-unreported",
+        "webkit-react18-concurrent": "defect: edit-without-key-unreported",
+        "webkit-react19-concurrent": "defect: edit-without-key-unreported"
+      }
+    },
+    {
+      "file": "foreign.spec.cjs",
+      "title": "under viewOnly a drop does not change the content",
+      "results": {
+        "chromium-react16-legacy": "defect: view-only-open-to-drop",
+        "chromium-react17-legacy": "defect: view-only-open-to-drop",
+        "chromium-react18-legacy": "defect: view-only-open-to-drop",
+        "chromium-react18-concurrent": "defect: view-only-open-to-drop",
+        "chromium-react19-concurrent": "defect: view-only-open-to-drop",
+        "firefox-react16-legacy": "defect: view-only-open-to-drop",
+        "firefox-react17-legacy": "defect: view-only-open-to-drop",
+        "firefox-react18-legacy": "defect: view-only-open-to-drop",
+        "firefox-react18-concurrent": "defect: view-only-open-to-drop",
+        "firefox-react19-concurrent": "defect: view-only-open-to-drop",
+        "webkit-react16-legacy": "defect: view-only-open-to-drop",
+        "webkit-react17-legacy": "defect: view-only-open-to-drop",
+        "webkit-react18-legacy": "defect: view-only-open-to-drop",
+        "webkit-react18-concurrent": "defect: view-only-open-to-drop",
+        "webkit-react19-concurrent": "defect: view-only-open-to-drop"
+      }
+    },
+    {
+      "file": "hydration.spec.cjs",
+      "title": "the markup of the server is hydrated without a warning",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "defect: hydration-style-mismatch",
+        "chromium-react18-concurrent": "defect: hydration-style-mismatch",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "defect: hydration-style-mismatch",
+        "firefox-react18-concurrent": "defect: hydration-style-mismatch",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "defect: hydration-style-mismatch",
+        "webkit-react18-concurrent": "defect: hydration-style-mismatch",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "hydration.spec.cjs",
+      "title": "after hydration the content is shown and an edit reaches onChange",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "layout.spec.cjs",
+      "title": "each line has its number beside it",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "layout.spec.cjs",
+      "title": "the numbers stay beside their lines after a line that wraps",
+      "results": {
+        "chromium-react16-legacy": "defect: labels-ignore-wrapping",
+        "chromium-react17-legacy": "defect: labels-ignore-wrapping",
+        "chromium-react18-legacy": "defect: labels-ignore-wrapping",
+        "chromium-react18-concurrent": "defect: labels-ignore-wrapping",
+        "chromium-react19-concurrent": "defect: labels-ignore-wrapping",
+        "firefox-react16-legacy": "defect: labels-ignore-wrapping",
+        "firefox-react17-legacy": "defect: labels-ignore-wrapping",
+        "firefox-react18-legacy": "defect: labels-ignore-wrapping",
+        "firefox-react18-concurrent": "defect: labels-ignore-wrapping",
+        "firefox-react19-concurrent": "defect: labels-ignore-wrapping",
+        "webkit-react16-legacy": "defect: labels-ignore-wrapping",
+        "webkit-react17-legacy": "defect: labels-ignore-wrapping",
+        "webkit-react18-legacy": "defect: labels-ignore-wrapping",
+        "webkit-react18-concurrent": "defect: labels-ignore-wrapping",
+        "webkit-react19-concurrent": "defect: labels-ignore-wrapping"
+      }
+    },
+    {
+      "file": "layout.spec.cjs",
+      "title": "the numbers scroll with the content to its end",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "layout.spec.cjs",
+      "title": "the numbers scroll to the end of a content whose lines wrap",
+      "results": {
+        "chromium-react16-legacy": "defect: labels-ignore-wrapping",
+        "chromium-react17-legacy": "defect: labels-ignore-wrapping",
+        "chromium-react18-legacy": "defect: labels-ignore-wrapping",
+        "chromium-react18-concurrent": "defect: labels-ignore-wrapping",
+        "chromium-react19-concurrent": "defect: labels-ignore-wrapping",
+        "firefox-react16-legacy": "defect: labels-ignore-wrapping",
+        "firefox-react17-legacy": "defect: labels-ignore-wrapping",
+        "firefox-react18-legacy": "defect: labels-ignore-wrapping",
+        "firefox-react18-concurrent": "defect: labels-ignore-wrapping",
+        "firefox-react19-concurrent": "defect: labels-ignore-wrapping",
+        "webkit-react16-legacy": "defect: labels-ignore-wrapping",
+        "webkit-react17-legacy": "defect: labels-ignore-wrapping",
+        "webkit-react18-legacy": "defect: labels-ignore-wrapping",
+        "webkit-react18-concurrent": "defect: labels-ignore-wrapping",
+        "webkit-react19-concurrent": "defect: labels-ignore-wrapping"
+      }
+    },
+    {
+      "file": "markup.spec.cjs",
+      "title": "tags and entities in a placeholder are shown as text",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "markup.spec.cjs",
+      "title": "a placeholder with tags and entities is reported as it was given after an edit",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "markup.spec.cjs",
+      "title": "a tag typed inside a string is shown as text and reported",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "markup.spec.cjs",
+      "title": "a tag pasted inside a string is shown as text and reported",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "markup.spec.cjs",
+      "title": "a double quote in pasted text gives a token no attribute of its own",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "markup.spec.cjs",
+      "title": "a colour with a double quote or a tag in it stays a colour",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "markup.spec.cjs",
+      "title": "a colour may carry a declaration",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "one line pasted into an empty editor is parsed",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "several lines pasted into an empty editor are parsed",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "several lines with Windows line endings are parsed",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "defect: carriage-returns-rejected",
+        "webkit-react17-legacy": "defect: carriage-returns-rejected",
+        "webkit-react18-legacy": "defect: carriage-returns-rejected",
+        "webkit-react18-concurrent": "defect: carriage-returns-rejected",
+        "webkit-react19-concurrent": "defect: carriage-returns-rejected"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "runs of spaces in pasted text stay ordinary spaces",
+      "results": {
+        "chromium-react16-legacy": "defect: pasted-spaces-become-non-breaking",
+        "chromium-react17-legacy": "defect: pasted-spaces-become-non-breaking",
+        "chromium-react18-legacy": "defect: pasted-spaces-become-non-breaking",
+        "chromium-react18-concurrent": "defect: pasted-spaces-become-non-breaking",
+        "chromium-react19-concurrent": "defect: pasted-spaces-become-non-breaking",
+        "firefox-react16-legacy": "defect: pasted-spaces-become-non-breaking",
+        "firefox-react17-legacy": "defect: pasted-spaces-become-non-breaking",
+        "firefox-react18-legacy": "defect: pasted-spaces-become-non-breaking",
+        "firefox-react18-concurrent": "defect: pasted-spaces-become-non-breaking",
+        "firefox-react19-concurrent": "defect: pasted-spaces-become-non-breaking",
+        "webkit-react16-legacy": "defect: pasted-spaces-become-non-breaking",
+        "webkit-react17-legacy": "defect: pasted-spaces-become-non-breaking",
+        "webkit-react18-legacy": "defect: pasted-spaces-become-non-breaking",
+        "webkit-react18-concurrent": "defect: pasted-spaces-become-non-breaking",
+        "webkit-react19-concurrent": "defect: pasted-spaces-become-non-breaking"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "text indented with tabs is parsed",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "pasted lines that are not indented and begin with a number are parsed",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "after a paste of several lines the editor still follows the typing",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "one line pasted over the whole content replaces it",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "several lines pasted over the whole content replace it",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "text pasted inside a value is inserted there",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "a non-breaking space in pasted text is read as white space",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "a zero-width space in pasted text is read as white space",
+      "results": {
+        "chromium-react16-legacy": "defect: zero-width-space-rejected",
+        "chromium-react17-legacy": "defect: zero-width-space-rejected",
+        "chromium-react18-legacy": "defect: zero-width-space-rejected",
+        "chromium-react18-concurrent": "defect: zero-width-space-rejected",
+        "chromium-react19-concurrent": "defect: zero-width-space-rejected",
+        "firefox-react16-legacy": "defect: zero-width-space-rejected",
+        "firefox-react17-legacy": "defect: zero-width-space-rejected",
+        "firefox-react18-legacy": "defect: zero-width-space-rejected",
+        "firefox-react18-concurrent": "defect: zero-width-space-rejected",
+        "firefox-react19-concurrent": "defect: zero-width-space-rejected",
+        "webkit-react16-legacy": "defect: zero-width-space-rejected",
+        "webkit-react17-legacy": "defect: zero-width-space-rejected",
+        "webkit-react18-legacy": "defect: zero-width-space-rejected",
+        "webkit-react18-concurrent": "defect: zero-width-space-rejected",
+        "webkit-react19-concurrent": "defect: zero-width-space-rejected"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "what is copied from the editor is its text with ordinary spaces",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "paste.spec.cjs",
+      "title": "what is cut from the editor can be pasted back",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "policy.spec.cjs",
+      "title": "where inline styles are refused the editor still follows the typing",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "policy.spec.cjs",
+      "title": "where inline styles are refused the tokens keep their colours",
+      "results": {
+        "chromium-react16-legacy": "defect: colours-need-inline-style",
+        "chromium-react17-legacy": "defect: colours-need-inline-style",
+        "chromium-react18-legacy": "defect: colours-need-inline-style",
+        "chromium-react18-concurrent": "defect: colours-need-inline-style",
+        "chromium-react19-concurrent": "defect: colours-need-inline-style",
+        "firefox-react16-legacy": "defect: colours-need-inline-style",
+        "firefox-react17-legacy": "defect: colours-need-inline-style",
+        "firefox-react18-legacy": "defect: colours-need-inline-style",
+        "firefox-react18-concurrent": "defect: colours-need-inline-style",
+        "firefox-react19-concurrent": "defect: colours-need-inline-style",
+        "webkit-react16-legacy": "defect: colours-need-inline-style",
+        "webkit-react17-legacy": "defect: colours-need-inline-style",
+        "webkit-react18-legacy": "defect: colours-need-inline-style",
+        "webkit-react18-concurrent": "defect: colours-need-inline-style",
+        "webkit-react19-concurrent": "defect: colours-need-inline-style"
+      }
+    },
+    {
+      "file": "policy.spec.cjs",
+      "title": "on a page that requires trusted types the editor renders its content",
+      "results": {
+        "chromium-react16-legacy": "defect: markup-assigned-as-string",
+        "chromium-react17-legacy": "defect: markup-assigned-as-string",
+        "chromium-react18-legacy": "defect: markup-assigned-as-string",
+        "chromium-react18-concurrent": "defect: markup-assigned-as-string",
+        "chromium-react19-concurrent": "defect: markup-assigned-as-string",
+        "firefox-react16-legacy": "defect: markup-assigned-as-string",
+        "firefox-react17-legacy": "defect: markup-assigned-as-string",
+        "firefox-react18-legacy": "defect: markup-assigned-as-string",
+        "firefox-react18-concurrent": "defect: markup-assigned-as-string",
+        "firefox-react19-concurrent": "defect: markup-assigned-as-string",
+        "webkit-react16-legacy": "defect: markup-assigned-as-string",
+        "webkit-react17-legacy": "defect: markup-assigned-as-string",
+        "webkit-react18-legacy": "defect: markup-assigned-as-string",
+        "webkit-react18-concurrent": "defect: markup-assigned-as-string",
+        "webkit-react19-concurrent": "defect: markup-assigned-as-string"
+      }
+    },
+    {
+      "file": "portal.spec.cjs",
+      "title": "typing in the other window reaches onChange",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "portal.spec.cjs",
+      "title": "Tab inserts two spaces in the other window",
+      "results": {
+        "chromium-react16-legacy": "defect: global-document-in-other-window",
+        "chromium-react17-legacy": "defect: global-document-in-other-window",
+        "chromium-react18-legacy": "defect: global-document-in-other-window",
+        "chromium-react18-concurrent": "defect: global-document-in-other-window",
+        "chromium-react19-concurrent": "defect: global-document-in-other-window",
+        "firefox-react16-legacy": "defect: global-document-in-other-window",
+        "firefox-react17-legacy": "defect: global-document-in-other-window",
+        "firefox-react18-legacy": "defect: global-document-in-other-window",
+        "firefox-react18-concurrent": "defect: global-document-in-other-window",
+        "firefox-react19-concurrent": "defect: global-document-in-other-window",
+        "webkit-react16-legacy": "defect: global-document-in-other-window",
+        "webkit-react17-legacy": "defect: global-document-in-other-window",
+        "webkit-react18-legacy": "defect: global-document-in-other-window",
+        "webkit-react18-concurrent": "defect: global-document-in-other-window",
+        "webkit-react19-concurrent": "defect: global-document-in-other-window"
+      }
+    },
+    {
+      "file": "portal.spec.cjs",
+      "title": "a paste lands in the editor of the other window",
+      "results": {
+        "chromium-react16-legacy": "defect: global-document-in-other-window",
+        "chromium-react17-legacy": "defect: global-document-in-other-window",
+        "chromium-react18-legacy": "defect: global-document-in-other-window",
+        "chromium-react18-concurrent": "defect: global-document-in-other-window",
+        "chromium-react19-concurrent": "defect: global-document-in-other-window",
+        "firefox-react16-legacy": "defect: global-document-in-other-window",
+        "firefox-react17-legacy": "defect: global-document-in-other-window",
+        "firefox-react18-legacy": "defect: global-document-in-other-window",
+        "firefox-react18-concurrent": "defect: global-document-in-other-window",
+        "firefox-react19-concurrent": "defect: global-document-in-other-window",
+        "webkit-react16-legacy": "defect: global-document-in-other-window",
+        "webkit-react17-legacy": "defect: global-document-in-other-window",
+        "webkit-react18-legacy": "defect: global-document-in-other-window",
+        "webkit-react18-concurrent": "defect: global-document-in-other-window",
+        "webkit-react19-concurrent": "defect: global-document-in-other-window"
+      }
+    },
+    {
+      "file": "portal.spec.cjs",
+      "title": "the caret stays where the user typed in the other window",
+      "results": {
+        "chromium-react16-legacy": "defect: global-document-in-other-window",
+        "chromium-react17-legacy": "defect: global-document-in-other-window",
+        "chromium-react18-legacy": "defect: global-document-in-other-window",
+        "chromium-react18-concurrent": "defect: global-document-in-other-window",
+        "chromium-react19-concurrent": "defect: global-document-in-other-window",
+        "firefox-react16-legacy": "defect: global-document-in-other-window",
+        "firefox-react17-legacy": "defect: global-document-in-other-window",
+        "firefox-react18-legacy": "defect: global-document-in-other-window",
+        "firefox-react18-concurrent": "defect: global-document-in-other-window",
+        "firefox-react19-concurrent": "defect: global-document-in-other-window",
+        "webkit-react16-legacy": "defect: global-document-in-other-window",
+        "webkit-react17-legacy": "defect: global-document-in-other-window",
+        "webkit-react18-legacy": "defect: global-document-in-other-window",
+        "webkit-react18-concurrent": "defect: global-document-in-other-window",
+        "webkit-react19-concurrent": "defect: global-document-in-other-window"
+      }
+    },
+    {
+      "file": "scale.spec.cjs",
+      "title": "reading 20,000 lines takes no longer than one and a half times what showing them did",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "scale.spec.cjs",
+      "title": "pasting 1,000 lines takes no longer than ten times what showing them did",
+      "results": {
+        "chromium-react16-legacy": "defect: paste-holds-page",
+        "chromium-react17-legacy": "defect: paste-holds-page",
+        "chromium-react18-legacy": "defect: paste-holds-page",
+        "chromium-react18-concurrent": "defect: paste-holds-page",
+        "chromium-react19-concurrent": "defect: paste-holds-page",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "defect: paste-holds-page",
+        "webkit-react17-legacy": "defect: paste-holds-page",
+        "webkit-react18-legacy": "defect: paste-holds-page",
+        "webkit-react18-concurrent": "defect: paste-holds-page",
+        "webkit-react19-concurrent": "defect: paste-holds-page"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "a typed character reaches onChange in the value",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "under StrictMode in a development build a typed character still reaches onChange",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "a typed character reaches onChange when the application renders again inside the wait",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "a text that only JSON.parse refuses is reported as an error",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "Backspace and Delete remove a character each",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "Tab inserts two spaces and keeps the focus",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "spaces typed one after another inside a string reach the value as spaces",
+      "results": {
+        "chromium-react16-legacy": "defect: non-breaking-space-enters-value",
+        "chromium-react17-legacy": "defect: non-breaking-space-enters-value",
+        "chromium-react18-legacy": "defect: non-breaking-space-enters-value",
+        "chromium-react18-concurrent": "defect: non-breaking-space-enters-value",
+        "chromium-react19-concurrent": "defect: non-breaking-space-enters-value",
+        "firefox-react16-legacy": "defect: non-breaking-space-enters-value",
+        "firefox-react17-legacy": "defect: non-breaking-space-enters-value",
+        "firefox-react18-legacy": "defect: non-breaking-space-enters-value",
+        "firefox-react18-concurrent": "defect: non-breaking-space-enters-value",
+        "firefox-react19-concurrent": "defect: non-breaking-space-enters-value",
+        "webkit-react16-legacy": "defect: non-breaking-space-enters-value",
+        "webkit-react17-legacy": "defect: non-breaking-space-enters-value",
+        "webkit-react18-legacy": "defect: non-breaking-space-enters-value",
+        "webkit-react18-concurrent": "defect: non-breaking-space-enters-value",
+        "webkit-react19-concurrent": "defect: non-breaking-space-enters-value"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "Enter starts a line, and what is typed on it is kept",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "a syntax error is reported with its line",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "typing into an empty editor is read as the user wrote it",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "an editor emptied with select all and Delete is reported as empty",
+      "results": {
+        "chromium-react16-legacy": "defect: empty-content-misreported",
+        "chromium-react17-legacy": "defect: empty-content-misreported",
+        "chromium-react18-legacy": "defect: empty-content-misreported",
+        "chromium-react18-concurrent": "defect: empty-content-misreported",
+        "chromium-react19-concurrent": "defect: empty-content-misreported",
+        "firefox-react16-legacy": "defect: empty-content-misreported",
+        "firefox-react17-legacy": "defect: empty-content-misreported",
+        "firefox-react18-legacy": "defect: empty-content-misreported",
+        "firefox-react18-concurrent": "defect: empty-content-misreported",
+        "firefox-react19-concurrent": "defect: empty-content-misreported",
+        "webkit-react16-legacy": "defect: empty-content-misreported",
+        "webkit-react17-legacy": "defect: empty-content-misreported",
+        "webkit-react18-legacy": "defect: empty-content-misreported",
+        "webkit-react18-concurrent": "defect: empty-content-misreported",
+        "webkit-react19-concurrent": "defect: empty-content-misreported"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "under viewOnly neither keys nor a cut nor a paste change the content",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "under viewOnly the content can still be selected and copied",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "a cut reaches onChange",
+      "results": {
+        "chromium-react16-legacy": "defect: edit-without-key-unreported",
+        "chromium-react17-legacy": "defect: edit-without-key-unreported",
+        "chromium-react18-legacy": "defect: edit-without-key-unreported",
+        "chromium-react18-concurrent": "defect: edit-without-key-unreported",
+        "chromium-react19-concurrent": "defect: edit-without-key-unreported",
+        "firefox-react16-legacy": "defect: edit-without-key-unreported",
+        "firefox-react17-legacy": "defect: edit-without-key-unreported",
+        "firefox-react18-legacy": "defect: edit-without-key-unreported",
+        "firefox-react18-concurrent": "defect: edit-without-key-unreported",
+        "firefox-react19-concurrent": "defect: edit-without-key-unreported",
+        "webkit-react16-legacy": "defect: edit-without-key-unreported",
+        "webkit-react17-legacy": "defect: edit-without-key-unreported",
+        "webkit-react18-legacy": "defect: edit-without-key-unreported",
+        "webkit-react18-concurrent": "defect: edit-without-key-unreported",
+        "webkit-react19-concurrent": "defect: edit-without-key-unreported"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "with an input method: composed text reaches onChange",
+      "results": {
+        "chromium-react16-legacy": "defect: edit-without-key-unreported",
+        "chromium-react17-legacy": "defect: edit-without-key-unreported",
+        "chromium-react18-legacy": "defect: edit-without-key-unreported",
+        "chromium-react18-concurrent": "defect: edit-without-key-unreported",
+        "chromium-react19-concurrent": "defect: edit-without-key-unreported",
+        "firefox-react16-legacy": "skipped: a composition can be driven in Chromium only",
+        "firefox-react17-legacy": "skipped: a composition can be driven in Chromium only",
+        "firefox-react18-legacy": "skipped: a composition can be driven in Chromium only",
+        "firefox-react18-concurrent": "skipped: a composition can be driven in Chromium only",
+        "firefox-react19-concurrent": "skipped: a composition can be driven in Chromium only",
+        "webkit-react16-legacy": "skipped: a composition can be driven in Chromium only",
+        "webkit-react17-legacy": "skipped: a composition can be driven in Chromium only",
+        "webkit-react18-legacy": "skipped: a composition can be driven in Chromium only",
+        "webkit-react18-concurrent": "skipped: a composition can be driven in Chromium only",
+        "webkit-react19-concurrent": "skipped: a composition can be driven in Chromium only"
+      }
+    },
+    {
+      "file": "typing.spec.cjs",
+      "title": "with an input method: an update that falls inside a composition leaves it whole",
+      "results": {
+        "chromium-react16-legacy": "defect: update-breaks-composition",
+        "chromium-react17-legacy": "defect: update-breaks-composition",
+        "chromium-react18-legacy": "defect: update-breaks-composition",
+        "chromium-react18-concurrent": "defect: update-breaks-composition",
+        "chromium-react19-concurrent": "defect: update-breaks-composition",
+        "firefox-react16-legacy": "skipped: a composition can be driven in Chromium only",
+        "firefox-react17-legacy": "skipped: a composition can be driven in Chromium only",
+        "firefox-react18-legacy": "skipped: a composition can be driven in Chromium only",
+        "firefox-react18-concurrent": "skipped: a composition can be driven in Chromium only",
+        "firefox-react19-concurrent": "skipped: a composition can be driven in Chromium only",
+        "webkit-react16-legacy": "skipped: a composition can be driven in Chromium only",
+        "webkit-react17-legacy": "skipped: a composition can be driven in Chromium only",
+        "webkit-react18-legacy": "skipped: a composition can be driven in Chromium only",
+        "webkit-react18-concurrent": "skipped: a composition can be driven in Chromium only",
+        "webkit-react19-concurrent": "skipped: a composition can be driven in Chromium only"
+      }
+    },
+    {
+      "file": "undo.spec.cjs",
+      "title": "undo before the update takes back the last key",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "undo.spec.cjs",
+      "title": "redo before the update puts the key back",
+      "results": {
+        "chromium-react16-legacy": "holds",
+        "chromium-react17-legacy": "holds",
+        "chromium-react18-legacy": "holds",
+        "chromium-react18-concurrent": "holds",
+        "chromium-react19-concurrent": "holds",
+        "firefox-react16-legacy": "holds",
+        "firefox-react17-legacy": "holds",
+        "firefox-react18-legacy": "holds",
+        "firefox-react18-concurrent": "holds",
+        "firefox-react19-concurrent": "holds",
+        "webkit-react16-legacy": "holds",
+        "webkit-react17-legacy": "holds",
+        "webkit-react18-legacy": "holds",
+        "webkit-react18-concurrent": "holds",
+        "webkit-react19-concurrent": "holds"
+      }
+    },
+    {
+      "file": "undo.spec.cjs",
+      "title": "undo after an update takes back the last edit",
+      "results": {
+        "chromium-react16-legacy": "defect: undo-lost-on-update",
+        "chromium-react17-legacy": "defect: undo-lost-on-update",
+        "chromium-react18-legacy": "defect: undo-lost-on-update",
+        "chromium-react18-concurrent": "defect: undo-lost-on-update",
+        "chromium-react19-concurrent": "defect: undo-lost-on-update",
+        "firefox-react16-legacy": "defect: undo-lost-on-update",
+        "firefox-react17-legacy": "defect: undo-lost-on-update",
+        "firefox-react18-legacy": "defect: undo-lost-on-update",
+        "firefox-react18-concurrent": "defect: undo-lost-on-update",
+        "firefox-react19-concurrent": "defect: undo-lost-on-update",
+        "webkit-react16-legacy": "defect: undo-lost-on-update",
+        "webkit-react17-legacy": "defect: undo-lost-on-update",
+        "webkit-react18-legacy": "defect: undo-lost-on-update",
+        "webkit-react18-concurrent": "defect: undo-lost-on-update",
+        "webkit-react19-concurrent": "defect: undo-lost-on-update"
+      }
+    },
+    {
+      "file": "undo.spec.cjs",
+      "title": "an undo right after a cut reaches onChange",
+      "results": {
+        "chromium-react16-legacy": "defect: edit-without-key-unreported",
+        "chromium-react17-legacy": "defect: edit-without-key-unreported",
+        "chromium-react18-legacy": "defect: edit-without-key-unreported",
+        "chromium-react18-concurrent": "defect: edit-without-key-unreported",
+        "chromium-react19-concurrent": "defect: edit-without-key-unreported",
+        "firefox-react16-legacy": "defect: edit-without-key-unreported",
+        "firefox-react17-legacy": "defect: edit-without-key-unreported",
+        "firefox-react18-legacy": "defect: edit-without-key-unreported",
+        "firefox-react18-concurrent": "defect: edit-without-key-unreported",
+        "firefox-react19-concurrent": "defect: edit-without-key-unreported",
+        "webkit-react16-legacy": "defect: edit-without-key-unreported",
+        "webkit-react17-legacy": "defect: edit-without-key-unreported",
+        "webkit-react18-legacy": "defect: edit-without-key-unreported",
+        "webkit-react18-concurrent": "defect: edit-without-key-unreported",
+        "webkit-react19-concurrent": "defect: edit-without-key-unreported"
+      }
+    },
+    {
+      "file": "undo.spec.cjs",
+      "title": "an undo after a reported deletion is reported too",
+      "results": {
+        "chromium-react16-legacy": "defect: edit-without-key-unreported",
+        "chromium-react17-legacy": "defect: edit-without-key-unreported",
+        "chromium-react18-legacy": "defect: edit-without-key-unreported",
+        "chromium-react18-concurrent": "defect: edit-without-key-unreported",
+        "chromium-react19-concurrent": "defect: edit-without-key-unreported",
+        "firefox-react16-legacy": "defect: undo-lost-on-update",
+        "firefox-react17-legacy": "defect: undo-lost-on-update",
+        "firefox-react18-legacy": "defect: undo-lost-on-update",
+        "firefox-react18-concurrent": "defect: undo-lost-on-update",
+        "firefox-react19-concurrent": "defect: undo-lost-on-update",
+        "webkit-react16-legacy": "defect: edit-without-key-unreported",
+        "webkit-react17-legacy": "defect: edit-without-key-unreported",
+        "webkit-react18-legacy": "defect: edit-without-key-unreported",
+        "webkit-react18-concurrent": "defect: edit-without-key-unreported",
+        "webkit-react19-concurrent": "defect: edit-without-key-unreported"
+      }
+    }
+  ]
+}
