@@ -1130,7 +1130,7 @@
       "id": "pasted-text-inserted-whole",
       "input": "text is pasted while the selection is inside the editor",
       "before": "the text is handed to the browser's insertText command. In Chromium and WebKit its time grows with the square of the lines pasted: 2,000 lines hold the page for 6 to 20 seconds. On the way in the browser turns some of the spaces of a run into non-breaking spaces, which reach plainText and, in Firefox, the value of a string; WebKit keeps a carriage return, which is then reported as an error; and the page hears one input event for each line, and in WebKit a beforeinput event",
-      "after": "the editor replaces the selection with the text as one text node, and 2,000 lines take a fraction of a second in every browser. Spaces stay ordinary spaces; a tab stays a tab; \\r\\n and a lone \\r become line breaks; the page hears one input event, of type insertText, and no beforeinput. Without a selection inside the editor, as in a portal window, the text goes through insertText as before",
+      "after": "the editor replaces the selection with the text as one text node, and 2,000 lines take a fraction of a second in every browser. Spaces stay ordinary spaces; a tab stays a tab; \\r\\n and a lone \\r become line breaks; the page hears one input event, of type insertText, and no beforeinput. Without a selection inside the editor, the text goes through insertText as before",
       "reason": "the editor reads the content again straight after a paste, so nothing is gained from the elements the browser's command builds for each line, and what the command changes in the text on the way is not what was pasted",
       "issues": [
         143,
@@ -1417,6 +1417,22 @@
       ],
       "pins": [
         "contract:parse-refusal-misreported"
+      ]
+    },
+    {
+      "id": "other-window-document-used",
+      "input": "the editor is rendered through a portal into another window, and the user presses Tab, pastes, or types there",
+      "before": "Tab and paste are sent to the document of the window the code runs in, where nothing is selected: nothing is inserted. The caret is read from and put back into that window's selection, so after each update it is at the start of the content",
+      "after": "the editor uses the document and the selection of the window its content is in: Tab inserts two spaces, pasted text arrives, and the caret stays where the user was typing",
+      "reason": "an element belongs to the document it is in, which need not be the one the component's code was loaded into",
+      "issues": [
+        159
+      ],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/portal.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:global-document-in-other-window"
       ]
     }
   ]

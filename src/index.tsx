@@ -151,12 +151,19 @@ function locateJsonError(text: string){
     return at;
 }
 
+function selectionOf(content: HTMLElement | null): Selection | null {
+    if(!content) return null;
+    return (content.ownerDocument.defaultView || window).getSelection();
+}
 function insertAtSelection(content: HTMLElement | null, text: string): boolean {
-    const selection = window.getSelection();
+    const selection = selectionOf(content);
     if(!content || !selection || selection.rangeCount === 0) return false;
     const range = selection.getRangeAt(0);
     if(!content.contains(range.commonAncestorContainer)) return false;
-    const node = document.createTextNode(text.replace(/\r\n?/g,'\n'));
+    const
+        page = content.ownerDocument,
+        view = page.defaultView || window,
+        node = page.createTextNode(text.replace(/\r\n?/g,'\n'));
     range.deleteContents();
     range.insertNode(node);
     range.setStart(node, node.data.length);
@@ -164,9 +171,9 @@ function insertAtSelection(content: HTMLElement | null, text: string): boolean {
     selection.removeAllRanges();
     selection.addRange(range);
     let notice: Event;
-    if(typeof InputEvent === 'function') notice = new InputEvent('input', { bubbles : true, inputType : 'insertText', data : text });
+    if(typeof view.InputEvent === 'function') notice = new view.InputEvent('input', { bubbles : true, inputType : 'insertText', data : text });
     else {
-        notice = document.createEvent('Event');
+        notice = page.createEvent('Event');
         notice.initEvent('input', true, false);
     }
     content.dispatchEvent(notice);
@@ -240,14 +247,14 @@ function caretIndex(before: string, after: string): number {
     return gap.indexOf('\n') > -1 ? to : from;
 }
 function caretText(content: HTMLElement | null): string | null {
-    const selection = window.getSelection();
+    const selection = selectionOf(content);
     if(!content || !selection || !selection.focusNode || !content.contains(selection.focusNode)) return null;
     return textBefore(content, selection.focusNode, selection.focusOffset);
 }
 function moveCaret(content: HTMLElement | null, before: string): void {
-    const selection = window.getSelection();
+    const selection = selectionOf(content);
     if(!content || !selection) return;
-    const range = document.createRange();
+    const range = content.ownerDocument.createRange();
     let left = caretIndex(before, textBefore(content, null, 0));
     const seek = (node: Node): boolean => {
         if(node.nodeType === 3){
@@ -843,7 +850,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             case 'Tab':
                 this.stopEvent(event);
                 if (viewOnly) break;
-                document.execCommand("insertText", false, "  ");
+                (this.refContent ? this.refContent.ownerDocument : document).execCommand("insertText", false, "  ");
                 this.setUpdateTime();
                 break;
             case 'Backspace' : case 'Delete'     :
@@ -868,7 +875,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         } else {
             event.preventDefault();
             var text = event.clipboardData.getData('text/plain');
-            if(!insertAtSelection(this.refContent, text)) document.execCommand('insertText', false, text);
+            if(!insertAtSelection(this.refContent, text)) (this.refContent ? this.refContent.ownerDocument : document).execCommand('insertText', false, text);
         }
         this.update();
     }
