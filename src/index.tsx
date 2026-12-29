@@ -172,6 +172,106 @@ function insertAtSelection(content: HTMLElement | null, text: string): boolean {
     content.dispatchEvent(notice);
     return true;
 }
+function textBefore(content: Node, stop: Node | null, offset: number): string {
+    let text = '';
+    const read = (node: Node): boolean => {
+        if(node.nodeType === 3){
+            const data = (node as Text).data;
+            if(node === stop){ text += data.slice(0, offset); return true; }
+            text += data;
+            return false;
+        }
+        if(node.nodeName === 'BR'){
+            if(node === stop) return true;
+            text += '\n';
+            return false;
+        }
+        const block = node.nodeName === 'DIV' || node.nodeName === 'P';
+        if(block) text += '\n';
+        const until = node === stop ? offset : node.childNodes.length;
+        for(let i = 0; i < until; i++) if(read(node.childNodes[i])) return true;
+        if(node === stop) return true;
+        if(block) text += '\n';
+        return false;
+    };
+    read(content);
+    return text;
+}
+function solidTokens(text: string): number[] {
+    const found: number[] = [];
+    let at = 0;
+    while(at < text.length){
+        const char = text[at];
+        if(' \u00A0\t\n\r'.indexOf(char) > -1){ at++; continue; }
+        const start = at;
+        if(char === '"' || char === '\''){
+            at++;
+            while(at < text.length && text[at] !== char){
+                if(text[at] === '\\') at++;
+                at++;
+            }
+            at = Math.min(at + 1, text.length);
+        }
+        else if('{}[]:,'.indexOf(char) > -1) at++;
+        else while(at < text.length && ' \u00A0\t\n\r{}[]:,"\''.indexOf(text[at]) === -1) at++;
+        found.push(start, at);
+    }
+    return found;
+}
+function caretIndex(before: string, after: string): number {
+    const
+        was    = solidTokens(before),
+        now    = solidTokens(after),
+        count  = was.length / 2,
+        gap    = before.slice(count ? was[was.length - 1] : 0),
+        quoted = (char: string) => char === '"' || char === '\'' ? 1 : 0;
+    if(count && gap === ''){
+        if(count > now.length / 2) return after.length;
+        const
+            from   = was[was.length - 2],
+            start  = now[2 * count - 2],
+            offset = before.length - from + quoted(after[start]) - quoted(before[from]);
+        return start + Math.max(0, Math.min(offset, now[2 * count - 1] - start));
+    }
+    const
+        from = !count ? 0 : count > now.length / 2 ? after.length : now[2 * count - 1],
+        to   = count < now.length / 2 ? now[2 * count] : after.length;
+    if(after.slice(from, from + gap.length) === gap) return from + gap.length;
+    return gap.indexOf('\n') > -1 ? to : from;
+}
+function caretText(content: HTMLElement | null): string | null {
+    const selection = window.getSelection();
+    if(!content || !selection || !selection.focusNode || !content.contains(selection.focusNode)) return null;
+    return textBefore(content, selection.focusNode, selection.focusOffset);
+}
+function moveCaret(content: HTMLElement | null, before: string): void {
+    const selection = window.getSelection();
+    if(!content || !selection) return;
+    const range = document.createRange();
+    let left = caretIndex(before, textBefore(content, null, 0));
+    const seek = (node: Node): boolean => {
+        if(node.nodeType === 3){
+            const length = (node as Text).data.length;
+            if(left <= length){ range.setStart(node, left); return true; }
+            left -= length;
+            return false;
+        }
+        if(node.nodeName === 'BR'){
+            if(left === 0){ range.setStartBefore(node); return true; }
+            left--;
+            return false;
+        }
+        for(let i = 0; i < node.childNodes.length; i++) if(seek(node.childNodes[i])) return true;
+        return false;
+    };
+    if(seek(content)) range.collapse(true);
+    else {
+        range.selectNodeContents(content);
+        range.collapse(false);
+    }
+    selection.removeAllRanges();
+    selection.addRange(range);
+}
 function escapeMarkup(text: string, attribute?: boolean): string {
     const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     return attribute ? escaped.replace(/"/g,'&quot;') : escaped;
@@ -188,6 +288,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
     totalWidth!: string;
     timer?: number | false;
     updateTime: number | false;
+    caret: string | null;
     waitAfterKeyPress!: number;
     resetConfiguration!: boolean | undefined;
     constructor(props: JSONInputProperties){
@@ -214,6 +315,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         this.refContent     = null;
         this.refLabels      = null;
         this.updateTime     = false;
+        this.caret          = null;
         this.updateInternalProps();
         this.renderCount         = 1;
         this.state  = {
@@ -677,7 +779,9 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
     update(cursorOffset=0,updateCursorPosition=true){
         const
             container = this.refContent,
-            data      = this.tokenize(container) as ContentTokens;
+            data      = this.tokenize(container) as ContentTokens,
+            before    = updateCursorPosition && cursorOffset === 0 ? caretText(container) : null;
+        this.caret = before;
         if('onChange' in this.props) (this.props.onChange as ContentHandler)({
             plainText  : data.indented,
             markupText : data.markup,
@@ -694,7 +798,11 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             jsObject   : data.jsObject,
             lines      : data.lines,
             error      : data.error
-        }, updateCursorPosition ? () => this.setCursorPosition(cursorPosition) : undefined);
+        }, updateCursorPosition ? () => {
+            this.caret = null;
+            if(before === null) this.setCursorPosition(cursorPosition);
+            else moveCaret(this.refContent, before);
+        } : undefined);
         this.updateTime = false;
     }
     scheduledUpdate(){
@@ -822,7 +930,10 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
 
         if(!componentShouldUpdate) return;
 
-        const data = this.tokenize(placeholder) as PlaceholderTokens;
+        const
+            data    = this.tokenize(placeholder) as PlaceholderTokens,
+            content = this.refContent,
+            before  = this.caret !== null ? this.caret : content && content.ownerDocument.activeElement === content ? caretText(content) : null;
         this.updateTime = false;
         this.setState({
             prevPlaceholder : placeholder,
@@ -830,7 +941,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             markupText      : data.markup,
             lines           : data.lines,
             error           : data.error
-        });
+        }, before === null ? undefined : () => moveCaret(this.refContent, before));
 
     }
     tokenize(something: unknown): Tokenization {

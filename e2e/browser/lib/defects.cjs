@@ -45,12 +45,12 @@ module.exports = {
     summary:
       'the caret is put back by a count of characters, so an update that changes the white space before it leaves it beside other text',
     issues: [88, 155],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'caret-lost-when-controlled': {
     summary: 'when the application passes the reported value back as placeholder, the caret goes to the start of the content',
     issues: [88, 155],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'undo-lost-on-update': {
     summary: 'once an update has rendered the content again, undo and redo do nothing',

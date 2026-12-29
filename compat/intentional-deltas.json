@@ -1146,6 +1146,24 @@
         "browser:carriage-returns-rejected",
         "contract:paste-left-to-insert-text"
       ]
+    },
+    {
+      "id": "caret-kept-with-its-text",
+      "input": "the editor renders its content again while the caret is in it: after an update that changes the white space before the caret, and when the application passes the reported value back as placeholder, at once or later",
+      "before": "the caret is put back by a count of characters, so when the content is printed with other white space before the caret, the caret lands beside other text; and nothing puts it back after the render that a new placeholder causes, so in an editor whose application hands the reported value back the caret goes to the start of the content at every update",
+      "after": "the caret is put back by its place among the tokens: in the token it was in, as many characters in, or after the token it followed. It is put back after the render that a new placeholder causes too, when the editor has the focus. A key shown without the quotes it was typed in counts from its first letter",
+      "reason": "an update prints the content in the editor's own layout, and the value an application hands back is printed without the quotes of its keys, so a count of characters does not name the same place before and after",
+      "issues": [
+        88,
+        155
+      ],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/caret.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:caret-lost-when-controlled",
+        "browser:caret-drifts-when-reindented"
+      ]
     }
   ]
 }
