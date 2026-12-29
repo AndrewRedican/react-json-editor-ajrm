@@ -1955,6 +1955,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     b = determine_string(),
                     c = escape_character();
                 if(!a&&!b&&!c) if(!buffer.stringOpen) buffer.tokenSecondary += buffer.currentChar;
+                if(c && buffer.stringOpen) i++;
             }
             let buffer2: PlaceholderState = { brackets : [], isValue : false, tokens: [] };
             buffer2.tokens = buffer.tokens.map( token => {
@@ -2047,7 +2048,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                                 const charList = text.split('');
                                 for(var ii = 0; ii < charList.length; ii++){
                                     let char = charList[ii];
-                                    if(["'",'"'].indexOf(char)>-1) char = '\\' + char;
+                                    if(char==='\\' && ii + 1 < charList.length) char += charList[++ii];
+                                    else if(["'",'"'].indexOf(char)>-1) char = '\\' + char;
                                     newText += char;
                                 }
                                 text = newText;
@@ -2065,7 +2067,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                                 const charList2 = token.slice(1, -1).split('');
                                 for(var ii = 0; ii < charList2.length; ii++){
                                     let char = charList2[ii];
-                                    if('\'\"'.indexOf(char)>-1) char = '\\' + char;
+                                    if(char==='\\' && ii + 1 < charList2.length) char += charList2[++ii];
+                                    else if('\'\"'.indexOf(char)>-1) char = '\\' + char;
                                     string += char;
                                 }
                                 string = "'" + string + "'";

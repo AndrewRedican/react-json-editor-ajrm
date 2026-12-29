@@ -285,3 +285,55 @@ describe('the content values of invalid content', () => {
     assert.deepEqual(marked(valuesFor({ placeholder: {}, text: '{ a: }' })), [':'])
   })
 })
+
+// JSON.stringify writes a double quote inside a string as \", and the editor reads its
+// placeholder from that text.
+describe('a placeholder whose strings hold quotes', () => {
+  /** Mount with a placeholder and return the text shown, then what an update reports. */
+  const shownAndReported = (placeholder) => {
+    const changes = []
+    const editor = mountEditor({ placeholder, onChange: (values) => changes.push(values) })
+    try {
+      const shown = editor.content.textContent
+      flush(() => editor.instance.update())
+      return { shown, values: changes[0] }
+    } finally {
+      editor.unmount()
+    }
+  }
+
+  const quoted = { expectFailure: knownDefect('escaped-quote-ends-placeholder-string') }
+
+  test('a double quote inside a string is shown, escaped, where it is', quoted, () => {
+    const { shown } = shownAndReported({ text: 'I should be able to "quote something".' })
+    assert.match(shown, /text:\s'I should be able to \\"quote something\\"\.'/)
+  })
+
+  for (const [name, placeholder] of [
+    ['a double quote inside a string', { text: 'I should be able to "quote something".' }],
+    [
+      'a double quote inside a string among brackets',
+      { userID: 'Sum({< DateNum = {">=$(vGlobalStartDate)<=$(vGlobalEndDate)"},FrequencyNumber = {1}>} [Firm TNA])' },
+    ],
+    [
+      'a double quote and a line break inside a string',
+      { author: 'John Doe', description: 'a single-sign-on protocol "OAuth2 API".\nsee less' },
+    ],
+    ['both kinds of quote inside a string', { a: `"it's"` }],
+    ['a backslash before a double quote', { a: '\\"', b: 'kept' }],
+    ['a double quote inside a key', { 'a"b': 1 }],
+  ])
+    test(`${name} comes back as it was given`, quoted, () => {
+      const { values } = shownAndReported(placeholder)
+      assert.equal(values.error, false)
+      assert.deepEqual(values.jsObject, placeholder)
+      assert.equal(values.json, JSON.stringify(placeholder))
+    })
+
+  test('a single quote, a line break and a backslash inside a string come back as they were given', () => {
+    const placeholder = { a: "it's", b: 'line\nbreak', c: 'C:\\Users\\name', "it's": 1 }
+    const { values } = shownAndReported(placeholder)
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, placeholder)
+  })
+})

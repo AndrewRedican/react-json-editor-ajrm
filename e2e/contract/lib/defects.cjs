@@ -109,6 +109,12 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.17',
   },
+  'escaped-quote-ends-placeholder-string': {
+    summary:
+      'a double quote inside a string or a key of the placeholder ends the string where the quote is: the rest is shown as other tokens or not at all, and the first update reports an error',
+    issues: [142, 137, 87, 144],
+    fixedIn: '2.5.17',
+  },
   'paste-left-to-insert-text': {
     summary:
       "pasted text is handed to the browser's insertText command, which holds the page for seconds on a large text and changes its spaces and line endings on the way in",

@@ -1164,6 +1164,43 @@
         "browser:caret-lost-when-controlled",
         "browser:caret-drifts-when-reindented"
       ]
+    },
+    {
+      "id": "placeholder-quotes-kept",
+      "input": "a placeholder in which a string or a key holds a double quote, such as { text: 'say \"hi\" twice' }, alone or beside a single quote or a backslash",
+      "before": "the string ends where the double quote is: { text: 'say \"hi\" twice' } is displayed as text: 'say \\'' twice', and what follows a quote can be displayed as tokens of its own or not at all. The first update reports an error, such as \"Strings must be wrapped by quotes\" or \"Missing/invalid closing string ''' token\", and no value",
+      "after": "the string is displayed whole, in single quotes, with each double quote written as \\\" and each single quote as \\', and an update reports the value that was given. A string that ends in a backslash, and a key that holds a comma and a quote, are displayed whole too, and are still reported as an error by the reading of the content, which is a defect of its own",
+      "reason": "the editor reads its placeholder from the text JSON.stringify makes of it, and since 2.5.10 took the double quote that text escapes with a backslash for the end of the string; 2.5.9 displayed such strings as they are displayed now",
+      "issues": [
+        142,
+        137,
+        87,
+        144
+      ],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "double-quotes-inside-a-string",
+        "both-quotes-inside-a-string",
+        "backslash-then-quote",
+        "generated-014-value",
+        "generated-041-value",
+        "generated-042-value",
+        "generated-060-value",
+        "generated-067-value",
+        "generated-076-value",
+        "generated-081-value",
+        "generated-105-value",
+        "generated-142-value",
+        "generated-152-value",
+        "generated-162-value",
+        "generated-174-value",
+        "generated-218-value",
+        "generated-240-value"
+      ],
+      "pins": [
+        "contract:escaped-quote-ends-placeholder-string"
+      ]
     }
   ]
 }
