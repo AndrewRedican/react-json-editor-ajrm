@@ -356,7 +356,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         let colors = {} as EditorColors, style = {} as EditorStyle, theme = themes.dark_vscode_tribute;
         if('theme' in this.props)
         if(typeof this.props.theme === 'string')
-        if(this.props.theme in themes)
+        if(Object.prototype.hasOwnProperty.call(themes, this.props.theme))
         theme  = themes[this.props.theme as keyof Themes];
         colors = theme;
         if(this.props.colors)

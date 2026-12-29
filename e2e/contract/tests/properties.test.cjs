@@ -489,6 +489,15 @@ describe('theme', () => {
     withEditor({ theme: 5 }, (editor) => assert.equal(background(editor), 'rgb(30, 30, 30)'))
   })
 
+  test(
+    'a name that every object has a member for is an unknown name too',
+    { expectFailure: knownDefect('theme-named-like-object-member') },
+    () => {
+      for (const theme of ['toString', 'constructor', 'hasOwnProperty'])
+        withEditor({ theme }, (editor) => assert.equal(background(editor), 'rgb(30, 30, 30)'))
+    }
+  )
+
   test('the built-in themes hold these colours', () => {
     assert.deepEqual(load('/themes').default, {
       dark_vscode_tribute: {

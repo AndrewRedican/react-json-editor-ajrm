@@ -44,6 +44,12 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.17',
   },
+  'theme-named-like-object-member': {
+    summary:
+      'a theme named as every object has a member, such as "toString" or "constructor", is taken for a theme, and every colour is undefined',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'rerender-cancels-update': {
     summary: 'a re-render of the parent inside the wait cancels the pending update, so onChange never fires for that edit',
     issues: [],

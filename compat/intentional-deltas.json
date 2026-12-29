@@ -1510,6 +1510,20 @@
         "contract:explicit-undefined-throws",
         "contract:explicit-undefined-not-default"
       ]
+    },
+    {
+      "id": "theme-name-looked-up-among-the-themes",
+      "input": "theme is a name that is no theme but that every object has a member for: \"toString\", \"constructor\", \"hasOwnProperty\"",
+      "before": "the member is taken for the theme: every colour is undefined, the background included",
+      "after": "the name is unknown, and as for any unknown name the default theme is used",
+      "reason": "a theme is one of the themes the package ships, not whatever the object that holds them inherits",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:theme-named-like-object-member"
+      ]
     }
   ]
 }
