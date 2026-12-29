@@ -6,6 +6,41 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [2.5.16]
+No code change is needed to upgrade. What changes for you, by the version you come from, is in [UPGRADING.md](https://github.com/AndrewRedican/react-json-editor-ajrm/blob/main/UPGRADING.md).
+
+### Fixed
+- React 18 and 19: under `StrictMode` in a development build, or beside a component that suspends, on a root made with `createRoot`, no edit reached `onChange` and no error was shown. Edits are reported again (#218, #222). A render on a server no longer leaves a timer running in the server process.
+- An edit is no longer lost when the application renders again within the wait after a key press.
+- Pasted text of several lines is read once. It was read once for every line of it, so valid content was reported as an error, "Non-alphanumeric token '' is not allowed outside string notation", or made the editor throw (#149, #157, #207).
+- An opening bracket straight after a closing one, as in `{a: 1}{`, is reported as an error. It made the editor throw "Cannot read property 'string' of undefined", then and on every later update (#117, #167).
+- A text that only `JSON.parse` refuses, such as `[,1]`, is reported as an error. It made the editor throw "Error parsing failed", then and on every later update.
+- The caret stays where the user was typing when the editor renders its content again, on a root made with `createRoot`, and after a paste on every root. It jumped to the start of the content.
+- The caret stays inside the editor when an update prints the content shorter than it was typed or pasted. It was put after the editor, and nothing typed or pasted arrived until a click.
+- Text inside an element the editor did not create is read: what a browser leaves where text is dropped into the editor, and what the bold, italic and underline shortcuts wrap a selection in. Such text disappeared at the next update, or made every update throw. Dropped lines stay separate lines.
+- No console warning is printed when `locale` is omitted. English is the default and stays the default.
+- Every file that `es/index.js` loads is an ES module, so Rollup without its CommonJS plugin and Node's own `import` can load it.
+- Reading the content no longer takes time that grows with the square of its size. On one machine an update of 10,000 lines held the page for 3.7 s in Chromium, 1.5 s in Firefox and 2.7 s in WebKit; it now takes about 0.2 s in each. A paste of 700 formatted lines in Chromium took about 30 s and then failed; it takes about 2.5 s.
+
+### Not fixed yet
+- A paste of several thousand lines still holds the page in Chromium and WebKit, for about 20 s at 2,000 lines in Chromium: the time goes into the browser's own insertion of the text (#143, #152, #229).
+- When the application passes the reported value back as `placeholder`, the caret still goes to the start of the content (#88, #155), and an update that changes the indentation before the caret can leave it a few characters away.
+- 2.5.15 lists #87 as fixed. Its `<` and `>` are, but its example also has a double quote inside a string, which the editor still cuts the string at (#142).
+- In WebKit, the engine of Safari, pasted text with Windows line endings is still reported as an error.
+
+### Behaviour changes
+- The timer that reports edits starts when the editor is mounted and stops when it is unmounted; it started when the component was constructed and never stopped.
+- The component no longer calls the functions of `mitsuketa`, so replacing one on that object no longer changes what the editor does. Every import path resolves as before and returns what it returned.
+- Relative imports inside the package name their file, as in `require("./themes.js")`.
+- The bundle is smaller: about 43 kB minified and 12.7 kB gzipped, from 49.7 kB and 14.3 kB.
+- Every change is listed in `compat/INTENTIONAL-DELTAS.md`.
+
+### Tested with
+- React 16.2, 16, 17, 18 and 19, in development and production builds; Chromium, Firefox and WebKit.
+
+### Thanks
+- To those whose reports led to these fixes: @RonWang21 (#117), @wwitekk (#149), @eemorozov (#157), @GregLafranceBG (#167), @nahidshahin (#207), @raymondKelly (#218) and @hodasalah (#222).
+
 ## [2.5.15] - 2026-12-29
 No code change is needed to upgrade.
 
