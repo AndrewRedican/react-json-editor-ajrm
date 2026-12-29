@@ -27,7 +27,7 @@ module.exports = {
   'caret-lost-on-update': {
     summary:
       'on a root made with createRoot every update moves the caret away from where the user was typing: to the start of the content, or in WebKit to the start of the token',
-    issues: [88, 155],
+    issues: [],
     fixedIn: '2.5.16',
   },
   'caret-lost-after-paste': {
