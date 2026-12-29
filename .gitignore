@@ -1,7 +1,5 @@
 /node_modules/
 /dist/
-/example/node_modules/
-/example/dist/
 *.tgz
 /e2e/**/node_modules/
 /e2e/browser/build/
