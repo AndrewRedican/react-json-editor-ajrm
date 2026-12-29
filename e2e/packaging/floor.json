@@ -1,5 +1,5 @@
 {
-  "package": "2.5.14",
+  "package": "2.5.16",
   "kind": "published",
   "node": "24.24.0",
   "fixtures": {
@@ -43,13 +43,13 @@
       "consumer": "Rollup with node-resolve and no commonjs plugin, React 18 from the page, the locale from its documented path, which is a CommonJS file",
       "works": false,
       "stage": "build",
-      "detail": "[!] RollupError: node_modules/react-json-editor-ajrm/es/err.js (1:9): \"getType\" is not exported by \"node_modules/react-json-editor-ajrm/es/mitsuketa/index.js\", imported by \"node_modules/react-json-editor-ajrm/es/err.js\"."
+      "detail": "[!] RollupError: src/main.js (5:7): \"default\" is not exported by \"node_modules/react-json-editor-ajrm/locale/en.js\", imported by \"src/main.js\"."
     },
     "rollup-no-commonjs-es-paths-react18": {
       "consumer": "Rollup with node-resolve and no commonjs plugin, React 18 from the page, the locale from the es/ tree",
-      "works": false,
-      "stage": "build",
-      "detail": "[!] RollupError: node_modules/react-json-editor-ajrm/es/err.js (1:9): \"getType\" is not exported by \"node_modules/react-json-editor-ajrm/es/mitsuketa/index.js\", imported by \"node_modules/react-json-editor-ajrm/es/err.js\"."
+      "works": true,
+      "stage": "check",
+      "detail": "the editor mounts and shows its content"
     },
     "vite-react18": {
       "consumer": "Vite, an application built from index.html, React 18 with createRoot",
