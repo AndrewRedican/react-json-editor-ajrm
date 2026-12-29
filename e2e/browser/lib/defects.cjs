@@ -52,6 +52,12 @@ module.exports = {
     issues: [88, 155],
     fixedIn: '2.5.17',
   },
+  'empty-content-misreported': {
+    summary:
+      'after everything is deleted onChange receives undefined for every value where the browser leaves nothing behind, and a line break as the text where it leaves one',
+    issues: [100],
+    fixedIn: '2.5.17',
+  },
   'undo-lost-on-update': {
     summary: 'once an update has rendered the content again, undo and redo do nothing',
     issues: [233],

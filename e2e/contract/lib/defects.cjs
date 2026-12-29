@@ -34,6 +34,12 @@ module.exports = {
     issues: [85],
     fixedIn: '2.5.17',
   },
+  'empty-content-misreported': {
+    summary:
+      'an editor with nothing in it gives onChange and onBlur undefined for every value, and one with only a line break or white space gives that white space as its text',
+    issues: [100],
+    fixedIn: '2.5.17',
+  },
   'change-on-refused-paste': {
     summary: 'under viewOnly a paste is refused and onChange is called all the same',
     issues: [],

@@ -107,6 +107,16 @@ test('typing into an empty editor is read as the user wrote it', async ({ editor
   expect(change.jsObject).toEqual({ a: [1, 2] })
 })
 
+test('an editor emptied with select all and Delete is reported as empty', async ({ editor, page, defect }) => {
+  await editor.mount({ placeholder })
+  await editor.content.click()
+  await page.keyboard.press('ControlOrMeta+a')
+  const change = await editor.change(() => page.keyboard.press('Delete'))
+  expect(await editor.text()).toBe('')
+  defect('empty-content-misreported')
+  expect(change).toMatchObject({ plainText: '', markupText: '', json: '', lines: 1, error: false })
+})
+
 test('under viewOnly neither keys nor a cut nor a paste change the content', async ({ editor, page }) => {
   await editor.mount({ placeholder, viewOnly: true })
   const before = plain(await editor.text())

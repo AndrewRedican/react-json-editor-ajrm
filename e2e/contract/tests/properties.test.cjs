@@ -240,6 +240,33 @@ describe('onChange and onBlur', () => {
     }
   )
 
+  for (const [name, markup] of [
+    ['with nothing in it', ''],
+    ['with a line break alone', '<br>'],
+    ['with white space alone', ' \n '],
+  ]) {
+    test(
+      `an editor ${name} is reported as empty, with no value and no error`,
+      { expectFailure: knownDefect('empty-content-misreported') },
+      () => {
+        const changes = []
+        const blurs = []
+        const props = { placeholder: { a: 1 }, onChange: (values) => changes.push(values), onBlur: (values) => blurs.push(values) }
+        withEditor(props, (editor) => {
+          editor.content.innerHTML = markup
+          editor.content.focus()
+          editor.content.blur()
+          flush(() => editor.instance.update())
+          const empty = { plainText: '', markupText: '', json: '', jsObject: undefined, lines: 1, error: false }
+          assert.deepEqual(blurs, [empty])
+          assert.deepEqual(changes, [empty])
+          assert.equal(editor.instance.state.plainText, '')
+          assert.equal(editor.instance.state.lines, 1)
+        })
+      }
+    )
+  }
+
   test('neither is required', (context) => {
     recordExecCommand(context)
     withEditor({ placeholder: { a: 1 } }, (editor) => {

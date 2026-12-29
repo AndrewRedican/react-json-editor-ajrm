@@ -995,7 +995,16 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             const
                 containerNode = (something as Node).cloneNode(true),
                 hasChildren   = containerNode.hasChildNodes();
-            if(!hasChildren) return '';
+            if(!hasChildren) return {
+                tokens   : [],
+                noSpaces : '',
+                indented : '',
+                json     : '',
+                jsObject : undefined,
+                markup   : '',
+                lines    : 1,
+                error    : false
+            };
             const children = containerNode.childNodes;
 
             let buffer: ContentBuffer = {
@@ -1906,6 +1915,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 buffer.indented += token.string;
                 if(['space','linebreak'].indexOf(token.type)===-1) buffer.tokens_plainText += token.string;
             }
+            if(buffer.tokens_plainText==='') buffer.indented = '';
             if(error){
                 function isFunction(functionToCheck: unknown) {
                     return functionToCheck && {}.toString.call(functionToCheck) === '[object Function]';
