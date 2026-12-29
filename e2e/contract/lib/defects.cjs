@@ -121,6 +121,12 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.17',
   },
+  'backslash-before-closing-quote': {
+    summary:
+      'a quote after a backslash is taken for an escaped quote even when the backslash is itself escaped, so a string that ends in a backslash, such as "c:\\\\", never ends and is reported as an error',
+    issues: [188, 200],
+    fixedIn: '2.5.17',
+  },
   'paste-left-to-insert-text': {
     summary:
       "pasted text is handed to the browser's insertText command, which holds the page for seconds on a large text and changes its spaces and line endings on the way in",

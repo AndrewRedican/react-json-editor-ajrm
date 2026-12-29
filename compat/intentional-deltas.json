@@ -1223,6 +1223,30 @@
       "pins": [
         "contract:word-ends-quoted-key"
       ]
+    },
+    {
+      "id": "string-closed-after-escaped-backslash",
+      "input": "a text or a placeholder with a string or a key that ends in a backslash, written \\\\ as JSON writes it, such as { \"path\": \"c:\\\\\" }",
+      "before": "the quote that ends the string is taken for an escaped quote, because a backslash stands before it, so the string runs on into what follows: the content is reported as an error, \"Missing/invalid closing string\", and no value. A placeholder with such a string is displayed, and becomes an error at the first update",
+      "after": "a quote ends the string when an even number of backslashes stands before it, and the value is reported. An escaped backslash before an apostrophe keeps both of its backslashes in the JSON",
+      "reason": "it is valid JSON: two backslashes are one escaped backslash, and escape nothing after them",
+      "issues": [
+        188,
+        200
+      ],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "string-ending-in-a-backslash",
+        "generated-025-value",
+        "generated-043-value",
+        "generated-061-value",
+        "generated-150-value",
+        "generated-198-value"
+      ],
+      "pins": [
+        "contract:backslash-before-closing-quote"
+      ]
     }
   ]
 }

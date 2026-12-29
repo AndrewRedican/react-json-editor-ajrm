@@ -361,6 +361,39 @@ describe('valid JSON that holds what the editor took for something else', () => 
       }
     })
 
+  for (const text of [
+    String.raw`{ "test": "abc\\def\\" }`,
+    String.raw`{ "path": "c:\\", "next": 1 }`,
+    String.raw`{ "a": "\\\\", "b": ["\\"] }`,
+  ])
+    test(
+      `a string that ends in a backslash ends where its quote is: ${text}`,
+      { expectFailure: knownDefect('backslash-before-closing-quote') },
+      () => {
+        for (const values of bothWays(text)) {
+          assert.equal(values.error, false)
+          assert.deepEqual(values.jsObject, JSON.parse(text))
+          assert.equal(values.json, JSON.stringify(JSON.parse(text)))
+        }
+      }
+    )
+
+  test(
+    'a string in single quotes that ends in a backslash ends where its quote is',
+    { expectFailure: knownDefect('backslash-before-closing-quote') },
+    () => {
+      const values = valuesFor({ placeholder: {}, text: String.raw`{ 'test': 'abc\\def\\' }` })
+      assert.equal(values.error, false)
+      assert.deepEqual(values.jsObject, { test: 'abc\\def\\' })
+    }
+  )
+
+  test('a backslash before a quote still keeps the string open', () => {
+    const values = valuesFor({ placeholder: {}, text: String.raw`{ "a": "say \"hi\"", "b": 'it\'s' }` })
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, { a: 'say "hi"', b: "it's" })
+  })
+
   test('true, false and null between tokens are still values', () => {
     const values = valuesFor({ placeholder: {}, text: '{ "a": true, "b": [false, null], "c": "true" }' })
     assert.equal(values.error, false)

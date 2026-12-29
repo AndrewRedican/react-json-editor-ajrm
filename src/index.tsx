@@ -1258,9 +1258,10 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                             const
                                 previousToken = buffer.tokens_fallback[i - 1],
                                 _string       = previousToken.string,
-                                _type         = previousToken.type,
-                                _char         = _string.charAt(_string.length - 1);
-                            if(_type==='string' && _char==='\\') break;
+                                _type         = previousToken.type;
+                            let backslashes = 0;
+                            while(_string.charAt(_string.length - 1 - backslashes)==='\\') backslashes++;
+                            if(_type==='string' && backslashes % 2 === 1) break;
                         }
                         if(buffer2.stringOpen===string){ buffer2.stringOpen = false; break; }
                     break;
@@ -1696,6 +1697,11 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                         i++;
                         continue;
                     }
+                    if(current==='\\' && next==='\\'){
+                        noEscapedSingleQuote += current + next;
+                        i++;
+                        continue;
+                    }
                 }
                 noEscapedSingleQuote += current;
             }
@@ -1755,7 +1761,11 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 if(!positioned){
                     let from = 0;
                     for(let kept = locateJsonError(buffer.json); kept > 0; kept--){
-                        if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==="'") from++;
+                        if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==='\\' && kept > 1){
+                            from++;
+                            kept--;
+                        }
+                        else if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==="'") from++;
                         from++;
                     }
                     for(let i = 0; i < buffer.tokens_merge.length; i++)
