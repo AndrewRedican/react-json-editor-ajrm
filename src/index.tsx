@@ -1447,7 +1447,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                                     }));
                                     break;
                                 }
-                                if(string==='['&&i>0)
+                                if(string==='['&&symbolBefore(i)!=='')
                                 if(!followsSymbol(i,[':','[',','])){
                                     setError(i,format(locale.invalidToken.tokenSequence.permitted, {
                                         firstToken: "[",

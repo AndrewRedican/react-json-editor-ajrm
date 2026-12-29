@@ -429,6 +429,21 @@ describe('valid JSON that holds what the editor took for something else', () => 
     assert.deepEqual(valuesFor({ placeholder: {}, text: '{ e5: 1, a1e5: 2 }' }).jsObject, { e5: 1, a1e5: 2 })
   })
 
+  for (const text of [' [1]', ' [] ', '\n\t[ { "a": [] } ]'])
+    test(
+      `white space before an array at the root is white space: ${JSON.stringify(text)}`,
+      { expectFailure: knownDefect('space-before-root-array') },
+      () => {
+        const values = valuesFor({ placeholder: {}, text })
+        assert.equal(values.error, false)
+        assert.deepEqual(values.jsObject, JSON.parse(text))
+      }
+    )
+
+  test('an array after a value is still reported as an error', () => {
+    for (const text of ['[1] [2]', '{ "a": 1 } [2]', '{ "a": 1 [2] }']) assert.notEqual(valuesFor({ placeholder: {}, text }).error, false)
+  })
+
   test('true, false and null between tokens are still values', () => {
     const values = valuesFor({ placeholder: {}, text: '{ "a": true, "b": [false, null], "c": "true" }' })
     assert.equal(values.error, false)

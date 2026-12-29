@@ -139,6 +139,12 @@ module.exports = {
     issues: [141, 153],
     fixedIn: '2.5.17',
   },
+  'space-before-root-array': {
+    summary:
+      'white space before an array at the root is taken for a token before it, so " [1]" is reported as an error, "\'[\' token can only be followed by \':, [, ,\' token(s)"; before an object it is accepted',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'paste-left-to-insert-text': {
     summary:
       "pasted text is handed to the browser's insertText command, which holds the page for seconds on a large text and changes its spaces and line endings on the way in",

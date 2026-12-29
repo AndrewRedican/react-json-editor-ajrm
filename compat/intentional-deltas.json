@@ -1365,6 +1365,24 @@
       "pins": [
         "contract:exponent-rejected"
       ]
+    },
+    {
+      "id": "space-before-root-array",
+      "input": "a text that is an array with white space before its opening bracket, such as \" [1]\"",
+      "before": "the content is reported as an error, \"'[' token can only be followed by ':, [, ,' token(s)\", and no value; the same white space before an object is accepted",
+      "after": "white space before the array is white space, and the value is reported",
+      "reason": "it is valid JSON; the check that an opening bracket follows a colon, a comma or another opening bracket was skipped only for the very first token, white space included",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "conformance-y_array_with_leading_space",
+        "conformance-y_structure_whitespace_array",
+        "generated-201-damaged"
+      ],
+      "pins": [
+        "contract:space-before-root-array"
+      ]
     }
   ]
 }
