@@ -145,6 +145,12 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.17',
   },
+  'digit-after-line-break': {
+    summary:
+      'a digit that follows a line break in the same text node is read as text, so a number at the start of a line is reported as an error, "Strings must be wrapped by quotes"',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'paste-left-to-insert-text': {
     summary:
       "pasted text is handed to the browser's insertText command, which holds the page for seconds on a large text and changes its spaces and line endings on the way in",

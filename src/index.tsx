@@ -1083,7 +1083,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                         case '4'      : case '5'      :
                         case '6'      : case '7'      :
                         case '8'      : case '9'      :
-                            if(buffer.active==='string') pushAndStore(char,'string');
+                            if(buffer.active==='string' && buffer.string!=='\n') pushAndStore(char,'string');
                             else pushAndStore(char,'number');
                         break;
                         case 'e'  : case 'E'  :

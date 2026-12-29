@@ -444,6 +444,18 @@ describe('valid JSON that holds what the editor took for something else', () => 
     for (const text of ['[1] [2]', '{ "a": 1 } [2]', '{ "a": 1 [2] }']) assert.notEqual(valuesFor({ placeholder: {}, text }).error, false)
   })
 
+  // One text node holds the line breaks of a text that was pasted or set as a whole.
+  for (const text of ['[\n1,\n2\n]', '{ "a":\n1,\n"b":\n[\n20\n]\n}'])
+    test(
+      `a number at the start of a line is a number: ${JSON.stringify(text)}`,
+      { expectFailure: knownDefect('digit-after-line-break') },
+      () => {
+        const values = valuesFor({ placeholder: {}, text })
+        assert.equal(values.error, false)
+        assert.deepEqual(values.jsObject, JSON.parse(text))
+      }
+    )
+
   test('true, false and null between tokens are still values', () => {
     const values = valuesFor({ placeholder: {}, text: '{ "a": true, "b": [false, null], "c": "true" }' })
     assert.equal(values.error, false)

@@ -64,6 +64,16 @@ test('text indented with tabs is parsed', async ({ editor, page, defect }) => {
   expect(change.jsObject).toEqual(parsed)
 })
 
+test('pasted lines that are not indented and begin with a number are parsed', async ({ editor, page, defect }) => {
+  await editor.mount()
+  await editor.copy('{\n"a":\n1,\n"b": [\n1,\n2\n]\n}')
+  await editor.content.click()
+  const change = await editor.attempt(() => page.keyboard.press('ControlOrMeta+v'))
+  defect('adjacent-text-nodes-multiply')
+  expect(editor.errors).toEqual([])
+  expect(change.jsObject).toEqual(parsed)
+})
+
 test('after a paste of several lines the editor still follows the typing', async ({ editor, page, defect }) => {
   await editor.mount()
   await editor.copy(severalLines)
