@@ -4,7 +4,7 @@
 
 # react-json-editor-ajrm
 
-![npm](https://img.shields.io/npm/v/react-json-editor-ajrm.svg) ![npm](https://img.shields.io/npm/dm/react-json-editor-ajrm.svg) [![All Contributors](https://img.shields.io/badge/all_contributors-29-orange.svg?style=flat-square)](#contributors) ![license](https://img.shields.io/npm/l/react-json-editor-ajrm.svg)
+![npm](https://img.shields.io/npm/v/react-json-editor-ajrm.svg) ![npm](https://img.shields.io/npm/dm/react-json-editor-ajrm.svg) [![All Contributors](https://img.shields.io/badge/all_contributors-47-orange.svg?style=flat-square)](#contributors) ![license](https://img.shields.io/npm/l/react-json-editor-ajrm.svg)
 
 A React component for viewing and editing JSON as text, with syntax colouring and error messages in eleven languages.
 
@@ -239,6 +239,28 @@ Thanks goes to these wonderful people :smile::
   </tr>
   <tr>
     <td align="center"><a href="https://github.com/hodasalah"><img src="https://avatars.githubusercontent.com/u/37372736?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Hoda Salah</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Ahodasalah" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/WillFr"><img src="https://avatars.githubusercontent.com/u/17147224?v=4?s=100" width="100px;" alt=""/><br /><sub><b>WillFr</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3AWillFr" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/pascal-codetaal"><img src="https://avatars.githubusercontent.com/u/42676840?v=4?s=100" width="100px;" alt=""/><br /><sub><b>pascal-codetaal</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Apascal-codetaal" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/minbelapps"><img src="https://avatars.githubusercontent.com/u/17129475?v=4?s=100" width="100px;" alt=""/><br /><sub><b>minbelapps</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Aminbelapps" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/caopengau"><img src="https://avatars.githubusercontent.com/u/18650321?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Cao Peng</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Acaopengau" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/mason-cognitiv"><img src="https://avatars.githubusercontent.com/u/42151351?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Mason Halstead</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Amason-cognitiv" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/ksinas"><img src="https://avatars.githubusercontent.com/u/12547221?v=4?s=100" width="100px;" alt=""/><br /><sub><b>ksinas</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Aksinas" title="Bug reports">🐛</a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/CMonjo"><img src="https://avatars.githubusercontent.com/u/31744890?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Camille</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3ACMonjo" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/kopax"><img src="https://avatars.githubusercontent.com/u/1866564?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Dimitri KOPRIWA</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Akopax" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/faizan-tariq"><img src="https://avatars.githubusercontent.com/u/5156205?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Faizan Tariq</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Afaizan-tariq" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/cha0s"><img src="https://avatars.githubusercontent.com/u/298123?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Ruben R</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Acha0s" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/mpeula"><img src="https://avatars.githubusercontent.com/u/11667252?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Miguel Monteagudo</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Ampeula" title="Bug reports">🐛</a> <a href="#ideas-mpeula" title="Ideas, Planning, & Feedback">🤔</a></td>
+    <td align="center"><a href="https://github.com/brunogenaro"><img src="https://avatars.githubusercontent.com/u/3578942?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Bruno Genaro</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Abrunogenaro" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/merlich9"><img src="https://avatars.githubusercontent.com/u/43143678?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Michael Erlich</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Amerlich9" title="Bug reports">🐛</a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/zakariametal"><img src="https://avatars.githubusercontent.com/u/32070637?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Muhammad Zakaria Musa</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Azakariametal" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/wu-ctrl"><img src="https://avatars.githubusercontent.com/u/56463086?v=4?s=100" width="100px;" alt=""/><br /><sub><b>wu-ctrl</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3Awu-ctrl" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/IdoWeitzman"><img src="https://avatars.githubusercontent.com/u/69632138?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Ido Weitzman</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3AIdoWeitzman" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/FDUS105301"><img src="https://avatars.githubusercontent.com/u/103139340?v=4?s=100" width="100px;" alt=""/><br /><sub><b>FDUS105301</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3AFDUS105301" title="Bug reports">🐛</a></td>
+    <td align="center"><a href="https://github.com/MrArun005"><img src="https://avatars.githubusercontent.com/u/62166323?v=4?s=100" width="100px;" alt=""/><br /><sub><b>Arun Mallikarjun</b></sub></a><br /><a href="https://github.com/AndrewRedican/react-json-editor-ajrm/issues?q=author%3AMrArun005" title="Bug reports">🐛</a></td>
   </tr>
 </table>
 
