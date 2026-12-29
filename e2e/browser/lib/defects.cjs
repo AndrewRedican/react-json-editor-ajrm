@@ -27,11 +27,17 @@ module.exports = {
   'caret-lost-on-update': {
     summary:
       'on a root made with createRoot every update moves the caret away from where the user was typing: to the start of the content, or in WebKit to the start of the token',
-    issues: [88, 155],
+    issues: [],
     fixedIn: '2.5.16',
   },
   'caret-lost-after-paste': {
     summary: 'after a paste the caret is moved away from the pasted text, on every kind of root',
+    issues: [],
+    fixedIn: '2.5.16',
+  },
+  'caret-leaves-editor': {
+    summary:
+      'when an update prints the text before the caret shorter than it was, as after a paste of several lines at the end of the content, the caret is put after the editor, and nothing typed or pasted arrives until a click',
     issues: [],
     fixedIn: '2.5.16',
   },

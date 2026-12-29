@@ -67,6 +67,31 @@ test('the caret stays after a paste inside a value', async ({ editor, page, defe
   expect(solid((await editor.caret()).before)).toBe("{name:'valuXYZ")
 })
 
+test('the caret stays in the editor when an update removes white space at the end', async ({ editor, page, root, browserName, defect }) => {
+  await editor.mount({ placeholder })
+  await editor.placeCaret('}')
+  await editor.change(() => page.keyboard.type(' '))
+  // WebKit leaves a lost caret at the start of the white space that was typed, which is the end.
+  if (lostFirst(root)) defect('caret-lost-on-update', browserName !== 'webkit')
+  else defect('caret-leaves-editor')
+  const caret = await editor.caret()
+  expect(caret && solid(caret.before)).toBe("{name:'value',count:12}")
+})
+
+test('the caret stays in the editor after several lines are pasted at the end', async ({ editor, page, defect }) => {
+  await editor.mount()
+  await editor.copy('{\n  "a": 1,\n  "b": "x"\n}')
+  await editor.content.click()
+  await editor.attempt(() => page.keyboard.press('ControlOrMeta+v'))
+  await page.evaluate(() => window.harness.afterNextPaint())
+  defect('adjacent-text-nodes-multiply')
+  defect('caret-leaves-editor')
+  const caret = await editor.caret()
+  expect(caret && solid(caret.before)).toBe('{"a":1,"b":"x"}')
+  const change = await editor.attempt(() => page.keyboard.type(' '))
+  expect(change && change.jsObject).toEqual({ a: 1, b: 'x' })
+})
+
 test('the caret stays when the application hands the reported value back as placeholder', async ({ editor, page, defect }) => {
   await editor.mount({ placeholder }, { controlled: true })
   await editor.placeCaret("'valu")

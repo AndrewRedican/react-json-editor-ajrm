@@ -175,6 +175,106 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "sunpar",
+      "name": "Sundeep Paruchuri",
+      "avatar_url": "https://avatars.githubusercontent.com/u/2080734?v=4",
+      "profile": "https://github.com/sunpar",
+      "contributions": [
+        "bug"
+      ]
+    },
+    {
+      "login": "jurmann",
+      "name": "jurmann",
+      "avatar_url": "https://avatars.githubusercontent.com/u/23388989?v=4",
+      "profile": "https://github.com/jurmann",
+      "contributions": [
+        "bug"
+      ]
+    },
+    {
+      "login": "vernak2539",
+      "name": "Alex Vernacchia",
+      "avatar_url": "https://avatars.githubusercontent.com/u/521270?v=4",
+      "profile": "https://byvernacchia.com",
+      "contributions": [
+        "bug"
+      ]
+    },
+    {
+      "login": "eemorozov",
+      "name": "eemorozov",
+      "avatar_url": "https://avatars.githubusercontent.com/u/37378163?v=4",
+      "profile": "https://github.com/eemorozov",
+      "contributions": [
+        "bug",
+        "code"
+      ]
+    },
+    {
+      "login": "jluxenberg",
+      "name": "Jared Luxenberg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/450478?v=4",
+      "profile": "http://www.jaredlux.com",
+      "contributions": [
+        "bug"
+      ]
+    },
+    {
+      "login": "RonWang21",
+      "name": "litttle W",
+      "avatar_url": "https://avatars.githubusercontent.com/u/55907020?v=4",
+      "profile": "https://github.com/RonWang21",
+      "contributions": [
+        "bug"
+      ]
+    },
+    {
+      "login": "wwitekk",
+      "name": "wwitekk",
+      "avatar_url": "https://avatars.githubusercontent.com/u/4947059?v=4",
+      "profile": "https://github.com/wwitekk",
+      "contributions": [
+        "bug"
+      ]
+    },
+    {
+      "login": "GregLafranceBG",
+      "name": "Greg Lafrance",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81984827?v=4",
+      "profile": "https://github.com/GregLafranceBG",
+      "contributions": [
+        "bug"
+      ]
+    },
+    {
+      "login": "nahidshahin",
+      "name": "Nahid Mahbub",
+      "avatar_url": "https://avatars.githubusercontent.com/u/1224995?v=4",
+      "profile": "https://www.insight-centre.org/users/nahid-mahbub",
+      "contributions": [
+        "bug"
+      ]
+    },
+    {
+      "login": "raymondKelly",
+      "name": "raymondKelly",
+      "avatar_url": "https://avatars.githubusercontent.com/u/44653931?v=4",
+      "profile": "https://github.com/raymondKelly",
+      "contributions": [
+        "bug"
+      ]
+    },
+    {
+      "login": "hodasalah",
+      "name": "Hoda Salah",
+      "avatar_url": "https://avatars.githubusercontent.com/u/37372736?v=4",
+      "profile": "https://github.com/hodasalah",
+      "contributions": [
+        "bug"
+      ]
     }
   ],
   "commitConvention": "none"
