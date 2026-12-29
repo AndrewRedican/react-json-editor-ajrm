@@ -16,7 +16,7 @@ module.exports = {
   'es-tree-not-es-modules': {
     summary: 'es/index.js and es/err.js import a CommonJS file, and relative imports in es/ carry no extension',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'reset-loops': {
     summary: 'with reset set, one valid edit re-renders until React stops it with "Maximum update depth exceeded"',

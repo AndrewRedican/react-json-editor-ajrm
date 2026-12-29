@@ -57,6 +57,9 @@
     "transform": {
       "^.+\\.(js|ts|tsx)$": "<rootDir>/test/jest.transform.js"
     },
+    "moduleNameMapper": {
+      "^(\\.{1,2}/.*)\\.js$": "$1"
+    },
     "moduleFileExtensions": [
       "js",
       "jsx",

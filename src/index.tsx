@@ -1,9 +1,8 @@
 import React, { Component }   from 'react';
-import themes                 from './themes';
-import { identical, getType } from './mitsuketa';
-import err                    from './err';
-import { format }             from './locale';
-import defaultLocale          from './locale/en';
+import themes                 from './themes.js';
+import err                    from './err.js';
+import { format }             from './locale/index.js';
+import defaultLocale          from './locale/en.js';
 import {
     BracketPosition,
     BracketState,
@@ -17,6 +16,7 @@ import {
     FallbackToken,
     JSONInputProperties,
     JSONInputState,
+    Keyed,
     MergedToken,
     NormalToken,
     PlaceholderBuffer,
@@ -35,6 +35,48 @@ import {
     TokenType,
     Unread
 } from './types';
+
+function getType(identity: unknown){
+    if(identity === null) return 'null';
+    const it = typeof identity;
+    if(it === 'object') if(Array.isArray(identity)) return 'array';
+    return it;
+}
+
+function sameType(identityA: unknown, identityB: unknown){
+    const typeA = getType(identityA); return typeA === getType(identityB) ? typeA : false;
+}
+
+function sameStructure(identityA: unknown, identityB: unknown){
+    const typeMatch = sameType(identityA,identityB);
+    if(typeMatch === false) return false;
+    if(['array','object'].indexOf(typeMatch) > -1){
+        const
+            AKeys     = Object.keys(identityA as Keyed),
+            BKeys     = Object.keys(identityB as Keyed),
+            AKeyCount = AKeys.length,
+            BKeyCount = BKeys.length;
+        if(!(AKeyCount === BKeyCount)) return false;
+        if(AKeyCount === 0) return true;
+        for (var i = 0; i < AKeyCount; i++) {
+            if(AKeys[i] !== BKeys[i]) return false;
+        }
+    }
+    return typeMatch;
+}
+
+function identical(identityA: unknown, identityB: unknown): boolean {
+    const structureMatch = sameStructure(identityA,identityB);
+    if(structureMatch === false) return structureMatch;
+    if(['array','object'].indexOf(structureMatch as string) === -1) return identityA === identityB;
+    const Keys = Object.keys(identityA as Keyed), KeyCount = Keys.length;
+    var childMatch = true;
+    for(var i = 0; i < KeyCount; i++) {
+        const Key = Keys[i], identicalMatch = identical((identityA as Keyed)[Key],(identityB as Keyed)[Key]);
+        if(identicalMatch === false){ childMatch = identicalMatch; break; };
+    }
+    return childMatch;
+}
 
 function locateJsonError(text: string){
     let at = 0;

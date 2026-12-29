@@ -305,6 +305,15 @@ export interface CharacterCount {
  */
 export type Unread<T, Dead> = Dead extends never ? T : T;
 
+/**
+ * An object or an array read by its keys. The comparison of two placeholders and the search
+ * of the error helpers walk both alike; they are the package's own copies of what they once
+ * imported from `mitsuketa`, which is a CommonJS file in `es/` too.
+ */
+export interface Keyed {
+  [key: string]: unknown;
+}
+
 /*
  * The tokeniser, reading the content of the editor.
  */
