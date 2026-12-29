@@ -6,6 +6,26 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [2.5.15] - 2026-12-29
+No code change is needed to upgrade.
+
+### Security
+- Text and colours are escaped where the editor writes its content into the page. Before, markup inside a key, a string, pasted text or a colour was parsed by the browser, so content written by someone else could add elements and scripts to the page that showed it. Every earlier version is affected: see the advisory GHSA-8598-mrcr-8q95. Thanks to @sunpar (#87), @jurmann (#91), @vernak2539 (#113), @eemorozov (#156) and @jluxenberg (#206), whose reports led to it; @eemorozov also proposed escaping the content (#158).
+
+### Fixed
+- Tags and entities inside strings are displayed and reported as they were written: `'<b>bold</b>'` no longer becomes an element, and `'&amp;'` no longer comes back as `'&'` (#87, #91, #113, #156, #206).
+
+### Changed
+- The README says what the component is and does. The notice of 2023 that announced the deprecation of the package is withdrawn: the package is maintained again.
+- The manifest gives the repository by its HTTPS address, which npm needs to link a release to the commit it was built from.
+
+### Behaviour changes
+- `markupText` and the HTML of the content hold `&lt;`, `&gt;` and `&amp;` for `<`, `>` and `&`, and `&quot;` for a double quote inside the `value` attribute of a token, which every key or string typed in double quotes has. A token with `<` or `>` in it is no longer wrapped in an `xmp` element. A test that compares `markupText` or a snapshot of such content needs its expectation renewed. `plainText`, `json`, `jsObject`, `lines` and `error` are unchanged. Every change is listed in `compat/INTENTIONAL-DELTAS.md`.
+
+## [2.5.14] - 2023-01-29
+### Changed
+- The README announced that the package would be deprecated. The code is that of 2.5.13.
+
 ## [2.5.13] - 2020-10-15
 ### Fix
 - Re-published project to fix import issue introduced on version `2.5.10`. @andrewredican

@@ -49,6 +49,17 @@ module.exports = [
   { id: 'string-true-null-number', issues: [119], kind: 'value', input: { a: 'true', b: 'null', c: '123', d: 'undefined' } },
   { id: 'string-false-typed', issues: [119], kind: 'text', input: '{ "a": "false" }' },
 
+  // Markup inside strings and keys
+  { id: 'tag-inside-a-string', issues: [87, 91, 113, 156], kind: 'value', input: { a: '<b>bold</b>' } },
+  { id: 'tag-inside-a-string-typed', issues: [87, 91, 113, 156], kind: 'text', input: '{ "a": "<b>bold</b>" }' },
+  { id: 'tag-inside-a-key', issues: [87, 91, 113, 156], kind: 'value', input: { '<i>k</i>': 1 } },
+  { id: 'closing-tag-inside-a-string', issues: [87, 91, 113, 156], kind: 'value', input: { a: '</xmp><i>out</i>' } },
+  { id: 'angle-brackets-inside-a-string', issues: [87, 91], kind: 'value', input: { a: '1 < 2 > 0' } },
+  { id: 'entity-inside-a-string', issues: [206], kind: 'value', input: { a: '&amp;', b: '&lt;i&gt;' } },
+  { id: 'entity-inside-a-string-typed', issues: [206], kind: 'text', input: '{ "a": "&amp;" }' },
+  { id: 'ampersand-inside-a-string', issues: [206], kind: 'value', input: { a: 'fish & chips' } },
+  { id: 'double-quotes-inside-a-single-quoted-string-typed', issues: [142], kind: 'text', input: `{ 'a': 'x" title="y' }` },
+
   // Layout of what is typed or pasted
   { id: 'unformatted-json', issues: [89], kind: 'text', input: '{"a":1,"b":[1,2,{"c":null}],"d":"e"}' },
   { id: 'empty-content', issues: [100], kind: 'text', input: '' },

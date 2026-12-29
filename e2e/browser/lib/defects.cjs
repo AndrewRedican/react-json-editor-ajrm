@@ -134,6 +134,12 @@ module.exports = {
     issues: [],
     fixedIn: null,
   },
+  'markup-not-escaped': {
+    summary:
+      'text and colours are written into the markup as they are, so a tag in them becomes an element and a double quote ends an attribute',
+    issues: [87, 91, 113, 156, 206],
+    fixedIn: '2.5.15',
+  },
   'labels-ignore-wrapping': {
     summary: 'a line that wraps pushes the lines after it down while their numbers stay where they were',
     issues: [8, 145, 219],
