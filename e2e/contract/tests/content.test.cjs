@@ -335,6 +335,9 @@ describe('a placeholder whose strings hold quotes', () => {
       'a double quote inside a string among brackets',
       { userID: 'Sum({< DateNum = {">=$(vGlobalStartDate)<=$(vGlobalEndDate)"},FrequencyNumber = {1}>} [Firm TNA])' },
     ],
+    ['a string that begins and ends with a double quote', { text: '"lorem ipsum dolor sit amet"' }],
+    ['a string that holds JSON', { test: '[{"a":"abc","d":"edf","c":1}]' }],
+    ['a string that ends with a quoted word', { expression: 'input1.ServiceCat ==  "other"' }],
     [
       'a double quote and a line break inside a string',
       { author: 'John Doe', description: 'a single-sign-on protocol "OAuth2 API".\nsee less' },

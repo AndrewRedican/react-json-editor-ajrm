@@ -1175,7 +1175,9 @@
         142,
         137,
         87,
-        144
+        144,
+        195,
+        212
       ],
       "release": "2.5.17",
       "test": "e2e/contract/tests/content.test.cjs",

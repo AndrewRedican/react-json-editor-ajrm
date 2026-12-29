@@ -147,7 +147,7 @@ module.exports = {
   'escaped-quote-ends-placeholder-string': {
     summary:
       'a double quote inside a string or a key of the placeholder ends the string where the quote is: the rest is shown as other tokens or not at all, and the first update reports an error',
-    issues: [142, 137, 87, 144],
+    issues: [142, 137, 87, 144, 195, 212],
     fixedIn: '2.5.17',
   },
   'word-ends-quoted-key': {
