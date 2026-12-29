@@ -104,6 +104,11 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.16',
   },
+  'tab-rejected': {
+    summary: 'a tab between tokens, as in a text indented with tabs, is read as part of a token and reported as an error',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'markup-not-escaped': {
     summary:
       'text and colours are written into the markup as they are, so a tag in them becomes an element and a double quote ends an attribute',

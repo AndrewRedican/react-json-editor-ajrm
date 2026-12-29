@@ -932,7 +932,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     const char = text.charAt(i);
                     switch(char){
                         case '"'      : case "'"      : pushAndStore(char,'delimiter'); break;
-                        case ' '      : case '\u00A0' : pushAndStore(char,'space');     break;
+                        case ' '      : case '\u00A0' :
+                        case '\t'     : pushAndStore(char,'space');     break;
                         case '{'      : case '}'      :
                         case '['      : case ']'      :
                         case ':'      : case ','      : pushAndStore(char,'symbol');    break;

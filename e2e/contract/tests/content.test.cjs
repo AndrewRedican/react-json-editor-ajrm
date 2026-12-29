@@ -101,6 +101,18 @@ describe('the content values of valid content', () => {
     assert.equal(values.json, '{"a":[1,"two",null],"b":{"c":false}}')
   })
 
+  test('a tab between tokens is read as white space', { expectFailure: knownDefect('tab-rejected') }, () => {
+    const values = valuesFor({ placeholder: {}, text: '{\n\t"a": 1,\n\t"b": [\n\t\t2\n\t]\n}' })
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, { a: 1, b: [2] })
+    assert.equal(values.json, '{"a":1,"b":[2]}')
+  })
+
+  test('a tab inside a string stays in the string', () => {
+    const values = valuesFor({ placeholder: {}, text: `{ a: 'x\ty' }` })
+    assert.equal(values.json, '{"a":"x\ty"}')
+  })
+
   // A browser leaves a pasted text of several lines as text nodes side by side.
   test('text held in several text nodes side by side is read once', { expectFailure: knownDefect('adjacent-text-nodes-multiply') }, () => {
     const changes = []

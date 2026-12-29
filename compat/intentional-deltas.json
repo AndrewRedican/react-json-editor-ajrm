@@ -1111,6 +1111,20 @@
       "pins": [
         "contract:es-tree-not-es-modules"
       ]
+    },
+    {
+      "id": "tab-read-as-white-space",
+      "input": "a text with a tab between its tokens, as a text indented with tabs has on every line",
+      "before": "the tab is read as the start of a token, and the error \"Missing/invalid opening string\" is reported for content that is valid. A browser's own handling of a paste hid this by turning each pasted tab into spaces",
+      "after": "a tab between tokens is white space, as a space is. A tab inside a string stays in the string",
+      "reason": "JSON counts the tab as white space, and many editors indent with it",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:tab-rejected"
+      ]
     }
   ]
 }
