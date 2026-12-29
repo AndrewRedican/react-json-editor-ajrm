@@ -133,6 +133,12 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.17',
   },
+  'exponent-rejected': {
+    summary:
+      'a number with an exponent, such as 4.2424e-10 or 5.123E+7, is read as a number followed by text and reported as an error, "Strings must be wrapped by quotes"; a placeholder with a number that JSON prints with an exponent becomes an error at the first update',
+    issues: [141, 153],
+    fixedIn: '2.5.17',
+  },
   'paste-left-to-insert-text': {
     summary:
       "pasted text is handed to the browser's insertText command, which holds the page for seconds on a large text and changes its spaces and line endings on the way in",

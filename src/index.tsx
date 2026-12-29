@@ -1086,6 +1086,14 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                             if(buffer.active==='string') pushAndStore(char,'string');
                             else pushAndStore(char,'number');
                         break;
+                        case 'e'  : case 'E'  :
+                            if(buffer.active==='number' && !/[eE]/.test(buffer.number) && /^[+-]?[0-9]/.test(text.slice(i + 1, i + 3))) pushAndStore(char,'number');
+                            else pushAndStore(char,'string');
+                        break;
+                        case '+'  :
+                            if(buffer.active==='number' && /[eE]$/.test(buffer.number) && /^[0-9]/.test(text.charAt(i + 1))) pushAndStore(char,'number');
+                            else pushAndStore(char,'string');
+                        break;
                         case '-'  :
                             if(i < text.length - 1)
                             if('0123456789'.indexOf(text.charAt(i + 1)) > -1){

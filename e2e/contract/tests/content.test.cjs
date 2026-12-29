@@ -406,6 +406,29 @@ describe('valid JSON that holds what the editor took for something else', () => 
     }
   )
 
+  for (const text of ['{ "value": 4.2424e-10 }', '{ "test": 5.123E+7 }', '[5.123E7, 5.123E-7, 0e0, -1.5e10, 1E+2]'])
+    test(`a number with an exponent is a number: ${text}`, { expectFailure: knownDefect('exponent-rejected') }, () => {
+      const values = valuesFor({ placeholder: {}, text })
+      assert.equal(values.error, false)
+      assert.deepEqual(values.jsObject, JSON.parse(text))
+    })
+
+  test(
+    'a placeholder with a number that is printed with an exponent comes back as it was given',
+    { expectFailure: knownDefect('exponent-rejected') },
+    () => {
+      const placeholder = { large: 1e21, small: 5e-324, list: [-2.5e-7] }
+      const values = valuesFor({ placeholder })
+      assert.equal(values.error, false)
+      assert.deepEqual(values.jsObject, placeholder)
+    }
+  )
+
+  test('an e that no exponent follows is not part of a number', () => {
+    for (const text of ['{ "a": 1e }', '{ "a": 1e+ }', '{ "a": 12em }']) assert.notEqual(valuesFor({ placeholder: {}, text }).error, false)
+    assert.deepEqual(valuesFor({ placeholder: {}, text: '{ e5: 1, a1e5: 2 }' }).jsObject, { e5: 1, a1e5: 2 })
+  })
+
   test('true, false and null between tokens are still values', () => {
     const values = valuesFor({ placeholder: {}, text: '{ "a": true, "b": [false, null], "c": "true" }' })
     assert.equal(values.error, false)
