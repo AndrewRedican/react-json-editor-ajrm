@@ -31,7 +31,7 @@ module.exports = {
   'change-on-refused-paste': {
     summary: 'under viewOnly a paste is refused and onChange is called all the same',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'explicit-undefined-throws': {
     summary: 'colors or style passed as an explicit undefined throws from the constructor',

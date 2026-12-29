@@ -881,11 +881,11 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
     onPaste(event: React.ClipboardEvent<HTMLSpanElement>){
         if (this.props.viewOnly) {
             this.stopEvent(event);
-        } else {
-            event.preventDefault();
-            var text = event.clipboardData.getData('text/plain');
-            if(!insertAtSelection(this.refContent, text)) (this.refContent ? this.refContent.ownerDocument : document).execCommand('insertText', false, text);
+            return;
         }
+        event.preventDefault();
+        var text = event.clipboardData.getData('text/plain');
+        if(!insertAtSelection(this.refContent, text)) (this.refContent ? this.refContent.ownerDocument : document).execCommand('insertText', false, text);
         this.update();
     }
     onClick(){

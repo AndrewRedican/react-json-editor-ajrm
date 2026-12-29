@@ -1481,6 +1481,20 @@
       "pins": [
         "contract:custom-error-without-line"
       ]
+    },
+    {
+      "id": "no-change-on-refused-paste",
+      "input": "viewOnly is set and the user pastes",
+      "before": "the paste is refused, and onChange is called all the same, with the content that did not change",
+      "after": "the paste is refused and onChange is not called",
+      "reason": "nothing changed, so there is no change to report",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:change-on-refused-paste"
+      ]
     }
   ]
 }
