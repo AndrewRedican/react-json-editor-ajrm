@@ -147,6 +147,34 @@
         "contract:parse-error-throws",
         "browser:parse-error-throws"
       ]
+    },
+    {
+      "id": "no-warning-without-locale",
+      "input": "an editor without the locale property",
+      "before": "each editor prints, when it is constructed, a console warning that the property was not provided and will be required in a future version",
+      "after": "nothing is printed; the messages are English, as before",
+      "reason": "English is the default and stays the default: no 2.x release may require a property, so the warning announced a change that cannot come",
+      "issues": [],
+      "release": "2.5.16",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:locale-warning-printed"
+      ]
+    },
+    {
+      "id": "es-tree-is-es-modules",
+      "input": "the es/ files, read by a tool that takes them as the ES modules they are said to be: Rollup without its commonjs plugin, or Node's own import",
+      "before": "es/index.js and es/err.js import names from es/mitsuketa/index.js, which is a CommonJS file there too, so the build stops at \"getType\" is not exported; and relative imports give no file name",
+      "after": "the component and the error helpers hold their own copies of the few comparison functions they used and import nothing from mitsuketa; relative imports give the full file name, in the CommonJS files too. Every path resolves as before and returns what it returned, mitsuketa included; replacing a function on the mitsuketa object no longer changes what the editor does",
+      "reason": "a file under es/ that is CommonJS cannot be imported by name, and the mitsuketa entry has to stay the CommonJS object it is, so the component stopped depending on it",
+      "issues": [],
+      "release": "2.5.16",
+      "test": "e2e/contract/tests/paths.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:es-tree-not-es-modules"
+      ]
     }
   ]
 }

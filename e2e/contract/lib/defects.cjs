@@ -16,7 +16,7 @@ module.exports = {
   'es-tree-not-es-modules': {
     summary: 'es/index.js and es/err.js import a CommonJS file, and relative imports in es/ carry no extension',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.16',
   },
   'reset-loops': {
     summary: 'with reset set, one valid edit re-renders until React stops it with "Maximum update depth exceeded"',
@@ -97,6 +97,11 @@ module.exports = {
   'bracket-after-closed-throws': {
     summary: 'an opening bracket straight after a closing one makes the update throw, on that update and on every later one',
     issues: [117, 167],
+    fixedIn: '2.5.16',
+  },
+  'locale-warning-printed': {
+    summary: 'without the locale property every editor prints a warning that the property will be required, which no 2.x release may do',
+    issues: [],
     fixedIn: '2.5.16',
   },
   'repository-not-https': {

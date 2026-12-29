@@ -7,7 +7,8 @@ const assert = require('node:assert/strict')
 const { describe, test } = require('node:test')
 
 const harness = require('../lib/harness.cjs')
-const { errorBoundary, flush, keyDown, keyPress, knownDefect, load, mountEditor, paste, plain, recordExecCommand, setText } = harness
+const { errorBoundary, flush, keyDown, keyPress, knownDefect, load, mountEditor, paste, plain, printed, recordExecCommand, setText } =
+  harness
 
 harness.installDom()
 
@@ -37,6 +38,16 @@ describe('locale', () => {
     withEditor({ locale: undefined, onChange: (values) => changes.push(values) }, (editor) => {
       breakContent(editor)
       assert.equal(changes[0].error.reason, 'A colon can only be followed by a value')
+    })
+  })
+
+  test('without it nothing is printed about it', { expectFailure: knownDefect('locale-warning-printed') }, () => {
+    const before = printed.length
+    withEditor({ locale: undefined }, () => {
+      assert.deepEqual(
+        printed.slice(before).filter(({ text }) => /locale/i.test(text)),
+        []
+      )
     })
   })
 

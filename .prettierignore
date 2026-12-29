@@ -15,9 +15,8 @@ package-lock.json
 **/package.json
 **/package-lock.json
 
-# Other people's files, kept byte for byte, and the two example applications.
+# Other people's files, kept byte for byte.
 compat/corpus/conformance/
-example/
 
 # Consumers as they would be written, and environments that are installed into.
 e2e/packaging/fixtures/

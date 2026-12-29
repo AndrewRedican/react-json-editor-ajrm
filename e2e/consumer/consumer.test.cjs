@@ -35,15 +35,6 @@ function peers() {
   return ['react', 'react-dom'].map((name) => `${name}@${dependencies[name]}`)
 }
 
-/**
- * The files of `es/` that only a bundler can load: each imports a neighbour without its
- * extension, which Node's ES module resolution refuses. They are what 2.5.14 published.
- */
-const bundlerOnly = [
-  { specifier: 'react-json-editor-ajrm/es/err.js', code: 'ERR_UNSUPPORTED_DIR_IMPORT' },
-  { specifier: 'react-json-editor-ajrm/es/index.js', code: 'ERR_MODULE_NOT_FOUND' },
-]
-
 const consumer = usePackedConsumer({ tarball: process.env.PACKAGE_TARBALL, peers: peers() })
 
 /** Every `.js` file of the installed package, as the specifier a consumer writes for it. */
@@ -103,12 +94,15 @@ describe('the tarball, installed into an empty project', () => {
     assert.equal(files().length, 32)
   })
 
-  test('require loads every entry but the two only a bundler can load', () => {
-    assert.deepEqual(failures('require'), bundlerOnly)
+  // why: up to 2.5.14 Node refused es/index.js and es/err.js, which imported a neighbour without
+  // its extension and names from a CommonJS file. The files of es/ are ES modules without a
+  // manifest that says so: Node finds that out from their syntax, and loads them by require too.
+  test('require loads every entry', () => {
+    assert.deepEqual(failures('require'), [])
   })
 
-  test('import loads every entry but the two only a bundler can load', () => {
-    assert.deepEqual(failures('import'), bundlerOnly)
+  test('import loads every entry', () => {
+    assert.deepEqual(failures('import'), [])
   })
 })
 

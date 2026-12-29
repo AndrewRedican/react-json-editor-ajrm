@@ -23,7 +23,6 @@ export default [
       'e2e/packaging/fixtures/',
       'e2e/browser/build/',
       'e2e/browser/results/',
-      'example/',
     ],
   },
   { files: CODE, rules: { ...CODE_RULES, ...REACT_RULES } },

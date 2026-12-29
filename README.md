@@ -69,7 +69,7 @@ const Editor = () => (
 
 | Name                          | Description                                                                                                                                                                                                                                                                                     |   Type   | Required  |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------: | :-------: |
-| [locale]()                    | The locale of your editor. Import locales like this: `import locale from 'react-json-editor-ajrm/locale/en'`. [Learn More](https://github.com/AndrewRedican/react-json-editor-ajrm/wiki/Locale-Support)                                                                    |  object  | Mandatory |
+| [locale]()                    | The language of the editor's messages; English when omitted. Import locales like this: `import locale from 'react-json-editor-ajrm/locale/en'`. [Learn More](https://github.com/AndrewRedican/react-json-editor-ajrm/wiki/Locale-Support)                                                                    |  object  | Optional  |
 | [id]()                        | An optional `id` to assign to the actual text input DOM node. Asides the from the text input, the following nodes will also receive an id: `{id}-outer-box`, `{id}-container`, `{id}-warning-box`, `{id}-labels`                                                                             |  string  | Optional  |
 | [placeholder]()               | Send a valid javascript object to be shown once the component is mounted. Assign a different value to have the component's initial content re-rendered.                                                                                                                                     |  object  | Optional  |
 | [reset]()                     | Send `true` to have component always re-render or 'reset' to the value provided on the `placeholder` property.                                                                                                                                                                                  |  boolean | Optional  |
@@ -180,6 +180,10 @@ A locale is imported by its name, `react-json-editor-ajrm/locale/<name>`:
 | `react-json-editor-ajrm/es` | ES2015 |     ❌     |
 
 If you are unsure which one you need, use the first: it works with the most tools and browsers. The locales of the second are under `react-json-editor-ajrm/es/locale/<name>`.
+
+## Upgrading
+
+No 2.x release asks you to change your code. What you will see change when you come from an older version is in the [upgrading notes](https://github.com/AndrewRedican/react-json-editor-ajrm/blob/main/UPGRADING.md).
 
 ## Security
 

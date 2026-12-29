@@ -12,7 +12,7 @@ const path = require('node:path')
 const { spawnSync } = require('node:child_process')
 const { describe, test } = require('node:test')
 
-const { consumer, environment, knownDefect, load, manifest, packageName, packageRoot } = require('../lib/harness.cjs')
+const { consumer, environment, knownDefect, load, manifest, packageName, packageRoot, reactMajor } = require('../lib/harness.cjs')
 
 const acorn = consumer('acorn')
 
@@ -276,7 +276,7 @@ describe('Node as an ES module consumer', () => {
         try {
           const namespace = await import(specifier)
           const value = namespace.default
-          out[specifier] = { keys: Object.keys(namespace), defaultKeys: value && typeof value === 'object' ? Object.keys(value) : null, inner: value && typeof value.default }
+          out[specifier] = { keys: Object.keys(namespace), type: typeof value, defaultKeys: value && typeof value === 'object' ? Object.keys(value) : null, inner: value && typeof value.default }
         } catch (error) {
           out[specifier] = { failed: String(error.code || error.message) }
         }
@@ -293,6 +293,20 @@ describe('Node as an ES module consumer', () => {
     assert.deepEqual(main.defaultKeys, ['default'])
     assert.equal(main.inner, 'function')
   })
+
+  // why: React 16 assigns its exports as one object, which Node cannot name, so the es entry's
+  // `import { Component } from 'react'` fails there whatever the package does
+  test(
+    'importing es/index.js gives the component as the default export',
+    { skip: reactMajor < 17 && 'React 16 has no named exports for Node', expectFailure: knownDefect('es-tree-not-es-modules') },
+    () => {
+      const specifier = `${packageName}/es/index.js`
+      const { [specifier]: entry } = importAll([specifier])
+      assert.equal(entry.failed, undefined, entry.failed)
+      assert.deepEqual(entry.keys, ['default'])
+      assert.equal(entry.type, 'function')
+    }
+  )
 
   test('deep CommonJS paths written with .js import, with the same shape as under require', () => {
     const specifiers = [
