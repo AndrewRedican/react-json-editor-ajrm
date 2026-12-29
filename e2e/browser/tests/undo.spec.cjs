@@ -50,3 +50,19 @@ test('an undo right after a cut reaches onChange', async ({ editor, page, defect
   expect(changes.length).toBeGreaterThan(0)
   expect(changes[changes.length - 1].jsObject).toEqual(placeholder)
 })
+
+// The steps of issue 102: everything deleted, the deletion reported, then an undo.
+test('an undo after a reported deletion is reported too', async ({ editor, page, browserName, defect }) => {
+  await editor.mount({ placeholder })
+  await editor.content.click()
+  await page.keyboard.press('ControlOrMeta+a')
+  await editor.change(() => page.keyboard.press('Delete'))
+  await page.keyboard.press('ControlOrMeta+z')
+  // Firefox has nothing to undo once an update has written the content anew.
+  defect('undo-lost-on-update', browserName === 'firefox')
+  expect(await editor.text()).toContain("'value'")
+  await editor.settle()
+  defect('edit-without-key-unreported')
+  const changes = await editor.changes()
+  expect(changes[changes.length - 1].jsObject).toEqual(placeholder)
+})
