@@ -76,7 +76,7 @@ module.exports = {
   'properties-one-render-late': {
     summary: 'a change to height, colors, style or theme shows one render after the one that brought it',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'strict-mode-stops-updates': {
     summary: 'under StrictMode in a development build, on a root made with createRoot, no edit reaches onChange',

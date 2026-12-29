@@ -1577,6 +1577,20 @@
         "contract:empty-content-misreported",
         "browser:empty-content-misreported"
       ]
+    },
+    {
+      "id": "look-follows-its-render",
+      "input": "height, width, colors, style, theme or confirmGood change after the editor is mounted",
+      "before": "the editor draws with the values of the render before: the change shows only when something else makes it render once more",
+      "after": "the render that brings the new values draws with them. Tokens already shown keep their colours until the content is read again, as before",
+      "reason": "the values were read after each render, for the next one, where they are needed before it",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:properties-one-render-late"
+      ]
     }
   ]
 }

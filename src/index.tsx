@@ -352,7 +352,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             error           : false
         };
     }
-    updateInternalProps(mounted?: boolean){
+    updateInternalProps(mounted?: boolean, rendering?: boolean){
         let colors = {} as EditorColors, style = {} as EditorStyle, theme = themes.dark_vscode_tribute;
         if('theme' in this.props)
         if(typeof this.props.theme === 'string')
@@ -402,6 +402,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             totalWidth   = (this.props.width||'479px');
         this.totalHeight = totalHeight;
         this.totalWidth  = totalWidth;
+        if(rendering) return;
         if(this.props.onKeyPressUpdate === undefined || this.props.onKeyPressUpdate){
             if(mounted && !this.timer) this.timer = setInterval(this.scheduledUpdate,100);
         }
@@ -417,6 +418,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         this.resetConfiguration = 'reset' in this.props ? this.props.reset : false;
     }
     render(){
+        this.updateInternalProps(false, true);
         const
             id           = this.props.id,
             markupText   = this.state.markupText,
