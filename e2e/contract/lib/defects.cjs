@@ -21,11 +21,17 @@ module.exports = {
   'reset-loops': {
     summary: 'with reset set, one valid edit re-renders until React stops it with "Maximum update depth exceeded"',
     issues: [85],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'custom-error-without-line': {
     summary: 'a custom error given without a line is shown with the words for the line and no number: "Not allowed at line {line}"',
     issues: [187, 208],
+    fixedIn: '2.5.17',
+  },
+  'state-stale-after-placeholder': {
+    summary:
+      'a placeholder rendered after an update leaves the json and the jsObject of that update in the state, beside the new content; with reset set, that difference is what renders without end',
+    issues: [85],
     fixedIn: '2.5.17',
   },
   'change-on-refused-paste': {

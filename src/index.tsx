@@ -975,6 +975,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             prevPlaceholder : placeholder,
             plainText       : data.indentation,
             markupText      : data.markup,
+            json            : '',
+            jsObject        : undefined,
             lines           : data.lines,
             error           : data.error
         }, before === null ? undefined : () => moveCaret(this.refContent, before));

@@ -1538,6 +1538,23 @@
       "pins": [
         "contract:replacement-pattern-in-message"
       ]
+    },
+    {
+      "id": "reset-renders-once",
+      "input": "reset is true, or is switched on for one render as a reset button does, and the content was edited into another valid value",
+      "before": "the placeholder is rendered again without end: the state kept the json and the jsObject of the last update after the placeholder was shown, so content and placeholder never compared as equal. React stops it with \"Maximum update depth exceeded\"",
+      "after": "the placeholder is rendered once. Rendering a placeholder now clears json and jsObject in the state to what they are after the first render ('' and undefined), whether or not an update came before",
+      "reason": "reset means show the placeholder again; once it is shown there is nothing left to reset",
+      "issues": [
+        85
+      ],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:reset-loops",
+        "contract:state-stale-after-placeholder"
+      ]
     }
   ]
 }

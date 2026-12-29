@@ -710,6 +710,13 @@ describe('reset', () => {
     })
   })
 
+  test('when true, content that is an error is left as it is', () => {
+    withEditor({ placeholder: { a: 1 }, reset: true }, (editor) => {
+      breakContent(editor)
+      assert.equal(plain(editor.content.textContent), '{ a: }')
+    })
+  })
+
   test('when true, an edit that differs from placeholder is replaced by placeholder', { expectFailure: knownDefect('reset-loops') }, () => {
     const boundary = errorBoundary()
     const editor = mountEditor({ placeholder: { a: 1 }, reset: true }, { wrap: boundary.wrap })
@@ -717,6 +724,24 @@ describe('reset', () => {
       setText(editor.content, '{ a: 2 }')
       flush(() => editor.instance.update())
       assert.deepEqual(boundary.caught, [])
+      assert.equal(plain(editor.content.textContent), '{  a: 1}')
+    } finally {
+      editor.unmount()
+    }
+  })
+
+  test('switched on for one render, it puts the placeholder back once', { expectFailure: knownDefect('reset-loops') }, () => {
+    const boundary = errorBoundary()
+    const props = { placeholder: { a: 1 } }
+    const editor = mountEditor(props, { wrap: boundary.wrap })
+    try {
+      setText(editor.content, '{ a: 2 }')
+      flush(() => editor.instance.update())
+      assert.equal(plain(editor.content.textContent), '{  a: 2}')
+      editor.rerender({ ...props, reset: true })
+      assert.deepEqual(boundary.caught, [])
+      assert.equal(plain(editor.content.textContent), '{  a: 1}')
+      editor.rerender(props)
       assert.equal(plain(editor.content.textContent), '{  a: 1}')
     } finally {
       editor.unmount()

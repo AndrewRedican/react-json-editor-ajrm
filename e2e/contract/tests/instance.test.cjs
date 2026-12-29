@@ -129,6 +129,27 @@ describe('state', () => {
     })
   })
 
+  test(
+    'a placeholder rendered after an update leaves nothing of the update behind',
+    { expectFailure: knownDefect('state-stale-after-placeholder') },
+    () => {
+      const next = { b: 2 }
+      withEditor({ placeholder: { a: 1 } }, (editor) => {
+        const mounted = { ...editor.instance.state }
+        setText(editor.content, '{ a: 2 }')
+        flush(() => editor.instance.update())
+        assert.deepEqual(editor.instance.state.jsObject, { a: 2 })
+        editor.rerender({ placeholder: next })
+        const { state } = editor.instance
+        assert.equal(state.prevPlaceholder, next)
+        assert.equal(state.json, mounted.json)
+        assert.equal(state.jsObject, mounted.jsObject)
+        assert.equal(state.plainText, mounted.plainText)
+        assert.equal(state.error, mounted.error)
+      })
+    }
+  )
+
   test('after an update it holds what onChange received', () => {
     const changes = []
     withEditor({ placeholder: { a: 1 }, onChange: (values) => changes.push(values) }, (editor) => {
