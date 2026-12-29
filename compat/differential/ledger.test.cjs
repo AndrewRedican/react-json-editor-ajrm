@@ -131,8 +131,9 @@ test('with no difference and no entry there is nothing to report', () => {
 test('the view groups the entries by release and escapes what would break a table', () => {
   const view = render({
     oracle: '2.5.14',
-    deltas: [entry({ before: 'a | b\nc' }), entry({ id: 'later', release: '2.6.0', cases: ['exponent'] })],
+    deltas: [entry({ before: 'a | b\nc', after: '<b>bold</b> &amp;' }), entry({ id: 'later', release: '2.6.0', cases: ['exponent'] })],
   })
+  assert.match(view, /&lt;b>bold&lt;\/b> &amp;amp;/)
   assert.match(view, /^## 2\.5\.16$/m)
   assert.match(view, /^## 2\.6\.0$/m)
   assert.match(view, /a \\\| b<br>c/)

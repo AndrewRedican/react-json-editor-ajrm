@@ -114,7 +114,7 @@ function check(differing, ledger) {
   return { listed: differing.filter((id) => claimed.has(id)), unlisted: differing.filter((id) => !claimed.has(id)), stale }
 }
 
-const cell = (text) => String(text).replace(/\|/g, '\\|').replace(/\n/g, '<br>')
+const cell = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\|/g, '\\|').replace(/\n/g, '<br>')
 
 /** The ledger as the Markdown a reader is given: the "behaviour changes" of each release. */
 function render(ledger) {

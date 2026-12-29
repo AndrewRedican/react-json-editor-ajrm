@@ -151,6 +151,11 @@ function locateJsonError(text: string){
     return at;
 }
 
+function escapeMarkup(text: string, attribute?: boolean): string {
+    const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return attribute ? escaped.replace(/"/g,'&quot;') : escaped;
+}
+
 class JSONInput extends Component<JSONInputProperties, JSONInputState> {
     refContent: HTMLSpanElement | null;
     refLabels: HTMLSpanElement | null;
@@ -567,14 +572,13 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             case 'symbol' : if(string===':') color = colors.colon;           else color = colors.default;     break;
             default : color = colors.default; break;
         }
-       if(string.length!==string.replace(/</g,'').replace(/>/g,'').length) string = '<xmp style=display:inline;>' + string + '</xmp>';
         return (
             '<span' +
-                ' type="'         + type     + '"' +
-                ' value="'        + string   + '"' +
-                ' depth="'        + depth    + '"' +
-                ' style="color:'  + color    + '"' +
-            '>'                   + string   +
+                ' type="'         + escapeMarkup('' + type,true)  + '"' +
+                ' value="'        + escapeMarkup(string,true)     + '"' +
+                ' depth="'        + escapeMarkup('' + depth,true) + '"' +
+                ' style="color:'  + escapeMarkup('' + color,true) + '"' +
+            '>'                   + escapeMarkup(string)          +
             '</span>'
         );
     }
