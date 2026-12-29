@@ -416,6 +416,28 @@ describe('error', () => {
     })
   })
 
+  test('a custom error without a line shows its reason alone', { expectFailure: knownDefect('custom-error-without-line') }, () => {
+    for (const error of [
+      { reason: 'Not allowed' },
+      { reason: 'Not allowed', line: undefined },
+      { reason: 'Not allowed', line: null },
+      { reason: 'Not allowed', line: 0 },
+    ])
+      withEditor({ id: 'custom', placeholder: { a: 1 }, error }, (editor) => {
+        assert.equal(editor.find('#custom-warning-box').textContent, 'Not allowed')
+        assert.equal(editor.find('#custom-warning-box').style.height, '60px')
+      })
+    withEditor({ id: 'custom', placeholder: { a: 1 }, locale: spanish, error: { reason: 'No permitido' } }, (editor) => {
+      assert.equal(editor.find('#custom-warning-box').textContent, 'No permitido')
+    })
+  })
+
+  test('a custom error with a line still names it in the words of the locale', () => {
+    withEditor({ id: 'custom', placeholder: { a: 1 }, locale: spanish, error: { reason: 'No permitido', line: 3 } }, (editor) => {
+      assert.equal(editor.find('#custom-warning-box').textContent, format(spanish.format, { reason: 'No permitido', line: 3 }))
+    })
+  })
+
   test('without an error the warning box is closed', () => {
     withEditor({ id: 'custom', placeholder: { a: 1 } }, (editor) => {
       assert.equal(editor.find('#custom-warning-box').style.height, '0px')

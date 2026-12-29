@@ -1464,6 +1464,23 @@
       "pins": [
         "browser:update-breaks-composition"
       ]
+    },
+    {
+      "id": "custom-error-without-line",
+      "input": "the error property is given with a reason and no line: error={{ reason: 'Not allowed' }}, or with a line that is undefined, null or 0",
+      "before": "the warning box shows the locale's whole sentence with nothing for the line: \"Not allowed at line {line}\" (\"at line undefined\" in older versions)",
+      "after": "the warning box shows the reason alone: \"Not allowed\". With a line it shows the locale's sentence as before, and that line's number is marked",
+      "reason": "the line of a custom error is optional, as the README says; a sentence about a line that was not given tells the user nothing",
+      "issues": [
+        187,
+        208
+      ],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:custom-error-without-line"
+      ]
     }
   ]
 }

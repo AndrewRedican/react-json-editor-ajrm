@@ -23,6 +23,11 @@ module.exports = {
     issues: [85],
     fixedIn: null,
   },
+  'custom-error-without-line': {
+    summary: 'a custom error given without a line is shown with the words for the line and no number: "Not allowed at line {line}"',
+    issues: [187, 208],
+    fixedIn: '2.5.17',
+  },
   'change-on-refused-paste': {
     summary: 'under viewOnly a paste is refused and onChange is called all the same',
     issues: [],

@@ -674,7 +674,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     ...style.errorMessage
                 }}
             >
-            { format(locale.format, error) }
+            { format(error.line ? locale.format : '{reason}', error) }
             </p>
         );
     }
