@@ -100,3 +100,44 @@ test('the caret stays when the application hands the reported value back as plac
   defect('caret-lost-when-controlled')
   expect(solid((await editor.caret()).before)).toBe("{name:'valuX")
 })
+
+test('the caret stays when the application hands the reported value back later', async ({ editor, page, root, defect }) => {
+  await editor.mount({ placeholder }, { controlled: 'later' })
+  await editor.placeCaret("'valu")
+  await editor.change(() => page.keyboard.type('X'))
+  await page.waitForTimeout(150)
+  await page.evaluate(() => window.harness.afterNextPaint())
+  if (lostFirst(root)) defect('caret-lost-on-update')
+  else defect('caret-lost-when-controlled')
+  expect(solid((await editor.caret()).before)).toBe("{name:'valuX")
+})
+
+// On a root made with createRoot the value handed back is rendered last, and is shown without
+// the quotes the user typed around a key; on a legacy root the content as typed is. The place
+// is the same in both, so the quotes are left out of the comparison.
+const bare = (text) => solid(text).replace(/"/g, '')
+
+test('the caret stays with its text when a key typed in quotes is handed back', async ({ editor, page, root, browserName, defect }) => {
+  await editor.mount({ placeholder, waitAfterKeyPress: patient }, { controlled: true })
+  await editor.placeCaret('count', 'before')
+  await editor.change(() => page.keyboard.type('"added": 1, '))
+  await page.evaluate(() => window.harness.afterNextPaint())
+  // On a root made with createRoot WebKit leaves a lost caret at the start of the white space
+  // typed last, which happens to be the right place.
+  if (lostFirst(root)) defect('caret-lost-on-update')
+  else defect('caret-lost-when-controlled', browserName !== 'webkit' || root !== 'concurrent')
+  expect(bare((await editor.caret()).before)).toBe("{name:'value',added:1,")
+})
+
+test('the caret stays inside a key typed in quotes when it is handed back', async ({ editor, page, root, defect }) => {
+  await editor.mount({ placeholder, waitAfterKeyPress: patient }, { controlled: true })
+  await editor.placeCaret('count', 'before')
+  await editor.change(async () => {
+    await page.keyboard.type('"added": 1, ')
+    for (let times = 0; times < 8; times++) await page.keyboard.press('ArrowLeft')
+  })
+  await page.evaluate(() => window.harness.afterNextPaint())
+  if (lostFirst(root)) defect('caret-lost-on-update')
+  else defect('caret-lost-when-controlled')
+  expect(bare((await editor.caret()).before)).toBe("{name:'value',add")
+})

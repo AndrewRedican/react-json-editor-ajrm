@@ -45,12 +45,23 @@ module.exports = {
     summary:
       'the caret is put back by a count of characters, so an update that changes the white space before it leaves it beside other text',
     issues: [88, 155],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'caret-lost-when-controlled': {
     summary: 'when the application passes the reported value back as placeholder, the caret goes to the start of the content',
     issues: [88, 155],
-    fixedIn: null,
+    fixedIn: '2.5.17',
+  },
+  'empty-content-misreported': {
+    summary:
+      'after everything is deleted onChange receives undefined for every value where the browser leaves nothing behind, and a line break as the text where it leaves one',
+    issues: [100],
+    fixedIn: '2.5.17',
+  },
+  'view-only-open-to-drop': {
+    summary: 'under viewOnly, text dropped into the editor is inserted: only keys and paste are refused',
+    issues: [],
+    fixedIn: '2.5.17',
   },
   'undo-lost-on-update': {
     summary: 'once an update has rendered the content again, undo and redo do nothing',
@@ -63,10 +74,22 @@ module.exports = {
     issues: [149, 157, 207],
     fixedIn: '2.5.16',
   },
+  'paste-holds-page': {
+    summary:
+      "a paste goes in through the browser's insertText command, whose time grows with the square of the lines pasted in Chromium and WebKit: 2,000 lines hold the page for 6 to 20 seconds",
+    issues: [143, 152, 229],
+    fixedIn: '2.5.17',
+  },
+  'pasted-spaces-become-non-breaking': {
+    summary:
+      'of a run of spaces in pasted text the browser makes some non-breaking spaces, which reach plainText and, in Firefox, the value of a string',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'carriage-returns-rejected': {
     summary: 'a carriage return that the browser leaves in pasted text is reported as a token that is not allowed',
     issues: [157, 207],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'zero-width-space-rejected': {
     summary: 'a zero-width space in pasted text is not read as white space',
@@ -82,19 +105,19 @@ module.exports = {
   'edit-without-key-unreported': {
     summary: 'an edit made without a plain key press (a cut, a drop, text from an input method) never reaches onChange',
     issues: [102],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'update-breaks-composition': {
     summary:
       'an update that falls inside an input-method composition ends it, and the text being composed is entered twice or in the wrong place',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'global-document-in-other-window': {
     summary:
       "rendered through a portal into another window, Tab and paste insert nothing and the caret is not put back, because the page's own document and selection are used",
     issues: [159],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'formatting-shortcut-erases-content': {
     summary:

@@ -48,13 +48,12 @@ break or a tab; every other input is answered alike.
 - **A backslash, a line break or a tab** is kept from 2.5.10 on. Before, the editor dropped the
   backslash when it showed the value: `{ text: 'first\nsecond' }` was shown and reported as
   `firstnsecond`, and a path such as `C:\Users\name` was reported as an error.
-- **A double quote inside a string** was shown as written up to 2.5.9. From 2.5.10 on the
-  string is cut at the quote: `{ a: 'say "hi" twice' }` is no longer reported whole. This is
-  a defect, and it is open: issues
+- **A double quote inside a string** was shown as written up to 2.5.9. From 2.5.10 to 2.5.16
+  the string was cut at the quote: `{ a: 'say "hi" twice' }` was not reported whole (issues
   [#142](https://github.com/AndrewRedican/react-json-editor-ajrm/issues/142) and
-  [#137](https://github.com/AndrewRedican/react-json-editor-ajrm/issues/137). If your
-  content holds double quotes inside strings, test it before you upgrade from 2.5.9 or
-  earlier.
+  [#137](https://github.com/AndrewRedican/react-json-editor-ajrm/issues/137)). From 2.5.17
+  on it is shown and reported as written again, so nothing is lost on the way from 2.5.9 or
+  earlier to the current version.
 
 ## The tokens lose their `id`
 

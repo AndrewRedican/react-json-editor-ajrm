@@ -163,7 +163,12 @@ export function start({ React, ReactDOM, ReactDOMClient, JSONInput, locale, vers
       onChange: (value) => {
         remember(value)
         // A controlled editor: the application keeps the value and hands it back.
-        if (controlled && value.jsObject !== undefined) harness.render({ ...props, placeholder: value.jsObject })
+        // Handed back at once, or 'later': after the editor has rendered what it reported.
+        if (controlled && value.jsObject !== undefined) {
+          const handBack = () => harness.render({ ...props, placeholder: value.jsObject })
+          if (controlled === 'later') setTimeout(handBack, 50)
+          else handBack()
+        }
       },
       onBlur: record(harness.blurs, light),
       ref: (instance) => {
@@ -188,7 +193,7 @@ export function start({ React, ReactDOM, ReactDOMClient, JSONInput, locale, vers
    * @param {boolean} [options.strict] Inside `StrictMode`.
    * @param {boolean} [options.portal] Through a portal into the window `openWindow` opened.
    * @param {boolean} [options.light] Remember the size of each reported value, not the value.
-   * @param {boolean} [options.controlled] Pass each reported value back as `placeholder`.
+   * @param {boolean | 'later'} [options.controlled] Pass each reported value back as `placeholder`: at once, or 'later'.
    */
   harness.mount = ({
     props = {},

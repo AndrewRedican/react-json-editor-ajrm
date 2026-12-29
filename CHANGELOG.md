@@ -6,6 +6,47 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [2.5.17]
+No code change is needed to upgrade.
+
+### Fixed
+- A paste no longer holds the page. 2,000 formatted lines held it for about 22 s in Chromium and 6 s in WebKit; they now take about 0.4 s. Pasted runs of spaces stay ordinary spaces, text indented with tabs is read, and Windows line endings are read in WebKit (#143, #152, #229).
+- The caret stays with its text. When the application passes the reported value back as `placeholder`, at once or later, the caret no longer goes to the start of the content, and an update that changes the indentation before the caret no longer leaves it a few characters away (#88, #155).
+- A double quote inside a string or a key of `placeholder` is kept. The string was cut at the quote, `'say "hi" twice'` was shown as `'say \'' twice'`, and the first update reported an error (#142, #137, #144, #195, #212, and the rest of #87). A double quote typed inside a string in single quotes is read as part of the string.
+- A string that ends with a backslash, as in `"c:\\"`, is read; its closing quote was taken for an escaped one (#188, #200).
+- A number with an exponent, as in `4.2424e-10` or `5.123E+7`, is read as one number (#141, #153).
+- `true`, `false` and `null` inside a key in quotes, as in `{ "null": 1 }`, are part of the key.
+- White space before an array at the root is accepted.
+- An edit made without a key press reaches `onChange`: a cut, a drop, an undo or a redo, and text entered through an input method. Nothing was reported until the next key or until the editor lost the focus (#102). An update no longer falls inside a composition, where it doubled or misplaced the composed text.
+- In a window opened by the page, with the editor rendered into it through a portal, Tab and paste insert their text and the caret keeps its place (#159).
+- `reset` renders the placeholder once. After a valid edit it rendered without end, until React stopped it with "Maximum update depth exceeded" (#85).
+- An editor from which everything was deleted reports an empty text, no value and no error. `onChange` and `onBlur` received undefined for every value, or a line break as the text, depending on the browser (#100).
+- A custom `error` without a `line` shows its reason alone; it showed "at line {line}" after it (#187, #208).
+- A property passed as `undefined` is read as if it had been left out. `colors` and `style` made the constructor throw; `onChange` and `onBlur` made the update or the blur throw; `confirmGood`, `onKeyPressUpdate` and `waitAfterKeyPress` were read as switched off or as no wait.
+- A change to `height`, `width`, `colors`, `style`, `theme` or `confirmGood` shows in the render that brings it, not one render later.
+- Under `viewOnly`, text dropped into the editor and a cut from the browser's menu are refused, as keys and paste are; both went through. `onChange` is no longer called for a paste that `viewOnly` refused.
+- Errors that only `JSON.parse` finds name the token that is wrong: "Unexpected '012' token found" for `[012]`, where every such error read "Unexpected '\' token found", and the token before the wrong one was marked.
+- A dollar sign in a token or in the reason of a custom error is shown as it was written; `$&` and the like were read as patterns.
+
+### Not fixed yet
+- In Firefox, undo does nothing once an update has printed the content again (#233), so the steps of #102 end there with nothing brought back. Before the update, and in Chromium and WebKit, an undo works and is reported like any other edit.
+- Two spaces typed in a row inside a string, or Tab inside a string, put a non-breaking space into the value.
+- Line numbers do not follow a line that wraps (#8, #145).
+
+### Behaviour changes
+- `onChange` is called after a cut, a drop, an undo and composed text, one `waitAfterKeyPress` later, where it was not called until the next key. With `onKeyPressUpdate={false}` nothing changes.
+- The page hears one `input` event for a paste, where it heard one for each line; in WebKit it hears no `beforeinput` event for it.
+- In the component's `state`, `json` and `jsObject` are cleared when a placeholder is rendered after an update; they kept the values of that update.
+- Still accepted, though not JSON: strings and keys in single quotes, keys without quotes, and numbers as keys.
+- The bundle is about 47.5 kB minified and 13.9 kB gzipped; 2.5.16 was 43.2 kB and 12.7 kB.
+- Every change is listed in `compat/INTENTIONAL-DELTAS.md`.
+
+### Tested with
+- React 16.2, 16, 17, 18 and 19, in development and production builds; Chromium, Firefox and WebKit.
+
+### Thanks
+- To those whose reports led to these fixes: @WillFr (#85), @sunpar (#87), @pascal-codetaal (#88), @minbelapps (#100, #102), @caopengau (#137), @mason-cognitiv (#141), @ksinas (#142), @CMonjo (#143), @kopax (#144), @faizan-tariq (#152), @wwitekk (#153), @cha0s (#155), @mpeula (#159, who also found the cause), @brunogenaro (#187), @merlich9 (#188), @zakariametal (#195), @wu-ctrl (#200), @IdoWeitzman (#208), @FDUS105301 (#212) and @MrArun005 (#229).
+
 ## [2.5.16]
 No code change is needed to upgrade. What changes for you, by the version you come from, is in [UPGRADING.md](https://github.com/AndrewRedican/react-json-editor-ajrm/blob/main/UPGRADING.md).
 

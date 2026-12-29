@@ -151,6 +151,143 @@ function locateJsonError(text: string){
     return at;
 }
 
+function selectionOf(content: HTMLElement | null): Selection | null {
+    if(!content) return null;
+    return (content.ownerDocument.defaultView || window).getSelection();
+}
+function insertAtSelection(content: HTMLElement | null, text: string): boolean {
+    const selection = selectionOf(content);
+    if(!content || !selection || selection.rangeCount === 0) return false;
+    const range = selection.getRangeAt(0);
+    if(!content.contains(range.commonAncestorContainer)) return false;
+    const
+        page = content.ownerDocument,
+        view = page.defaultView || window,
+        node = page.createTextNode(text.replace(/\r\n?/g,'\n'));
+    range.deleteContents();
+    range.insertNode(node);
+    range.setStart(node, node.data.length);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    let notice: Event;
+    if(typeof view.InputEvent === 'function') notice = new view.InputEvent('input', { bubbles : true, inputType : 'insertText', data : text });
+    else {
+        notice = page.createEvent('Event');
+        notice.initEvent('input', true, false);
+    }
+    content.dispatchEvent(notice);
+    return true;
+}
+function textBefore(content: Node, stop: Node | null, offset: number): string {
+    let text = '';
+    const read = (node: Node): boolean => {
+        if(node.nodeType === 3){
+            const data = (node as Text).data;
+            if(node === stop){ text += data.slice(0, offset); return true; }
+            text += data;
+            return false;
+        }
+        if(node.nodeName === 'BR'){
+            if(node === stop) return true;
+            text += '\n';
+            return false;
+        }
+        const block = node.nodeName === 'DIV' || node.nodeName === 'P';
+        if(block) text += '\n';
+        const until = node === stop ? offset : node.childNodes.length;
+        for(let i = 0; i < until; i++) if(read(node.childNodes[i])) return true;
+        if(node === stop) return true;
+        if(block) text += '\n';
+        return false;
+    };
+    read(content);
+    return text;
+}
+function solidTokens(text: string): number[] {
+    const found: number[] = [];
+    let at = 0;
+    while(at < text.length){
+        const char = text[at];
+        if(' \u00A0\t\n\r'.indexOf(char) > -1){ at++; continue; }
+        const start = at;
+        if(char === '"' || char === '\''){
+            at++;
+            while(at < text.length && text[at] !== char){
+                if(text[at] === '\\') at++;
+                at++;
+            }
+            at = Math.min(at + 1, text.length);
+        }
+        else if('{}[]:,'.indexOf(char) > -1) at++;
+        else while(at < text.length && ' \u00A0\t\n\r{}[]:,"\''.indexOf(text[at]) === -1) at++;
+        found.push(start, at);
+    }
+    return found;
+}
+function caretIndex(before: string, after: string): number {
+    const
+        was    = solidTokens(before),
+        now    = solidTokens(after),
+        count  = was.length / 2,
+        gap    = before.slice(count ? was[was.length - 1] : 0),
+        quoted = (char: string) => char === '"' || char === '\'' ? 1 : 0;
+    if(count && gap === ''){
+        if(count > now.length / 2) return after.length;
+        const
+            from   = was[was.length - 2],
+            start  = now[2 * count - 2],
+            offset = before.length - from + quoted(after[start]) - quoted(before[from]);
+        return start + Math.max(0, Math.min(offset, now[2 * count - 1] - start));
+    }
+    const
+        from = !count ? 0 : count > now.length / 2 ? after.length : now[2 * count - 1],
+        to   = count < now.length / 2 ? now[2 * count] : after.length;
+    if(after.slice(from, from + gap.length) === gap) return from + gap.length;
+    return gap.indexOf('\n') > -1 ? to : from;
+}
+function caretText(content: HTMLElement | null): string | null {
+    const selection = selectionOf(content);
+    if(!content || !selection || !selection.focusNode || !content.contains(selection.focusNode)) return null;
+    return textBefore(content, selection.focusNode, selection.focusOffset);
+}
+function moveCaret(content: HTMLElement | null, before: string): void {
+    const selection = selectionOf(content);
+    if(!content || !selection) return;
+    const range = content.ownerDocument.createRange();
+    let left = caretIndex(before, textBefore(content, null, 0));
+    const seek = (node: Node): boolean => {
+        if(node.nodeType === 3){
+            const length = (node as Text).data.length;
+            if(left <= length){ range.setStart(node, left); return true; }
+            left -= length;
+            return false;
+        }
+        if(node.nodeName === 'BR'){
+            if(left === 0){ range.setStartBefore(node); return true; }
+            left--;
+            return false;
+        }
+        for(let i = 0; i < node.childNodes.length; i++) if(seek(node.childNodes[i])) return true;
+        return false;
+    };
+    if(seek(content)) range.collapse(true);
+    else {
+        range.selectNodeContents(content);
+        range.collapse(false);
+    }
+    selection.removeAllRanges();
+    selection.addRange(range);
+}
+function escapeDoubleQuotes(text: string): string {
+    let escaped = '';
+    for(let i = 0; i < text.length; i++){
+        const char = text.charAt(i);
+        if(char === '\\' && i + 1 < text.length) escaped += char + text.charAt(++i);
+        else escaped += char === '"' ? '\\"' : char;
+    }
+    return escaped;
+}
 function escapeMarkup(text: string, attribute?: boolean): string {
     const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     return attribute ? escaped.replace(/"/g,'&quot;') : escaped;
@@ -167,6 +304,9 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
     totalWidth!: string;
     timer?: number | false;
     updateTime: number | false;
+    caret: string | null;
+    composing: boolean;
+    heard: (event: Event) => void;
     waitAfterKeyPress!: number;
     resetConfiguration!: boolean | undefined;
     constructor(props: JSONInputProperties){
@@ -193,6 +333,17 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         this.refContent     = null;
         this.refLabels      = null;
         this.updateTime     = false;
+        this.caret          = null;
+        this.composing      = false;
+        this.heard          = (event: Event) => {
+            if(event.type === 'beforeinput' || event.type === 'drop' || event.type === 'cut'){
+                if(this.props.viewOnly) event.preventDefault();
+                return;
+            }
+            if(event.type === 'compositionstart'){ this.composing = true; return; }
+            if(event.type === 'compositionend') this.composing = false;
+            if(!this.composing) this.setUpdateTime();
+        };
         this.updateInternalProps();
         this.renderCount         = 1;
         this.state  = {
@@ -205,14 +356,14 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             error           : false
         };
     }
-    updateInternalProps(mounted?: boolean){
+    updateInternalProps(mounted?: boolean, rendering?: boolean){
         let colors = {} as EditorColors, style = {} as EditorStyle, theme = themes.dark_vscode_tribute;
         if('theme' in this.props)
         if(typeof this.props.theme === 'string')
-        if(this.props.theme in themes)
+        if(Object.prototype.hasOwnProperty.call(themes, this.props.theme))
         theme  = themes[this.props.theme as keyof Themes];
         colors = theme;
-        if('colors' in this.props)
+        if(this.props.colors)
             colors = {
                 default            : 'default'            in this.props.colors! ? this.props.colors!.default            : colors.default,
                 string             : 'string'             in this.props.colors! ? this.props.colors!.string             : colors.string,
@@ -226,7 +377,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 background_warning : 'background_warning' in this.props.colors! ? this.props.colors!.background_warning : colors.background_warning
             };
         this.colors = colors;
-        if('style' in this.props)
+        if(this.props.style)
             style = {
                 outerBox     : 'outerBox'     in this.props.style! ?  (this.props.style as EditorStyle).outerBox     : {},
                 container    : 'container'    in this.props.style! ?  (this.props.style as EditorStyle).container    : {},
@@ -249,13 +400,14 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 contentBox   : {}
             };
         this.style = style;
-        this.confirmGood = 'confirmGood' in this.props ? this.props.confirmGood : true;
+        this.confirmGood = this.props.confirmGood !== undefined ? this.props.confirmGood : true;
         const
             totalHeight  = (this.props.height||'610px'),
             totalWidth   = (this.props.width||'479px');
         this.totalHeight = totalHeight;
         this.totalWidth  = totalWidth;
-        if((!('onKeyPressUpdate' in this.props)) || this.props.onKeyPressUpdate){
+        if(rendering) return;
+        if(this.props.onKeyPressUpdate === undefined || this.props.onKeyPressUpdate){
             if(mounted && !this.timer) this.timer = setInterval(this.scheduledUpdate,100);
         }
         else
@@ -266,10 +418,11 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             }
             this.updateTime = false;
         }
-        this.waitAfterKeyPress  = 'waitAfterKeyPress' in this.props? this.props.waitAfterKeyPress! : 1000;
+        this.waitAfterKeyPress  = this.props.waitAfterKeyPress !== undefined ? this.props.waitAfterKeyPress : 1000;
         this.resetConfiguration = 'reset' in this.props ? this.props.reset : false;
     }
     render(){
+        this.updateInternalProps(false, true);
         const
             id           = this.props.id,
             markupText   = this.state.markupText,
@@ -527,7 +680,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     ...style.errorMessage
                 }}
             >
-            { format(locale.format, error) }
+            { format(error.line ? locale.format : '{reason}', error) }
             </p>
         );
     }
@@ -656,8 +809,10 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
     update(cursorOffset=0,updateCursorPosition=true){
         const
             container = this.refContent,
-            data      = this.tokenize(container) as ContentTokens;
-        if('onChange' in this.props) (this.props.onChange as ContentHandler)({
+            data      = this.tokenize(container) as ContentTokens,
+            before    = updateCursorPosition && cursorOffset === 0 ? caretText(container) : null;
+        this.caret = before;
+        if(this.props.onChange) (this.props.onChange as ContentHandler)({
             plainText  : data.indented,
             markupText : data.markup,
             json       : data.json,
@@ -673,7 +828,11 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             jsObject   : data.jsObject,
             lines      : data.lines,
             error      : data.error
-        }, updateCursorPosition ? () => this.setCursorPosition(cursorPosition) : undefined);
+        }, updateCursorPosition ? () => {
+            this.caret = null;
+            if(before === null) this.setCursorPosition(cursorPosition);
+            else moveCaret(this.refContent, before);
+        } : undefined);
         this.updateTime = false;
     }
     scheduledUpdate(){
@@ -681,6 +840,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         const { updateTime } = this;
         if(updateTime===false) return;
         if(updateTime > new Date().getTime()) return;
+        if(this.composing) return;
         this.update();
     }
     setUpdateTime(){
@@ -705,7 +865,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             case 'Tab':
                 this.stopEvent(event);
                 if (viewOnly) break;
-                document.execCommand("insertText", false, "  ");
+                (this.refContent ? this.refContent.ownerDocument : document).execCommand("insertText", false, "  ");
                 this.setUpdateTime();
                 break;
             case 'Backspace' : case 'Delete'     :
@@ -727,22 +887,23 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
     onPaste(event: React.ClipboardEvent<HTMLSpanElement>){
         if (this.props.viewOnly) {
             this.stopEvent(event);
-        } else {
-            event.preventDefault();
-            var text = event.clipboardData.getData('text/plain');
-            document.execCommand('insertText', false, text);
+            return;
         }
+        event.preventDefault();
+        var text = event.clipboardData.getData('text/plain');
+        if(!insertAtSelection(this.refContent, text)) (this.refContent ? this.refContent.ownerDocument : document).execCommand('insertText', false, text);
         this.update();
     }
     onClick(){
         if('viewOnly' in this.props) if(this.props.viewOnly) return;
     }
     onBlur(){
+        this.composing = false;
         if('viewOnly' in this.props) if(this.props.viewOnly) return;
         const
             container = this.refContent,
             data      = this.tokenize(container) as ContentTokens;
-        if('onBlur' in this.props) (this.props.onBlur as ContentHandler)({
+        if(this.props.onBlur) (this.props.onBlur as ContentHandler)({
             plainText  : data.indented,
             markupText : data.markup,
             json       : data.json,
@@ -759,10 +920,26 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         this.showPlaceholder();
     }
     componentDidMount(){
+        if(this.refContent){
+            this.refContent.addEventListener('input', this.heard);
+            this.refContent.addEventListener('compositionstart', this.heard);
+            this.refContent.addEventListener('compositionend', this.heard);
+            this.refContent.addEventListener('beforeinput', this.heard);
+            this.refContent.addEventListener('drop', this.heard);
+            this.refContent.addEventListener('cut', this.heard);
+        }
         this.updateInternalProps(true);
         this.showPlaceholder();
     }
     componentWillUnmount(){
+        if(this.refContent){
+            this.refContent.removeEventListener('input', this.heard);
+            this.refContent.removeEventListener('compositionstart', this.heard);
+            this.refContent.removeEventListener('compositionend', this.heard);
+            this.refContent.removeEventListener('beforeinput', this.heard);
+            this.refContent.removeEventListener('drop', this.heard);
+            this.refContent.removeEventListener('cut', this.heard);
+        }
         if(this.timer) clearInterval(this.timer);
         this.timer = false;
     }
@@ -801,15 +978,20 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
 
         if(!componentShouldUpdate) return;
 
-        const data = this.tokenize(placeholder) as PlaceholderTokens;
+        const
+            data    = this.tokenize(placeholder) as PlaceholderTokens,
+            content = this.refContent,
+            before  = this.caret !== null ? this.caret : content && content.ownerDocument.activeElement === content ? caretText(content) : null;
         this.updateTime = false;
         this.setState({
             prevPlaceholder : placeholder,
             plainText       : data.indentation,
             markupText      : data.markup,
+            json            : '',
+            jsObject        : undefined,
             lines           : data.lines,
             error           : data.error
-        });
+        }, before === null ? undefined : () => moveCaret(this.refContent, before));
 
     }
     tokenize(something: unknown): Tokenization {
@@ -825,7 +1007,16 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             const
                 containerNode = (something as Node).cloneNode(true),
                 hasChildren   = containerNode.hasChildNodes();
-            if(!hasChildren) return '';
+            if(!hasChildren) return {
+                tokens   : [],
+                noSpaces : '',
+                indented : '',
+                json     : '',
+                jsObject : undefined,
+                markup   : '',
+                lines    : 1,
+                error    : false
+            };
             const children = containerNode.childNodes;
 
             let buffer: ContentBuffer = {
@@ -932,7 +1123,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     const char = text.charAt(i);
                     switch(char){
                         case '"'      : case "'"      : pushAndStore(char,'delimiter'); break;
-                        case ' '      : case '\u00A0' : pushAndStore(char,'space');     break;
+                        case ' '      : case '\u00A0' :
+                        case '\t'     : pushAndStore(char,'space');     break;
                         case '{'      : case '}'      :
                         case '['      : case ']'      :
                         case ':'      : case ','      : pushAndStore(char,'symbol');    break;
@@ -941,8 +1133,16 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                         case '4'      : case '5'      :
                         case '6'      : case '7'      :
                         case '8'      : case '9'      :
-                            if(buffer.active==='string') pushAndStore(char,'string');
+                            if(buffer.active==='string' && buffer.string!=='\n') pushAndStore(char,'string');
                             else pushAndStore(char,'number');
+                        break;
+                        case 'e'  : case 'E'  :
+                            if(buffer.active==='number' && !/[eE]/.test(buffer.number) && /^[+-]?[0-9]/.test(text.slice(i + 1, i + 3))) pushAndStore(char,'number');
+                            else pushAndStore(char,'string');
+                        break;
+                        case '+'  :
+                            if(buffer.active==='number' && /[eE]$/.test(buffer.number) && /^[0-9]/.test(text.charAt(i + 1))) pushAndStore(char,'number');
+                            else pushAndStore(char,'string');
                         break;
                         case '-'  :
                             if(i < text.length - 1)
@@ -1125,14 +1325,19 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                             const
                                 previousToken = buffer.tokens_fallback[i - 1],
                                 _string       = previousToken.string,
-                                _type         = previousToken.type,
-                                _char         = _string.charAt(_string.length - 1);
-                            if(_type==='string' && _char==='\\') break;
+                                _type         = previousToken.type;
+                            let backslashes = 0;
+                            while(_string.charAt(_string.length - 1 - backslashes)==='\\') backslashes++;
+                            if(_type==='string' && backslashes % 2 === 1) break;
                         }
                         if(buffer2.stringOpen===string){ buffer2.stringOpen = false; break; }
                     break;
                     case 'primitive' : case 'string' :
                         if(['false','true','null','undefined'].indexOf(string) > -1){
+                            if(buffer2.stringOpen){
+                                normalToken.type = buffer2.isValue ? 'string' : 'key';
+                                break;
+                            }
                             const lastIndex = buffer.tokens_normalize.length - 1;
                             if(lastIndex >= 0){
                                 if(buffer.tokens_normalize[lastIndex].type !== 'string'){
@@ -1292,7 +1497,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                                     }));
                                     break;
                                 }
-                                if(string==='['&&i>0)
+                                if(string==='['&&symbolBefore(i)!=='')
                                 if(!followsSymbol(i,[':','[',','])){
                                     setError(i,format(locale.invalidToken.tokenSequence.permitted, {
                                         firstToken: "[",
@@ -1470,7 +1675,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                                 break;
                             }
                         }
-                        if(firstChar==="'") string = '"' + string.slice(1,-1) + '"';
+                        if(firstChar==="'") string = '"' + escapeDoubleQuotes(string.slice(1,-1)) + '"';
                         else if (firstChar!=='"') string = '"' + string + '"';
                         if('key'===type)
                         if('key'===typeFollowed(i)){
@@ -1559,6 +1764,11 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                         i++;
                         continue;
                     }
+                    if(current==='\\' && next==='\\'){
+                        noEscapedSingleQuote += current + next;
+                        i++;
+                        continue;
+                    }
                 }
                 noEscapedSingleQuote += current;
             }
@@ -1598,35 +1808,24 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 buffer.jsObject = JSON.parse(buffer.json);
             }
             catch(err){
-                const
-                    positioned  = / at position (\d+)(?: \(line \d+ column \d+\))?$/.exec((err as Error).message),
-                    errPosition = positioned ? Math.max(1,parseInt(positioned[1])) : 0;
+                void err;
                 let
-                    charTotal  = 0,
                     tokenIndex = 0,
-                    token      = false as MergedToken | false,
                     _line      = 1,
-                    exitWhile  = false;
-                while(charTotal < errPosition && !exitWhile){
-                    token = buffer.tokens_merge[tokenIndex];
-                    if('linebreak'===token.type) _line++;
-                    if(['space','linebreak'].indexOf(token.type)===-1) charTotal += token.string.length;
-                    if(charTotal >= errPosition) break;
-                    tokenIndex++;
-                    if(!buffer.tokens_merge[tokenIndex+1]) exitWhile = true;
-                }
-                if(!positioned){
-                    let from = 0;
-                    for(let kept = locateJsonError(buffer.json); kept > 0; kept--){
-                        if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==="'") from++;
+                    from       = 0;
+                for(let kept = locateJsonError(buffer.json); kept > 0; kept--){
+                    if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==='\\' && kept > 1){
                         from++;
+                        kept--;
                     }
-                    for(let i = 0; i < buffer.tokens_merge.length; i++)
-                        if(jsonStarts[i] <= from && ['space','linebreak'].indexOf(buffer.tokens_merge[i].type)===-1) tokenIndex = i;
-                    for(let i = 0; i < tokenIndex; i++)
-                        if(buffer.tokens_merge[i].type==='linebreak') _line++;
-                    token = buffer.tokens_merge[tokenIndex];
+                    else if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==="'") from++;
+                    from++;
                 }
+                for(let i = 0; i < buffer.tokens_merge.length; i++)
+                    if(jsonStarts[i] <= from && ['space','linebreak'].indexOf(buffer.tokens_merge[i].type)===-1) tokenIndex = i;
+                for(let i = 0; i < tokenIndex; i++)
+                    if(buffer.tokens_merge[i].type==='linebreak') _line++;
+                const token = buffer.tokens_merge[tokenIndex];
                 line = _line;
                 let backslashCount = 0;
                 for(let i = 0; i < (token as MergedToken).string.length; i++){
@@ -1634,8 +1833,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     if(char==='\\')
                         backslashCount = backslashCount > 0 ? backslashCount + 1 : 1;
                     else{
-                        if(backslashCount % 2 !== 0 || backslashCount === 0)
-                            if('\'"bfnrt'.indexOf(char)===-1){
+                        if(backslashCount % 2 !== 0)
+                            if('\'"/bfnrtu'.indexOf(char)===-1){
                                 setError(tokenIndex,format(locale.invalidToken.unexpected, {
                                     token: '\\'
                                 }));
@@ -1728,6 +1927,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 buffer.indented += token.string;
                 if(['space','linebreak'].indexOf(token.type)===-1) buffer.tokens_plainText += token.string;
             }
+            if(buffer.tokens_plainText==='') buffer.indented = '';
             if(error){
                 function isFunction(functionToCheck: unknown) {
                     return functionToCheck && {}.toString.call(functionToCheck) === '[object Function]';
@@ -1822,6 +2022,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     b = determine_string(),
                     c = escape_character();
                 if(!a&&!b&&!c) if(!buffer.stringOpen) buffer.tokenSecondary += buffer.currentChar;
+                if(c && buffer.stringOpen) i++;
             }
             let buffer2: PlaceholderState = { brackets : [], isValue : false, tokens: [] };
             buffer2.tokens = buffer.tokens.map( token => {
@@ -1914,7 +2115,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                                 const charList = text.split('');
                                 for(var ii = 0; ii < charList.length; ii++){
                                     let char = charList[ii];
-                                    if(["'",'"'].indexOf(char)>-1) char = '\\' + char;
+                                    if(char==='\\' && ii + 1 < charList.length) char += charList[++ii];
+                                    else if(["'",'"'].indexOf(char)>-1) char = '\\' + char;
                                     newText += char;
                                 }
                                 text = newText;
@@ -1932,7 +2134,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                                 const charList2 = token.slice(1, -1).split('');
                                 for(var ii = 0; ii < charList2.length; ii++){
                                     let char = charList2[ii];
-                                    if('\'\"'.indexOf(char)>-1) char = '\\' + char;
+                                    if(char==='\\' && ii + 1 < charList2.length) char += charList2[++ii];
+                                    else if('\'\"'.indexOf(char)>-1) char = '\\' + char;
                                     string += char;
                                 }
                                 string = "'" + string + "'";

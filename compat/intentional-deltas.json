@@ -1111,6 +1111,501 @@
       "pins": [
         "contract:es-tree-not-es-modules"
       ]
+    },
+    {
+      "id": "tab-read-as-white-space",
+      "input": "a text with a tab between its tokens, as a text indented with tabs has on every line",
+      "before": "the tab is read as the start of a token, and the error \"Missing/invalid opening string\" is reported for content that is valid. A browser's own handling of a paste hid this by turning each pasted tab into spaces",
+      "after": "a tab between tokens is white space, as a space is. A tab inside a string stays in the string",
+      "reason": "JSON counts the tab as white space, and many editors indent with it",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:tab-rejected"
+      ]
+    },
+    {
+      "id": "pasted-text-inserted-whole",
+      "input": "text is pasted while the selection is inside the editor",
+      "before": "the text is handed to the browser's insertText command. In Chromium and WebKit its time grows with the square of the lines pasted: 2,000 lines hold the page for 6 to 20 seconds. On the way in the browser turns some of the spaces of a run into non-breaking spaces, which reach plainText and, in Firefox, the value of a string; WebKit keeps a carriage return, which is then reported as an error; and the page hears one input event for each line, and in WebKit a beforeinput event",
+      "after": "the editor replaces the selection with the text as one text node, and 2,000 lines take a fraction of a second in every browser. Spaces stay ordinary spaces; a tab stays a tab; \\r\\n and a lone \\r become line breaks; the page hears one input event, of type insertText, and no beforeinput. Without a selection inside the editor, the text goes through insertText as before",
+      "reason": "the editor reads the content again straight after a paste, so nothing is gained from the elements the browser's command builds for each line, and what the command changes in the text on the way is not what was pasted",
+      "issues": [
+        143,
+        152,
+        229
+      ],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/paste.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:paste-holds-page",
+        "browser:pasted-spaces-become-non-breaking",
+        "browser:carriage-returns-rejected",
+        "contract:paste-left-to-insert-text"
+      ]
+    },
+    {
+      "id": "caret-kept-with-its-text",
+      "input": "the editor renders its content again while the caret is in it: after an update that changes the white space before the caret, and when the application passes the reported value back as placeholder, at once or later",
+      "before": "the caret is put back by a count of characters, so when the content is printed with other white space before the caret, the caret lands beside other text; and nothing puts it back after the render that a new placeholder causes, so in an editor whose application hands the reported value back the caret goes to the start of the content at every update",
+      "after": "the caret is put back by its place among the tokens: in the token it was in, as many characters in, or after the token it followed. It is put back after the render that a new placeholder causes too, when the editor has the focus. A key shown without the quotes it was typed in counts from its first letter",
+      "reason": "an update prints the content in the editor's own layout, and the value an application hands back is printed without the quotes of its keys, so a count of characters does not name the same place before and after",
+      "issues": [
+        88,
+        155
+      ],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/caret.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:caret-lost-when-controlled",
+        "browser:caret-drifts-when-reindented"
+      ]
+    },
+    {
+      "id": "placeholder-quotes-kept",
+      "input": "a placeholder in which a string or a key holds a double quote, such as { text: 'say \"hi\" twice' }, alone or beside a single quote or a backslash",
+      "before": "the string ends where the double quote is: { text: 'say \"hi\" twice' } is displayed as text: 'say \\'' twice', and what follows a quote can be displayed as tokens of its own or not at all. The first update reports an error, such as \"Strings must be wrapped by quotes\" or \"Missing/invalid closing string ''' token\", and no value",
+      "after": "the string is displayed whole, in single quotes, with each double quote written as \\\" and each single quote as \\', and an update reports the value that was given. A string that ends in a backslash, and a key that holds a comma and a quote, are displayed whole too, and are still reported as an error by the reading of the content, which is a defect of its own",
+      "reason": "the editor reads its placeholder from the text JSON.stringify makes of it, and since 2.5.10 took the double quote that text escapes with a backslash for the end of the string; 2.5.9 displayed such strings as they are displayed now",
+      "issues": [
+        142,
+        137,
+        87,
+        144,
+        195,
+        212
+      ],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "double-quotes-inside-a-string",
+        "both-quotes-inside-a-string",
+        "backslash-then-quote",
+        "generated-014-value",
+        "generated-041-value",
+        "generated-042-value",
+        "generated-060-value",
+        "generated-067-value",
+        "generated-076-value",
+        "generated-081-value",
+        "generated-105-value",
+        "generated-142-value",
+        "generated-152-value",
+        "generated-162-value",
+        "generated-174-value",
+        "generated-218-value",
+        "generated-240-value"
+      ],
+      "pins": [
+        "contract:escaped-quote-ends-placeholder-string"
+      ]
+    },
+    {
+      "id": "words-inside-quoted-key",
+      "input": "a text or a placeholder with a quoted key that holds the word true, false, null or undefined, alone or as a word of several, such as { \"null\": 1 } or { \"is true\": 1 }",
+      "before": "the word is read as a value in the middle of the key, so the key is not one token: the content is reported as an error, such as \"Missing/invalid closing string '\\\"' token\" or \"Key containing space must be wrapped by quotes\", and no value. A placeholder with such a key is displayed, and becomes an error at the first update",
+      "after": "the word is part of the key it stands in, and the value is reported. Inside a string value the words were read as text already, and between tokens they are values as before",
+      "reason": "it is valid JSON, and a key is text whatever its words are",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "generated-009-value",
+        "generated-021-value",
+        "generated-023-value",
+        "generated-117-value",
+        "generated-132-value",
+        "generated-138-value",
+        "generated-176-value"
+      ],
+      "pins": [
+        "contract:word-ends-quoted-key"
+      ]
+    },
+    {
+      "id": "string-closed-after-escaped-backslash",
+      "input": "a text or a placeholder with a string or a key that ends in a backslash, written \\\\ as JSON writes it, such as { \"path\": \"c:\\\\\" }",
+      "before": "the quote that ends the string is taken for an escaped quote, because a backslash stands before it, so the string runs on into what follows: the content is reported as an error, \"Missing/invalid closing string\", and no value. A placeholder with such a string is displayed, and becomes an error at the first update",
+      "after": "a quote ends the string when an even number of backslashes stands before it, and the value is reported. An escaped backslash before an apostrophe keeps both of its backslashes in the JSON",
+      "reason": "it is valid JSON: two backslashes are one escaped backslash, and escape nothing after them",
+      "issues": [
+        188,
+        200
+      ],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "string-ending-in-a-backslash",
+        "generated-025-value",
+        "generated-043-value",
+        "generated-061-value",
+        "generated-150-value",
+        "generated-198-value"
+      ],
+      "pins": [
+        "contract:backslash-before-closing-quote"
+      ]
+    },
+    {
+      "id": "double-quote-escaped-in-single-quoted-string",
+      "input": "a text in which a string or a key in single quotes holds a double quote that is not escaped, such as { a: 'say \"hi\" twice' }: what a user makes by typing a double quote into a string the editor displays",
+      "before": "the string is written into the JSON between double quotes with its own double quotes as they are, which is not JSON: the content is reported as an error, \"Unexpected '\\' token found\", and no value",
+      "after": "each such double quote is written into the JSON as \\\", and the value is reported. What is displayed and plainText keep the text as it was typed",
+      "reason": "the editor displays strings in single quotes and reads them back, so a double quote inside one is text; JSON comes out of it only if the quote is escaped on the way",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:double-quote-in-single-quoted-string"
+      ]
+    },
+    {
+      "id": "exponent-read-as-number",
+      "input": "a text or a placeholder with a number that has an exponent, such as 4.2424e-10, 5.123E+7 or 1e+21",
+      "before": "the number ends before its e: what follows is read as text, and the content is reported as an error, \"Strings must be wrapped by quotes\", and no value. A placeholder with a number that JSON.stringify prints with an exponent, from 1e+21 up and from 1e-7 down, is displayed and becomes an error at the first update",
+      "after": "an e or E after the digits of a number, followed by digits or by a sign and digits, is part of the number, and the value is reported. An e that no exponent follows is text as before. A number the engine cannot hold is reported as JSON.parse gives it; and a number with an exponent is accepted as a key without quotes, as other numbers are",
+      "reason": "it is valid JSON, and it is how JSON itself prints large and small numbers",
+      "issues": [
+        141,
+        153
+      ],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "exponent",
+        "exponent-large",
+        "conformance-i_number_double_huge_neg_exp",
+        "conformance-i_number_huge_exp",
+        "conformance-i_number_neg_int_huge_exp",
+        "conformance-i_number_pos_double_huge_exp",
+        "conformance-i_number_real_neg_overflow",
+        "conformance-i_number_real_pos_overflow",
+        "conformance-i_number_real_underflow",
+        "conformance-n_number_invalid-utf-8-in-exponent",
+        "conformance-n_object_non_string_key_but_huge_number_instead",
+        "conformance-y_number",
+        "conformance-y_number_0e+1",
+        "conformance-y_number_0e1",
+        "conformance-y_number_int_with_exp",
+        "conformance-y_number_real_capital_e",
+        "conformance-y_number_real_capital_e_neg_exp",
+        "conformance-y_number_real_capital_e_pos_exp",
+        "conformance-y_number_real_exponent",
+        "conformance-y_number_real_fraction_exponent",
+        "conformance-y_number_real_neg_exp",
+        "conformance-y_number_real_pos_exponent",
+        "generated-006-value",
+        "generated-019-value",
+        "generated-020-value",
+        "generated-027-value",
+        "generated-045-value",
+        "generated-045-compact",
+        "generated-045-spaced",
+        "generated-045-damaged",
+        "generated-046-value",
+        "generated-046-compact",
+        "generated-046-spaced",
+        "generated-046-damaged",
+        "generated-052-value",
+        "generated-056-value",
+        "generated-057-value",
+        "generated-062-value",
+        "generated-065-value",
+        "generated-068-value",
+        "generated-069-value",
+        "generated-074-value",
+        "generated-080-value",
+        "generated-085-value",
+        "generated-086-value",
+        "generated-086-compact",
+        "generated-086-spaced",
+        "generated-086-damaged",
+        "generated-088-value",
+        "generated-094-value",
+        "generated-110-value",
+        "generated-113-value",
+        "generated-116-value",
+        "generated-121-value",
+        "generated-122-value",
+        "generated-124-value",
+        "generated-129-value",
+        "generated-140-value",
+        "generated-145-value",
+        "generated-157-value",
+        "generated-165-value",
+        "generated-168-value",
+        "generated-169-value",
+        "generated-172-value",
+        "generated-181-value",
+        "generated-182-value",
+        "generated-185-value",
+        "generated-187-value",
+        "generated-189-value",
+        "generated-194-value",
+        "generated-197-value",
+        "generated-199-value",
+        "generated-204-value",
+        "generated-215-value",
+        "generated-219-value",
+        "generated-221-value",
+        "generated-222-value",
+        "generated-223-value",
+        "generated-225-value",
+        "generated-229-value",
+        "generated-232-value",
+        "generated-237-value",
+        "generated-238-value",
+        "generated-248-value",
+        "generated-248-damaged",
+        "generated-249-value"
+      ],
+      "pins": [
+        "contract:exponent-rejected"
+      ]
+    },
+    {
+      "id": "space-before-root-array",
+      "input": "a text that is an array with white space before its opening bracket, such as \" [1]\"",
+      "before": "the content is reported as an error, \"'[' token can only be followed by ':, [, ,' token(s)\", and no value; the same white space before an object is accepted",
+      "after": "white space before the array is white space, and the value is reported",
+      "reason": "it is valid JSON; the check that an opening bracket follows a colon, a comma or another opening bracket was skipped only for the very first token, white space included",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "conformance-y_array_with_leading_space",
+        "conformance-y_structure_whitespace_array",
+        "generated-201-damaged"
+      ],
+      "pins": [
+        "contract:space-before-root-array"
+      ]
+    },
+    {
+      "id": "number-at-start-of-line",
+      "input": "a text node that holds a line break followed at once by a digit, as in \"[\\n1,\\n2\\n]\": lines that are not indented, in a text set or pasted as a whole",
+      "before": "the digits after the line break are read as text, and the content is reported as an error, \"Strings must be wrapped by quotes\", and no value. Text typed or pasted through the browser's own command did not meet this, because the browser puts each line into a node of its own",
+      "after": "a digit after a line break begins a number, and the value is reported",
+      "reason": "it is valid JSON, and since pasted text goes in as one text node it is what a paste of lines without indentation makes",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "conformance-n_array_unclosed_with_new_lines"
+      ],
+      "pins": [
+        "contract:digit-after-line-break"
+      ]
+    },
+    {
+      "id": "parse-refusal-named",
+      "input": "a text that passes the editor's own checks and that JSON.parse refuses: a number with a leading zero or two points, a comma or anything else after the root, a control character inside a string",
+      "before": "the message is \"Unexpected '\\' token found\" whatever was wrong, because the check for a bad escape also fired where no backslash stood; and where the engine named a position, the token was found by counting the characters of the content, which are not those of the JSON, so the token before the refused one was marked and named, and the token differed from one browser to another",
+      "after": "the message names the token that is refused, \"Unexpected '012' token found\", and that token is marked, the same in every browser: the editor finds it with its own scan of the JSON and no longer reads the engine's message. An escape that JSON does not have, such as \\s, is reported as \"Unexpected '\\' token found\" as before, and \\/ and \\u are no longer taken for one",
+      "reason": "the message is what the user has to go on, and it named a character that is not in the text",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "conformance-n_number_-01",
+        "conformance-n_number_0.1.2",
+        "conformance-n_number_neg_int_starting_with_zero",
+        "conformance-n_number_with_leading_zero"
+      ],
+      "pins": [
+        "contract:parse-refusal-misreported"
+      ]
+    },
+    {
+      "id": "other-window-document-used",
+      "input": "the editor is rendered through a portal into another window, and the user presses Tab, pastes, or types there",
+      "before": "Tab and paste are sent to the document of the window the code runs in, where nothing is selected: nothing is inserted. The caret is read from and put back into that window's selection, so after each update it is at the start of the content",
+      "after": "the editor uses the document and the selection of the window its content is in: Tab inserts two spaces, pasted text arrives, and the caret stays where the user was typing",
+      "reason": "an element belongs to the document it is in, which need not be the one the component's code was loaded into",
+      "issues": [
+        159
+      ],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/portal.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:global-document-in-other-window"
+      ]
+    },
+    {
+      "id": "edit-without-key-reported",
+      "input": "the user changes the content without a plain key press: cuts, drops text in, undoes or redoes, or enters text through an input method or an on-screen keyboard",
+      "before": "only a key press arms the update, so nothing reads the changed content: onChange is not called, and the colours and the error mark stay those of the text before the edit, until the next plain key or until the editor loses focus",
+      "after": "any change of the content arms the update, as a key does: after waitAfterKeyPress the content is read and onChange is called. With onKeyPressUpdate set to false nothing changes: the update still waits for the editor to lose focus",
+      "reason": "an edit is an edit whichever way it is made; the browser says so with its input event, which the editor did not listen to",
+      "issues": [
+        102
+      ],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/typing.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:edit-without-key-unreported"
+      ]
+    },
+    {
+      "id": "update-waits-for-composition",
+      "input": "an update comes due while the user is composing text with an input method",
+      "before": "the update writes the content anew in the middle of the composition, which ends it: the text being composed is entered twice or in the wrong place",
+      "after": "the update waits until the composition ends, and then reads the text as composed",
+      "reason": "the text of an open composition is not the user's text yet, and the browser needs its nodes left alone until it is",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/typing.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:update-breaks-composition"
+      ]
+    },
+    {
+      "id": "custom-error-without-line",
+      "input": "the error property is given with a reason and no line: error={{ reason: 'Not allowed' }}, or with a line that is undefined, null or 0",
+      "before": "the warning box shows the locale's whole sentence with nothing for the line: \"Not allowed at line {line}\" (\"at line undefined\" in older versions)",
+      "after": "the warning box shows the reason alone: \"Not allowed\". With a line it shows the locale's sentence as before, and that line's number is marked",
+      "reason": "the line of a custom error is optional, as the README says; a sentence about a line that was not given tells the user nothing",
+      "issues": [
+        187,
+        208
+      ],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:custom-error-without-line"
+      ]
+    },
+    {
+      "id": "no-change-on-refused-paste",
+      "input": "viewOnly is set and the user pastes",
+      "before": "the paste is refused, and onChange is called all the same, with the content that did not change",
+      "after": "the paste is refused and onChange is not called",
+      "reason": "nothing changed, so there is no change to report",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:change-on-refused-paste"
+      ]
+    },
+    {
+      "id": "explicit-undefined-is-the-default",
+      "input": "a property is passed as an explicit undefined, as a wrapper does that hands its own optional properties on: colors, style, confirmGood, onKeyPressUpdate, waitAfterKeyPress, onChange or onBlur",
+      "before": "colors or style: the constructor throws. confirmGood: no check mark. onKeyPressUpdate: no update after a key. waitAfterKeyPress: the update comes without a wait. onChange: the update throws before the content is shown anew. onBlur: the blur throws",
+      "after": "each is read as if the property had been left out: the theme's colours, no extra style, the check mark, an update one second after the last key, and no callback",
+      "reason": "to React and to TypeScript a property that is undefined and a property that is absent are the same thing",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:explicit-undefined-throws",
+        "contract:explicit-undefined-not-default"
+      ]
+    },
+    {
+      "id": "theme-name-looked-up-among-the-themes",
+      "input": "theme is a name that is no theme but that every object has a member for: \"toString\", \"constructor\", \"hasOwnProperty\"",
+      "before": "the member is taken for the theme: every colour is undefined, the background included",
+      "after": "the name is unknown, and as for any unknown name the default theme is used",
+      "reason": "a theme is one of the themes the package ships, not whatever the object that holds them inherits",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:theme-named-like-object-member"
+      ]
+    },
+    {
+      "id": "message-keeps-dollar-signs",
+      "input": "a token of the content, or the reason of a custom error, holds a dollar sign followed by &, a digit, a quote, a backtick or another dollar sign: error={{ reason: 'Costs $& more', line: 2 }}",
+      "before": "while the message is put together the two characters are read as a pattern of String.replace: the name between braces, nothing, or a piece of the sentence appears in their place (\"Costs {reason} more at line 2\")",
+      "after": "the value is put into the message as it is (\"Costs $& more at line 2\")",
+      "reason": "a message names what the user wrote; the user's text is not a pattern",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/locales.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:replacement-pattern-in-message"
+      ]
+    },
+    {
+      "id": "reset-renders-once",
+      "input": "reset is true, or is switched on for one render as a reset button does, and the content was edited into another valid value",
+      "before": "the placeholder is rendered again without end: the state kept the json and the jsObject of the last update after the placeholder was shown, so content and placeholder never compared as equal. React stops it with \"Maximum update depth exceeded\"",
+      "after": "the placeholder is rendered once. Rendering a placeholder now clears json and jsObject in the state to what they are after the first render ('' and undefined), whether or not an update came before",
+      "reason": "reset means show the placeholder again; once it is shown there is nothing left to reset",
+      "issues": [
+        85
+      ],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:reset-loops",
+        "contract:state-stale-after-placeholder"
+      ]
+    },
+    {
+      "id": "empty-content-reported-as-empty",
+      "input": "the content holds no token: the user deleted everything, and the browser left nothing behind or left a line break; or the content is white space alone",
+      "before": "with nothing left, onChange and onBlur receive undefined for all six values, and the state loses its values with them, because tokenize gives '' for an element without children. With a line break or white space left, plainText is that white space (\"\\n\")",
+      "after": "in both cases the six values are those of an empty editor: plainText, markupText and json are '', jsObject is undefined, lines is 1 and error is false. tokenize gives an object for an element without children too, with no tokens",
+      "reason": "an editor that shows nothing holds an empty text; the application should not have to know what a browser leaves behind when everything is deleted",
+      "issues": [
+        100
+      ],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [
+        "white-space-only",
+        "conformance-n_single_space"
+      ],
+      "pins": [
+        "contract:empty-content-misreported",
+        "browser:empty-content-misreported"
+      ]
+    },
+    {
+      "id": "look-follows-its-render",
+      "input": "height, width, colors, style, theme or confirmGood change after the editor is mounted",
+      "before": "the editor draws with the values of the render before: the change shows only when something else makes it render once more",
+      "after": "the render that brings the new values draws with them. Tokens already shown keep their colours until the content is read again, as before",
+      "reason": "the values were read after each render, for the next one, where they are needed before it",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/properties.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:properties-one-render-late"
+      ]
+    },
+    {
+      "id": "view-only-refuses-every-edit",
+      "input": "viewOnly is set and the user drops text into the editor, cuts through the browser's menu, or edits in another way that is neither a key nor a paste",
+      "before": "the edit goes through: only keys and paste were refused. Dropped text is inserted, and a cut removes the selection",
+      "after": "the edit is refused, as keys and paste are: the editor cancels the drop, the cut and whatever the browser announces with its beforeinput event. Copying is untouched",
+      "reason": "viewOnly means the user cannot change the content, by whatever means",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/foreign.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:view-only-open-to-drop",
+        "contract:view-only-refuses-keys-and-paste-only"
+      ]
     }
   ]
 }

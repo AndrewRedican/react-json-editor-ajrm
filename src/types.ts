@@ -502,7 +502,6 @@ export interface PlaceholderTokens {
 
 /**
  * Everything `tokenize` can give: nothing for a value that is not an object (it logs
- * instead), an empty string for an editor with no content, and otherwise the tokens of the
- * content or of the placeholder.
+ * instead), and otherwise the tokens of the content or of the placeholder.
  */
-export type Tokenization = void | '' | ContentTokens | PlaceholderTokens;
+export type Tokenization = void | ContentTokens | PlaceholderTokens;

@@ -129,6 +129,27 @@ describe('state', () => {
     })
   })
 
+  test(
+    'a placeholder rendered after an update leaves nothing of the update behind',
+    { expectFailure: knownDefect('state-stale-after-placeholder') },
+    () => {
+      const next = { b: 2 }
+      withEditor({ placeholder: { a: 1 } }, (editor) => {
+        const mounted = { ...editor.instance.state }
+        setText(editor.content, '{ a: 2 }')
+        flush(() => editor.instance.update())
+        assert.deepEqual(editor.instance.state.jsObject, { a: 2 })
+        editor.rerender({ placeholder: next })
+        const { state } = editor.instance
+        assert.equal(state.prevPlaceholder, next)
+        assert.equal(state.json, mounted.json)
+        assert.equal(state.jsObject, mounted.jsObject)
+        assert.equal(state.plainText, mounted.plainText)
+        assert.equal(state.error, mounted.error)
+      })
+    }
+  )
+
   test('after an update it holds what onChange received', () => {
     const changes = []
     withEditor({ placeholder: { a: 1 }, onChange: (values) => changes.push(values) }, (editor) => {
@@ -224,13 +245,50 @@ describe('keys and paste', () => {
     })
   })
 
-  test('paste inserts the plain text of the clipboard and is not left to the browser', (context) => {
+  test('paste without a selection in the editor inserts the plain text through the document', (context) => {
     const commands = recordExecCommand(context)
     withEditor({ placeholder: { a: 1 } }, (editor) => {
+      window.getSelection().removeAllRanges()
       const event = paste(editor.content, '{ b: 2 }')
       assert.equal(event.defaultPrevented, true)
       assert.deepEqual(commands, [['insertText', false, '{ b: 2 }']])
     })
+  })
+
+  const pasteOverContent = (context, text) => {
+    const commands = recordExecCommand(context)
+    const changes = []
+    const inputs = []
+    const heard = (event) => inputs.push(event.type)
+    document.addEventListener('input', heard)
+    try {
+      withEditor({ placeholder: { a: 1 }, onChange: (values) => changes.push(values) }, (editor) => {
+        window.getSelection().selectAllChildren(editor.content)
+        flush(() => paste(editor.content, text))
+      })
+    } finally {
+      document.removeEventListener('input', heard)
+    }
+    return { commands, inputs, values: changes[changes.length - 1] }
+  }
+
+  test(
+    'paste puts the plain text where the selection is, itself',
+    { expectFailure: knownDefect('paste-left-to-insert-text') },
+    (context) => {
+      const { commands, inputs, values } = pasteOverContent(context, '{ b: 2 }')
+      assert.deepEqual(commands, [])
+      assert.deepEqual(values.jsObject, { b: 2 })
+      assert.equal(values.plainText, '{ b: 2 }')
+      assert.deepEqual(inputs, ['input'])
+    }
+  )
+
+  test('pasted line endings of every kind are line breaks', { expectFailure: knownDefect('paste-left-to-insert-text') }, (context) => {
+    const { values } = pasteOverContent(context, '{\r\n  b: 2,\r  c: 3\n}')
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, { b: 2, c: 3 })
+    assert.equal(values.plainText, '{\n  b: 2,\n  c: 3\n}')
   })
 })
 

@@ -168,6 +168,28 @@ describe('viewOnly', () => {
     })
   })
 
+  const refused = (content, type) => {
+    const event = new window.Event(type, { bubbles: true, cancelable: true })
+    content.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+
+  test(
+    'blocks a drop, a cut and every other edit the browser announces',
+    { expectFailure: knownDefect('view-only-refuses-keys-and-paste-only') },
+    () => {
+      withEditor({ placeholder: { a: 1 }, viewOnly: true }, (editor) => {
+        for (const type of ['drop', 'cut', 'beforeinput']) assert.equal(refused(editor.content, type), true, type)
+      })
+    }
+  )
+
+  test('without it a drop, a cut and the edits the browser announces are left to the browser', () => {
+    withEditor({ placeholder: { a: 1 } }, (editor) => {
+      for (const type of ['drop', 'cut', 'beforeinput']) assert.equal(refused(editor.content, type), false, type)
+    })
+  })
+
   test('a refused paste does not call onChange', { expectFailure: knownDefect('change-on-refused-paste') }, (context) => {
     recordExecCommand(context)
     const changes = []
@@ -226,6 +248,47 @@ describe('onChange and onBlur', () => {
     })
   })
 
+  test(
+    'an explicit undefined for either is the same as leaving it out',
+    { expectFailure: knownDefect('explicit-undefined-not-default') },
+    () => {
+      withEditor({ placeholder: { a: 1 }, onChange: undefined, onBlur: undefined }, (editor) => {
+        setText(editor.content, '{ a: 2 }')
+        flush(() => editor.instance.update())
+        assert.equal(plain(editor.content.textContent), '{  a: 2}')
+        editor.content.focus()
+        editor.content.blur()
+      })
+    }
+  )
+
+  for (const [name, markup] of [
+    ['with nothing in it', ''],
+    ['with a line break alone', '<br>'],
+    ['with white space alone', ' \n '],
+  ]) {
+    test(
+      `an editor ${name} is reported as empty, with no value and no error`,
+      { expectFailure: knownDefect('empty-content-misreported') },
+      () => {
+        const changes = []
+        const blurs = []
+        const props = { placeholder: { a: 1 }, onChange: (values) => changes.push(values), onBlur: (values) => blurs.push(values) }
+        withEditor(props, (editor) => {
+          editor.content.innerHTML = markup
+          editor.content.focus()
+          editor.content.blur()
+          flush(() => editor.instance.update())
+          const empty = { plainText: '', markupText: '', json: '', jsObject: undefined, lines: 1, error: false }
+          assert.deepEqual(blurs, [empty])
+          assert.deepEqual(changes, [empty])
+          assert.equal(editor.instance.state.plainText, '')
+          assert.equal(editor.instance.state.lines, 1)
+        })
+      }
+    )
+  }
+
   test('neither is required', (context) => {
     recordExecCommand(context)
     withEditor({ placeholder: { a: 1 } }, (editor) => {
@@ -257,6 +320,10 @@ describe('confirmGood', () => {
 
   test('false leaves the check mark out', () => {
     withEditor({ placeholder: { a: 1 }, confirmGood: false }, (editor) => assert.equal(checkMark(editor), null))
+  })
+
+  test('an explicit undefined is the same as leaving it out', { expectFailure: knownDefect('explicit-undefined-not-default') }, () => {
+    withEditor({ placeholder: { a: 1 }, confirmGood: undefined }, (editor) => assert.ok(checkMark(editor)))
   })
 })
 
@@ -353,6 +420,14 @@ describe('onKeyPressUpdate and waitAfterKeyPress', () => {
     assert.deepEqual(updatesAfter(context, { onKeyPressUpdate: false }, [5000]), [0])
   })
 
+  test(
+    'an explicit undefined for either is the same as leaving it out',
+    { expectFailure: knownDefect('explicit-undefined-not-default') },
+    (context) => {
+      assert.deepEqual(updatesAfter(context, { onKeyPressUpdate: undefined, waitAfterKeyPress: undefined }, [900, 200, 5000]), [0, 1, 1])
+    }
+  )
+
   test('with onKeyPressUpdate false the content still updates on paste', (context) => {
     recordExecCommand(context)
     const changes = []
@@ -416,6 +491,34 @@ describe('error', () => {
     })
   })
 
+  test('a custom error without a line shows its reason alone', { expectFailure: knownDefect('custom-error-without-line') }, () => {
+    for (const error of [
+      { reason: 'Not allowed' },
+      { reason: 'Not allowed', line: undefined },
+      { reason: 'Not allowed', line: null },
+      { reason: 'Not allowed', line: 0 },
+    ])
+      withEditor({ id: 'custom', placeholder: { a: 1 }, error }, (editor) => {
+        assert.equal(editor.find('#custom-warning-box').textContent, 'Not allowed')
+        assert.equal(editor.find('#custom-warning-box').style.height, '60px')
+      })
+    withEditor({ id: 'custom', placeholder: { a: 1 }, locale: spanish, error: { reason: 'No permitido' } }, (editor) => {
+      assert.equal(editor.find('#custom-warning-box').textContent, 'No permitido')
+    })
+  })
+
+  test('a custom error with a line still names it in the words of the locale', () => {
+    withEditor({ id: 'custom', placeholder: { a: 1 }, locale: spanish, error: { reason: 'No permitido', line: 3 } }, (editor) => {
+      assert.equal(editor.find('#custom-warning-box').textContent, format(spanish.format, { reason: 'No permitido', line: 3 }))
+    })
+  })
+
+  test('a reason with a dollar sign in it is shown as it is', { expectFailure: knownDefect('replacement-pattern-in-message') }, () => {
+    withEditor({ id: 'custom', placeholder: { a: 1 }, error: { reason: 'Costs $& and $$ more', line: 2 } }, (editor) => {
+      assert.equal(editor.find('#custom-warning-box').textContent, 'Costs $& and $$ more at line 2')
+    })
+  })
+
   test('without an error the warning box is closed', () => {
     withEditor({ id: 'custom', placeholder: { a: 1 } }, (editor) => {
       assert.equal(editor.find('#custom-warning-box').style.height, '0px')
@@ -440,6 +543,15 @@ describe('theme', () => {
     withEditor({ theme: 'no_such_theme' }, (editor) => assert.equal(background(editor), 'rgb(30, 30, 30)'))
     withEditor({ theme: 5 }, (editor) => assert.equal(background(editor), 'rgb(30, 30, 30)'))
   })
+
+  test(
+    'a name that every object has a member for is an unknown name too',
+    { expectFailure: knownDefect('theme-named-like-object-member') },
+    () => {
+      for (const theme of ['toString', 'constructor', 'hasOwnProperty'])
+        withEditor({ theme }, (editor) => assert.equal(background(editor), 'rgb(30, 30, 30)'))
+    }
+  )
 
   test('the built-in themes hold these colours', () => {
     assert.deepEqual(load('/themes').default, {
@@ -647,6 +759,13 @@ describe('reset', () => {
     })
   })
 
+  test('when true, content that is an error is left as it is', () => {
+    withEditor({ placeholder: { a: 1 }, reset: true }, (editor) => {
+      breakContent(editor)
+      assert.equal(plain(editor.content.textContent), '{ a: }')
+    })
+  })
+
   test('when true, an edit that differs from placeholder is replaced by placeholder', { expectFailure: knownDefect('reset-loops') }, () => {
     const boundary = errorBoundary()
     const editor = mountEditor({ placeholder: { a: 1 }, reset: true }, { wrap: boundary.wrap })
@@ -654,6 +773,24 @@ describe('reset', () => {
       setText(editor.content, '{ a: 2 }')
       flush(() => editor.instance.update())
       assert.deepEqual(boundary.caught, [])
+      assert.equal(plain(editor.content.textContent), '{  a: 1}')
+    } finally {
+      editor.unmount()
+    }
+  })
+
+  test('switched on for one render, it puts the placeholder back once', { expectFailure: knownDefect('reset-loops') }, () => {
+    const boundary = errorBoundary()
+    const props = { placeholder: { a: 1 } }
+    const editor = mountEditor(props, { wrap: boundary.wrap })
+    try {
+      setText(editor.content, '{ a: 2 }')
+      flush(() => editor.instance.update())
+      assert.equal(plain(editor.content.textContent), '{  a: 2}')
+      editor.rerender({ ...props, reset: true })
+      assert.deepEqual(boundary.caught, [])
+      assert.equal(plain(editor.content.textContent), '{  a: 1}')
+      editor.rerender(props)
       assert.equal(plain(editor.content.textContent), '{  a: 1}')
     } finally {
       editor.unmount()

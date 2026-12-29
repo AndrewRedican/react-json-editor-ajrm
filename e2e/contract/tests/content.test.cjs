@@ -101,6 +101,18 @@ describe('the content values of valid content', () => {
     assert.equal(values.json, '{"a":[1,"two",null],"b":{"c":false}}')
   })
 
+  test('a tab between tokens is read as white space', { expectFailure: knownDefect('tab-rejected') }, () => {
+    const values = valuesFor({ placeholder: {}, text: '{\n\t"a": 1,\n\t"b": [\n\t\t2\n\t]\n}' })
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, { a: 1, b: [2] })
+    assert.equal(values.json, '{"a":1,"b":[2]}')
+  })
+
+  test('a tab inside a string stays in the string', () => {
+    const values = valuesFor({ placeholder: {}, text: `{ a: 'x\ty' }` })
+    assert.equal(values.json, '{"a":"x\ty"}')
+  })
+
   // A browser leaves a pasted text of several lines as text nodes side by side.
   test('text held in several text nodes side by side is read once', { expectFailure: knownDefect('adjacent-text-nodes-multiply') }, () => {
     const changes = []
@@ -224,34 +236,32 @@ describe('the content values of invalid content', () => {
     assert.deepEqual(marked(displayed), [','])
   })
 
-  // Each engine words the failure in its own way, and only V8 names a position, in some of its messages.
-  for (const [engine, message, token] of [
-    ['Firefox', 'JSON.parse: bad escaped character at line 1 column 4 of the JSON data', 1],
-    ['Safari', 'JSON Parse error: Invalid escape character x', 1],
-    ['an engine that names the position 0', 'Unexpected token x in JSON at position 0', 0],
+  // Each engine words the failure in its own way, and only V8 names a position, in some of its
+  // messages. The editor finds the token itself, so the wording changes nothing.
+  for (const [engine, message, defect] of [
+    ['Firefox', 'JSON.parse: bad escaped character at line 1 column 4 of the JSON data', 'parse-error-throws'],
+    ['Safari', 'JSON Parse error: Invalid escape character x', 'parse-error-throws'],
+    ['an engine that names another position', 'Unexpected token x in JSON at position 0', 'parse-refusal-misreported'],
   ]) {
-    test(
-      `a failure of JSON.parse worded as by ${engine} is reported, not thrown`,
-      { expectFailure: knownDefect('parse-error-throws') },
-      () => {
-        const parse = JSON.parse
-        JSON.parse = (text, reviver) => {
-          try {
-            return parse(text, reviver)
-          } catch {
-            throw new SyntaxError(message)
-          }
-        }
+    const token = 1
+    test(`a failure of JSON.parse worded as by ${engine} is reported, not thrown`, { expectFailure: knownDefect(defect) }, () => {
+      const parse = JSON.parse
+      JSON.parse = (text, reviver) => {
         try {
-          const values = valuesFor({ placeholder: {}, text: String.raw`["\x"]` })
-          assert.equal(values.jsObject, undefined)
-          assert.equal(values.error.token, token)
-          assert.equal(values.error.line, 1)
-        } finally {
-          JSON.parse = parse
+          return parse(text, reviver)
+        } catch {
+          throw new SyntaxError(message)
         }
       }
-    )
+      try {
+        const values = valuesFor({ placeholder: {}, text: String.raw`["\x"]` })
+        assert.equal(values.jsObject, undefined)
+        assert.equal(values.error.token, token)
+        assert.equal(values.error.line, 1)
+      } finally {
+        JSON.parse = parse
+      }
+    })
   }
 
   test('jsObject is undefined', () => {
@@ -269,7 +279,209 @@ describe('the content values of invalid content', () => {
     assert.equal(broken().plainText, '{\n  a: 1,\n  b: \n}')
   })
 
+  for (const [text, token] of [
+    ['[012]', '012'],
+    ['{ "a": 1 },', ','],
+    ['{},', ','],
+    ['{ "a": 1.5.5 }', '1.5.5'],
+    ["{\n  name: 'it\\'s',\n  count: 01\n}", '01'],
+  ])
+    test(
+      `what only JSON.parse refuses is named in the message: ${JSON.stringify(text)}`,
+      { expectFailure: knownDefect('parse-refusal-misreported') },
+      () => {
+        const values = valuesFor({ placeholder: {}, text })
+        assert.equal(values.error.reason, `Unexpected '${token}' token found`)
+        assert.deepEqual(marked(values), [token])
+      }
+    )
+
+  test('an escape that JSON does not have is reported as a backslash', () => {
+    for (const text of [String.raw`{ "a": "\s+" }`, String.raw`{ a: '\x' }`])
+      assert.equal(valuesFor({ placeholder: {}, text }).error.reason, "Unexpected '\\' token found")
+  })
+
   test('markupText marks the offending token with the type error', () => {
     assert.deepEqual(marked(valuesFor({ placeholder: {}, text: '{ a: }' })), [':'])
+  })
+})
+
+// JSON.stringify writes a double quote inside a string as \", and the editor reads its
+// placeholder from that text.
+describe('a placeholder whose strings hold quotes', () => {
+  /** Mount with a placeholder and return the text shown, then what an update reports. */
+  const shownAndReported = (placeholder) => {
+    const changes = []
+    const editor = mountEditor({ placeholder, onChange: (values) => changes.push(values) })
+    try {
+      const shown = editor.content.textContent
+      flush(() => editor.instance.update())
+      return { shown, values: changes[0] }
+    } finally {
+      editor.unmount()
+    }
+  }
+
+  const quoted = { expectFailure: knownDefect('escaped-quote-ends-placeholder-string') }
+
+  test('a double quote inside a string is shown, escaped, where it is', quoted, () => {
+    const { shown } = shownAndReported({ text: 'I should be able to "quote something".' })
+    assert.match(shown, /text:\s'I should be able to \\"quote something\\"\.'/)
+  })
+
+  for (const [name, placeholder] of [
+    ['a double quote inside a string', { text: 'I should be able to "quote something".' }],
+    [
+      'a double quote inside a string among brackets',
+      { userID: 'Sum({< DateNum = {">=$(vGlobalStartDate)<=$(vGlobalEndDate)"},FrequencyNumber = {1}>} [Firm TNA])' },
+    ],
+    ['a string that begins and ends with a double quote', { text: '"lorem ipsum dolor sit amet"' }],
+    ['a string that holds JSON', { test: '[{"a":"abc","d":"edf","c":1}]' }],
+    ['a string that ends with a quoted word', { expression: 'input1.ServiceCat ==  "other"' }],
+    [
+      'a double quote and a line break inside a string',
+      { author: 'John Doe', description: 'a single-sign-on protocol "OAuth2 API".\nsee less' },
+    ],
+    ['both kinds of quote inside a string', { a: `"it's"` }],
+    ['a backslash before a double quote', { a: '\\"', b: 'kept' }],
+    ['a double quote inside a key', { 'a"b': 1 }],
+  ])
+    test(`${name} comes back as it was given`, quoted, () => {
+      const { values } = shownAndReported(placeholder)
+      assert.equal(values.error, false)
+      assert.deepEqual(values.jsObject, placeholder)
+      assert.equal(values.json, JSON.stringify(placeholder))
+    })
+
+  test('a single quote, a line break and a backslash inside a string come back as they were given', () => {
+    const placeholder = { a: "it's", b: 'line\nbreak', c: 'C:\\Users\\name', "it's": 1 }
+    const { values } = shownAndReported(placeholder)
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, placeholder)
+  })
+})
+
+// JSON that is valid, and was reported as an error.
+describe('valid JSON that holds what the editor took for something else', () => {
+  /** What an update reports for a text, and for the same value given as placeholder. */
+  const bothWays = (text) => {
+    const value = JSON.parse(text)
+    return [valuesFor({ placeholder: {}, text }), valuesFor({ placeholder: value })]
+  }
+
+  for (const text of [
+    '{ "null": 1 }',
+    '{ "is true": 1 }',
+    '{ "x false": [2] }',
+    '{ "true x": 1, "undefined": 2 }',
+    '{ "a,null": { "true": "false" } }',
+  ])
+    test(`a key with the name of a value in it is one key: ${text}`, { expectFailure: knownDefect('word-ends-quoted-key') }, () => {
+      for (const values of bothWays(text)) {
+        assert.equal(values.error, false)
+        assert.deepEqual(values.jsObject, JSON.parse(text))
+        assert.equal(values.json, JSON.stringify(JSON.parse(text)))
+      }
+    })
+
+  for (const text of [
+    String.raw`{ "test": "abc\\def\\" }`,
+    String.raw`{ "path": "c:\\", "next": 1 }`,
+    String.raw`{ "a": "\\\\", "b": ["\\"] }`,
+  ])
+    test(
+      `a string that ends in a backslash ends where its quote is: ${text}`,
+      { expectFailure: knownDefect('backslash-before-closing-quote') },
+      () => {
+        for (const values of bothWays(text)) {
+          assert.equal(values.error, false)
+          assert.deepEqual(values.jsObject, JSON.parse(text))
+          assert.equal(values.json, JSON.stringify(JSON.parse(text)))
+        }
+      }
+    )
+
+  test(
+    'a string in single quotes that ends in a backslash ends where its quote is',
+    { expectFailure: knownDefect('backslash-before-closing-quote') },
+    () => {
+      const values = valuesFor({ placeholder: {}, text: String.raw`{ 'test': 'abc\\def\\' }` })
+      assert.equal(values.error, false)
+      assert.deepEqual(values.jsObject, { test: 'abc\\def\\' })
+    }
+  )
+
+  test('a backslash before a quote still keeps the string open', () => {
+    const values = valuesFor({ placeholder: {}, text: String.raw`{ "a": "say \"hi\"", "b": 'it\'s' }` })
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, { a: 'say "hi"', b: "it's" })
+  })
+
+  // The editor displays strings in single quotes, so this is what typing a double quote into one makes.
+  test(
+    'a double quote inside a string in single quotes is part of the string',
+    { expectFailure: knownDefect('double-quote-in-single-quoted-string') },
+    () => {
+      const values = valuesFor({ placeholder: {}, text: `{ a: 'say "hi" twice', 'b"c': "it's" }` })
+      assert.equal(values.error, false)
+      assert.deepEqual(values.jsObject, { a: 'say "hi" twice', 'b"c': "it's" })
+      assert.equal(values.json, JSON.stringify({ a: 'say "hi" twice', 'b"c': "it's" }))
+    }
+  )
+
+  for (const text of ['{ "value": 4.2424e-10 }', '{ "test": 5.123E+7 }', '[5.123E7, 5.123E-7, 0e0, -1.5e10, 1E+2]'])
+    test(`a number with an exponent is a number: ${text}`, { expectFailure: knownDefect('exponent-rejected') }, () => {
+      const values = valuesFor({ placeholder: {}, text })
+      assert.equal(values.error, false)
+      assert.deepEqual(values.jsObject, JSON.parse(text))
+    })
+
+  test(
+    'a placeholder with a number that is printed with an exponent comes back as it was given',
+    { expectFailure: knownDefect('exponent-rejected') },
+    () => {
+      const placeholder = { large: 1e21, small: 5e-324, list: [-2.5e-7] }
+      const values = valuesFor({ placeholder })
+      assert.equal(values.error, false)
+      assert.deepEqual(values.jsObject, placeholder)
+    }
+  )
+
+  test('an e that no exponent follows is not part of a number', () => {
+    for (const text of ['{ "a": 1e }', '{ "a": 1e+ }', '{ "a": 12em }']) assert.notEqual(valuesFor({ placeholder: {}, text }).error, false)
+    assert.deepEqual(valuesFor({ placeholder: {}, text: '{ e5: 1, a1e5: 2 }' }).jsObject, { e5: 1, a1e5: 2 })
+  })
+
+  for (const text of [' [1]', ' [] ', '\n\t[ { "a": [] } ]'])
+    test(
+      `white space before an array at the root is white space: ${JSON.stringify(text)}`,
+      { expectFailure: knownDefect('space-before-root-array') },
+      () => {
+        const values = valuesFor({ placeholder: {}, text })
+        assert.equal(values.error, false)
+        assert.deepEqual(values.jsObject, JSON.parse(text))
+      }
+    )
+
+  test('an array after a value is still reported as an error', { expectFailure: knownDefect('bracket-after-closed-throws') }, () => {
+    for (const text of ['[1] [2]', '{ "a": 1 } [2]', '{ "a": 1 [2] }']) assert.notEqual(valuesFor({ placeholder: {}, text }).error, false)
+  })
+
+  // One text node holds the line breaks of a text that was pasted or set as a whole.
+  for (const text of ['[\n1,\n2\n]', '{ "a":\n1,\n"b":\n[\n20\n]\n}'])
+    test(
+      `a number at the start of a line is a number: ${JSON.stringify(text)}`,
+      { expectFailure: knownDefect('digit-after-line-break') },
+      () => {
+        const values = valuesFor({ placeholder: {}, text })
+        assert.equal(values.error, false)
+        assert.deepEqual(values.jsObject, JSON.parse(text))
+      }
+    )
+
+  test('true, false and null between tokens are still values', () => {
+    const values = valuesFor({ placeholder: {}, text: '{ "a": true, "b": [false, null], "c": "true" }' })
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, { a: true, b: [false, null], c: 'true' })
   })
 })
