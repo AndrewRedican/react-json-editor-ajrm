@@ -1591,6 +1591,21 @@
       "pins": [
         "contract:properties-one-render-late"
       ]
+    },
+    {
+      "id": "view-only-refuses-every-edit",
+      "input": "viewOnly is set and the user drops text into the editor, cuts through the browser's menu, or edits in another way that is neither a key nor a paste",
+      "before": "the edit goes through: only keys and paste were refused. Dropped text is inserted, and a cut removes the selection",
+      "after": "the edit is refused, as keys and paste are: the editor cancels the drop, the cut and whatever the browser announces with its beforeinput event. Copying is untouched",
+      "reason": "viewOnly means the user cannot change the content, by whatever means",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/foreign.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:view-only-open-to-drop",
+        "contract:view-only-refuses-keys-and-paste-only"
+      ]
     }
   ]
 }

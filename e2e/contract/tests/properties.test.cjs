@@ -168,6 +168,28 @@ describe('viewOnly', () => {
     })
   })
 
+  const refused = (content, type) => {
+    const event = new window.Event(type, { bubbles: true, cancelable: true })
+    content.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+
+  test(
+    'blocks a drop, a cut and every other edit the browser announces',
+    { expectFailure: knownDefect('view-only-refuses-keys-and-paste-only') },
+    () => {
+      withEditor({ placeholder: { a: 1 }, viewOnly: true }, (editor) => {
+        for (const type of ['drop', 'cut', 'beforeinput']) assert.equal(refused(editor.content, type), true, type)
+      })
+    }
+  )
+
+  test('without it a drop, a cut and the edits the browser announces are left to the browser', () => {
+    withEditor({ placeholder: { a: 1 } }, (editor) => {
+      for (const type of ['drop', 'cut', 'beforeinput']) assert.equal(refused(editor.content, type), false, type)
+    })
+  })
+
   test('a refused paste does not call onChange', { expectFailure: knownDefect('change-on-refused-paste') }, (context) => {
     recordExecCommand(context)
     const changes = []

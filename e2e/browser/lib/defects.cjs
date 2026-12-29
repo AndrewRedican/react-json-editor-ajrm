@@ -58,6 +58,11 @@ module.exports = {
     issues: [100],
     fixedIn: '2.5.17',
   },
+  'view-only-open-to-drop': {
+    summary: 'under viewOnly, text dropped into the editor is inserted: only keys and paste are refused',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'undo-lost-on-update': {
     summary: 'once an update has rendered the content again, undo and redo do nothing',
     issues: [233],

@@ -336,6 +336,10 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         this.caret          = null;
         this.composing      = false;
         this.heard          = (event: Event) => {
+            if(event.type === 'beforeinput' || event.type === 'drop' || event.type === 'cut'){
+                if(this.props.viewOnly) event.preventDefault();
+                return;
+            }
             if(event.type === 'compositionstart'){ this.composing = true; return; }
             if(event.type === 'compositionend') this.composing = false;
             if(!this.composing) this.setUpdateTime();
@@ -920,6 +924,9 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             this.refContent.addEventListener('input', this.heard);
             this.refContent.addEventListener('compositionstart', this.heard);
             this.refContent.addEventListener('compositionend', this.heard);
+            this.refContent.addEventListener('beforeinput', this.heard);
+            this.refContent.addEventListener('drop', this.heard);
+            this.refContent.addEventListener('cut', this.heard);
         }
         this.updateInternalProps(true);
         this.showPlaceholder();
@@ -929,6 +936,9 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
             this.refContent.removeEventListener('input', this.heard);
             this.refContent.removeEventListener('compositionstart', this.heard);
             this.refContent.removeEventListener('compositionend', this.heard);
+            this.refContent.removeEventListener('beforeinput', this.heard);
+            this.refContent.removeEventListener('drop', this.heard);
+            this.refContent.removeEventListener('cut', this.heard);
         }
         if(this.timer) clearInterval(this.timer);
         this.timer = false;

@@ -68,3 +68,14 @@ test('text dropped inside a value reaches onChange', async ({ editor, page, defe
   defect('edit-without-key-unreported')
   expect(await editor.changes()).toHaveLength(1)
 })
+
+test('under viewOnly a drop does not change the content', async ({ editor, defect }) => {
+  await editor.mount({ placeholder, viewOnly: true })
+  const before = plain(await editor.text())
+  const value = await middleOf(editor, 'string')
+  await editor.dragOutsideTextTo(value.x, value.y)
+  await editor.settle()
+  defect('view-only-open-to-drop')
+  expect(plain(await editor.text())).toBe(before)
+  expect(await editor.changes()).toHaveLength(0)
+})

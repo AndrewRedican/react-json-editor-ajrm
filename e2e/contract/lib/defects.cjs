@@ -40,6 +40,11 @@ module.exports = {
     issues: [100],
     fixedIn: '2.5.17',
   },
+  'view-only-refuses-keys-and-paste-only': {
+    summary: 'under viewOnly only keys and paste are refused: a drop, a cut from the menu and any other edit the browser offers go through',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'change-on-refused-paste': {
     summary: 'under viewOnly a paste is refused and onChange is called all the same',
     issues: [],
