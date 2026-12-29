@@ -1020,6 +1020,20 @@
       ]
     },
     {
+      "id": "caret-stays-in-editor",
+      "input": "an update prints the text before the caret shorter than it was: white space typed at the end of the content, or several lines pasted there, whose line breaks the editor shows as elements",
+      "before": "the caret is put back by a count of characters, and a count beyond the end of the content puts it after the editor instead of inside it: the editor keeps the focus, but nothing typed or pasted arrives until the user clicks into it. On a root made with createRoot, and after every paste, the caret was lost before this could show",
+      "after": "a count beyond the end of the content puts the caret at the end of the content, inside the editor, and the next key or paste lands there",
+      "reason": "the range that places the caret was made around the editor's element and not around its content, so its end, where the caret goes when the count is not used up, lay outside the element",
+      "issues": [],
+      "release": "2.5.16",
+      "test": "e2e/browser/tests/caret.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:caret-leaves-editor"
+      ]
+    },
+    {
       "id": "foreign-elements-read",
       "input": "the content holds an element the editor did not create: the span a browser leaves where text is dropped, or the element that the bold, italic or underline shortcut wraps a selection in",
       "before": "a span without a type makes the update throw, then and on every later update; any other element is skipped with a console error, so the text inside it disappears at the next update",

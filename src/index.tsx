@@ -623,7 +623,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         const createRange = (node: Node, chars: CharacterCount, range?: Range): Range => {
             if (!range) {
                 range = document.createRange();
-                range.selectNode(node);
+                range.selectNodeContents(node);
                 range.setStart(node, 0);
             }
             if (chars.count === 0) {
