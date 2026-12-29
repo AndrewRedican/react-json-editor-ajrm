@@ -8,7 +8,27 @@ inputs, the [corpus](compat/corpus/README.md), and what it rendered and reported
 with 2.5.14. Changes made after 2.5.14 are listed, each with its reason, in
 [compat/INTENTIONAL-DELTAS.md](compat/INTENTIONAL-DELTAS.md).
 
+## Every version before 2.5.15
+
+Upgrade. Every version before 2.5.15 wrote the content into the page without escaping it, so
+markup inside a key, a string, pasted text or a colour became part of the page that showed
+it: a cross-site scripting vulnerability, described in the advisory
+[GHSA-8598-mrcr-8q95](https://github.com/AndrewRedican/react-json-editor-ajrm/security/advisories/GHSA-8598-mrcr-8q95).
+No code change is needed. What you will see change:
+
+- `markupText` and the HTML of the content hold `&lt;`, `&gt;` and `&amp;` for `<`, `>` and
+  `&`, and `&quot;` for a double quote inside the `value` attribute of a token, which every
+  key or string typed in double quotes has. A token with `<` or `>` in it is no longer
+  wrapped in an `xmp` element. A test that compares `markupText` or a snapshot of such
+  content needs its expectation renewed.
+- Tags and entities inside strings are shown and reported as they were written: `'&amp;'` no
+  longer comes back as `'&'`.
+
+`plainText`, `json`, `jsObject`, `lines` and `error` are unchanged for all other content.
+
 ## Find your version
+
+The rows below say what else changes, by the version you come from.
 
 | You are on             | What changes when you upgrade                                                                                       | Code to change                         |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
