@@ -171,14 +171,16 @@ test.describe('with an input method', () => {
     await editor.mount({ placeholder })
     const client = await context.newCDPSession(page)
     await editor.placeCaret("'valu")
-    // The key arms an update; the composition is still open when it comes.
-    await editor.change(async () => {
-      await page.keyboard.type('a')
-      await compose(client, 'に')
-    })
+    // The key arms an update; the composition is still open when its time comes.
+    await page.keyboard.type('a')
+    await compose(client, 'に')
+    await editor.settle()
     await compose(client, 'にほ')
     await client.send('Input.insertText', { text: '日本' })
     defect('update-breaks-composition')
     expect(await editor.text()).toContain("'valua日本e'")
+    await editor.settle()
+    const changes = await editor.changes()
+    expect(changes[changes.length - 1].jsObject).toEqual({ name: 'valua日本e', count: 12 })
   })
 })

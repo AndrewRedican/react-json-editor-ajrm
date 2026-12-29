@@ -1434,6 +1434,36 @@
       "pins": [
         "browser:global-document-in-other-window"
       ]
+    },
+    {
+      "id": "edit-without-key-reported",
+      "input": "the user changes the content without a plain key press: cuts, drops text in, undoes or redoes, or enters text through an input method or an on-screen keyboard",
+      "before": "only a key press arms the update, so nothing reads the changed content: onChange is not called, and the colours and the error mark stay those of the text before the edit, until the next plain key or until the editor loses focus",
+      "after": "any change of the content arms the update, as a key does: after waitAfterKeyPress the content is read and onChange is called. With onKeyPressUpdate set to false nothing changes: the update still waits for the editor to lose focus",
+      "reason": "an edit is an edit whichever way it is made; the browser says so with its input event, which the editor did not listen to",
+      "issues": [
+        102
+      ],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/typing.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:edit-without-key-unreported"
+      ]
+    },
+    {
+      "id": "update-waits-for-composition",
+      "input": "an update comes due while the user is composing text with an input method",
+      "before": "the update writes the content anew in the middle of the composition, which ends it: the text being composed is entered twice or in the wrong place",
+      "after": "the update waits until the composition ends, and then reads the text as composed",
+      "reason": "the text of an open composition is not the user's text yet, and the browser needs its nodes left alone until it is",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/browser/tests/typing.spec.cjs",
+      "cases": [],
+      "pins": [
+        "browser:update-breaks-composition"
+      ]
     }
   ]
 }

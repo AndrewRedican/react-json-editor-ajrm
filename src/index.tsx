@@ -305,6 +305,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
     timer?: number | false;
     updateTime: number | false;
     caret: string | null;
+    composing: boolean;
+    heard: (event: Event) => void;
     waitAfterKeyPress!: number;
     resetConfiguration!: boolean | undefined;
     constructor(props: JSONInputProperties){
@@ -332,6 +334,12 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         this.refLabels      = null;
         this.updateTime     = false;
         this.caret          = null;
+        this.composing      = false;
+        this.heard          = (event: Event) => {
+            if(event.type === 'compositionstart'){ this.composing = true; return; }
+            if(event.type === 'compositionend') this.composing = false;
+            if(!this.composing) this.setUpdateTime();
+        };
         this.updateInternalProps();
         this.renderCount         = 1;
         this.state  = {
@@ -826,6 +834,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         const { updateTime } = this;
         if(updateTime===false) return;
         if(updateTime > new Date().getTime()) return;
+        if(this.composing) return;
         this.update();
     }
     setUpdateTime(){
@@ -883,6 +892,7 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         if('viewOnly' in this.props) if(this.props.viewOnly) return;
     }
     onBlur(){
+        this.composing = false;
         if('viewOnly' in this.props) if(this.props.viewOnly) return;
         const
             container = this.refContent,
@@ -904,10 +914,20 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
         this.showPlaceholder();
     }
     componentDidMount(){
+        if(this.refContent){
+            this.refContent.addEventListener('input', this.heard);
+            this.refContent.addEventListener('compositionstart', this.heard);
+            this.refContent.addEventListener('compositionend', this.heard);
+        }
         this.updateInternalProps(true);
         this.showPlaceholder();
     }
     componentWillUnmount(){
+        if(this.refContent){
+            this.refContent.removeEventListener('input', this.heard);
+            this.refContent.removeEventListener('compositionstart', this.heard);
+            this.refContent.removeEventListener('compositionend', this.heard);
+        }
         if(this.timer) clearInterval(this.timer);
         this.timer = false;
     }

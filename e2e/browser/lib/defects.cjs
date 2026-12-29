@@ -94,13 +94,13 @@ module.exports = {
   'edit-without-key-unreported': {
     summary: 'an edit made without a plain key press (a cut, a drop, text from an input method) never reaches onChange',
     issues: [102],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'update-breaks-composition': {
     summary:
       'an update that falls inside an input-method composition ends it, and the text being composed is entered twice or in the wrong place',
     issues: [],
-    fixedIn: null,
+    fixedIn: '2.5.17',
   },
   'global-document-in-other-window': {
     summary:

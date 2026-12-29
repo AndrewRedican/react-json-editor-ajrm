@@ -33,3 +33,20 @@ test('undo after an update takes back the last edit', async ({ editor, page, def
   defect('undo-lost-on-update')
   expect(await editor.text()).toContain("'value'")
 })
+
+test('an undo right after a cut reaches onChange', async ({ editor, page, defect }) => {
+  await editor.mount({ placeholder })
+  await editor.content.click()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.press('ControlOrMeta+x')
+  expect(await editor.text()).toBe('')
+  // Before the update that the cut arms: an update writes the content anew, and with it the
+  // browser's history may go.
+  await page.keyboard.press('ControlOrMeta+z')
+  expect(await editor.text()).toContain("'value'")
+  await editor.settle()
+  defect('edit-without-key-unreported')
+  const changes = await editor.changes()
+  expect(changes.length).toBeGreaterThan(0)
+  expect(changes[changes.length - 1].jsObject).toEqual(placeholder)
+})
