@@ -1524,6 +1524,20 @@
       "pins": [
         "contract:theme-named-like-object-member"
       ]
+    },
+    {
+      "id": "message-keeps-dollar-signs",
+      "input": "a token of the content, or the reason of a custom error, holds a dollar sign followed by &, a digit, a quote, a backtick or another dollar sign: error={{ reason: 'Costs $& more', line: 2 }}",
+      "before": "while the message is put together the two characters are read as a pattern of String.replace: the name between braces, nothing, or a piece of the sentence appears in their place (\"Costs {reason} more at line 2\")",
+      "after": "the value is put into the message as it is (\"Costs $& more at line 2\")",
+      "reason": "a message names what the user wrote; the user's text is not a pattern",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/locales.test.cjs",
+      "cases": [],
+      "pins": [
+        "contract:replacement-pattern-in-message"
+      ]
     }
   ]
 }

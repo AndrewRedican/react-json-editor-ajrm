@@ -50,6 +50,12 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.17',
   },
+  'replacement-pattern-in-message': {
+    summary:
+      'a dollar sign followed by &, a digit, a quote or another dollar sign, in a token or in a custom reason, is read as a pattern while the message is put together, and other text appears in its place',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'rerender-cancels-update': {
     summary: 'a re-render of the parent inside the wait cancels the pending update, so onChange never fires for that edit',
     issues: [],

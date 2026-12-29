@@ -7,7 +7,7 @@
 const assert = require('node:assert/strict')
 const { describe, test } = require('node:test')
 
-const { load } = require('../lib/harness.cjs')
+const { knownDefect, load } = require('../lib/harness.cjs')
 
 const languages = ['de', 'en', 'es', 'fr', 'hin', 'id', 'jpn', 'pt', 'ru', 'ta', 'zh-cn']
 
@@ -111,5 +111,10 @@ describe('the helper beside the locales', () => {
 
   test('format fills every occurrence of a name', () => {
     assert.equal(format("'{token}' twice: '{token}'", { token: 'x' }), "'x' twice: 'x'")
+  })
+
+  test('format puts a value in as it is, dollar signs included', { expectFailure: knownDefect('replacement-pattern-in-message') }, () => {
+    for (const token of ['$&', '$1', '$$', "$'", '$`'])
+      assert.equal(format("Unexpected '{token}' token found", { token }), `Unexpected '${token}' token found`)
   })
 })

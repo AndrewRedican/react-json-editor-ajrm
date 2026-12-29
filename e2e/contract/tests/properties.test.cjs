@@ -464,6 +464,12 @@ describe('error', () => {
     })
   })
 
+  test('a reason with a dollar sign in it is shown as it is', { expectFailure: knownDefect('replacement-pattern-in-message') }, () => {
+    withEditor({ id: 'custom', placeholder: { a: 1 }, error: { reason: 'Costs $& and $$ more', line: 2 } }, (editor) => {
+      assert.equal(editor.find('#custom-warning-box').textContent, 'Costs $& and $$ more at line 2')
+    })
+  })
+
   test('without an error the warning box is closed', () => {
     withEditor({ id: 'custom', placeholder: { a: 1 } }, (editor) => {
       assert.equal(editor.find('#custom-warning-box').style.height, '0px')
