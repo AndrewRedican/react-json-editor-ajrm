@@ -151,6 +151,12 @@ module.exports = {
     issues: [],
     fixedIn: '2.5.17',
   },
+  'parse-refusal-misreported': {
+    summary:
+      'what only JSON.parse refuses, such as [012] or a comma after the root, is reported as "Unexpected \'\\\\\' token found" whatever was wrong; and where the engine names a position, the token is found by counting the characters of the content, so the token before the refused one is marked',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'paste-left-to-insert-text': {
     summary:
       "pasted text is handed to the browser's insertText command, which holds the page for seconds on a large text and changes its spaces and line endings on the way in",

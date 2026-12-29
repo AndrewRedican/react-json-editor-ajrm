@@ -1758,39 +1758,24 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                 buffer.jsObject = JSON.parse(buffer.json);
             }
             catch(err){
-                const
-                    positioned  = / at position (\d+)(?: \(line \d+ column \d+\))?$/.exec((err as Error).message),
-                    errPosition = positioned ? Math.max(1,parseInt(positioned[1])) : 0;
+                void err;
                 let
-                    charTotal  = 0,
                     tokenIndex = 0,
-                    token      = false as MergedToken | false,
                     _line      = 1,
-                    exitWhile  = false;
-                while(charTotal < errPosition && !exitWhile){
-                    token = buffer.tokens_merge[tokenIndex];
-                    if('linebreak'===token.type) _line++;
-                    if(['space','linebreak'].indexOf(token.type)===-1) charTotal += token.string.length;
-                    if(charTotal >= errPosition) break;
-                    tokenIndex++;
-                    if(!buffer.tokens_merge[tokenIndex+1]) exitWhile = true;
-                }
-                if(!positioned){
-                    let from = 0;
-                    for(let kept = locateJsonError(buffer.json); kept > 0; kept--){
-                        if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==='\\' && kept > 1){
-                            from++;
-                            kept--;
-                        }
-                        else if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==="'") from++;
+                    from       = 0;
+                for(let kept = locateJsonError(buffer.json); kept > 0; kept--){
+                    if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==='\\' && kept > 1){
                         from++;
+                        kept--;
                     }
-                    for(let i = 0; i < buffer.tokens_merge.length; i++)
-                        if(jsonStarts[i] <= from && ['space','linebreak'].indexOf(buffer.tokens_merge[i].type)===-1) tokenIndex = i;
-                    for(let i = 0; i < tokenIndex; i++)
-                        if(buffer.tokens_merge[i].type==='linebreak') _line++;
-                    token = buffer.tokens_merge[tokenIndex];
+                    else if(escapedJson.charAt(from)==='\\' && escapedJson.charAt(from+1)==="'") from++;
+                    from++;
                 }
+                for(let i = 0; i < buffer.tokens_merge.length; i++)
+                    if(jsonStarts[i] <= from && ['space','linebreak'].indexOf(buffer.tokens_merge[i].type)===-1) tokenIndex = i;
+                for(let i = 0; i < tokenIndex; i++)
+                    if(buffer.tokens_merge[i].type==='linebreak') _line++;
+                const token = buffer.tokens_merge[tokenIndex];
                 line = _line;
                 let backslashCount = 0;
                 for(let i = 0; i < (token as MergedToken).string.length; i++){
@@ -1798,8 +1783,8 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     if(char==='\\')
                         backslashCount = backslashCount > 0 ? backslashCount + 1 : 1;
                     else{
-                        if(backslashCount % 2 !== 0 || backslashCount === 0)
-                            if('\'"bfnrt'.indexOf(char)===-1){
+                        if(backslashCount % 2 !== 0)
+                            if('\'"/bfnrtu'.indexOf(char)===-1){
                                 setError(tokenIndex,format(locale.invalidToken.unexpected, {
                                     token: '\\'
                                 }));

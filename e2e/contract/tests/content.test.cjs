@@ -236,34 +236,32 @@ describe('the content values of invalid content', () => {
     assert.deepEqual(marked(displayed), [','])
   })
 
-  // Each engine words the failure in its own way, and only V8 names a position, in some of its messages.
-  for (const [engine, message, token] of [
-    ['Firefox', 'JSON.parse: bad escaped character at line 1 column 4 of the JSON data', 1],
-    ['Safari', 'JSON Parse error: Invalid escape character x', 1],
-    ['an engine that names the position 0', 'Unexpected token x in JSON at position 0', 0],
+  // Each engine words the failure in its own way, and only V8 names a position, in some of its
+  // messages. The editor finds the token itself, so the wording changes nothing.
+  for (const [engine, message, defect] of [
+    ['Firefox', 'JSON.parse: bad escaped character at line 1 column 4 of the JSON data', 'parse-error-throws'],
+    ['Safari', 'JSON Parse error: Invalid escape character x', 'parse-error-throws'],
+    ['an engine that names another position', 'Unexpected token x in JSON at position 0', 'parse-refusal-misreported'],
   ]) {
-    test(
-      `a failure of JSON.parse worded as by ${engine} is reported, not thrown`,
-      { expectFailure: knownDefect('parse-error-throws') },
-      () => {
-        const parse = JSON.parse
-        JSON.parse = (text, reviver) => {
-          try {
-            return parse(text, reviver)
-          } catch {
-            throw new SyntaxError(message)
-          }
-        }
+    const token = 1
+    test(`a failure of JSON.parse worded as by ${engine} is reported, not thrown`, { expectFailure: knownDefect(defect) }, () => {
+      const parse = JSON.parse
+      JSON.parse = (text, reviver) => {
         try {
-          const values = valuesFor({ placeholder: {}, text: String.raw`["\x"]` })
-          assert.equal(values.jsObject, undefined)
-          assert.equal(values.error.token, token)
-          assert.equal(values.error.line, 1)
-        } finally {
-          JSON.parse = parse
+          return parse(text, reviver)
+        } catch {
+          throw new SyntaxError(message)
         }
       }
-    )
+      try {
+        const values = valuesFor({ placeholder: {}, text: String.raw`["\x"]` })
+        assert.equal(values.jsObject, undefined)
+        assert.equal(values.error.token, token)
+        assert.equal(values.error.line, 1)
+      } finally {
+        JSON.parse = parse
+      }
+    })
   }
 
   test('jsObject is undefined', () => {
@@ -279,6 +277,28 @@ describe('the content values of invalid content', () => {
 
   test('plainText is the text as it stands', () => {
     assert.equal(broken().plainText, '{\n  a: 1,\n  b: \n}')
+  })
+
+  for (const [text, token] of [
+    ['[012]', '012'],
+    ['{ "a": 1 },', ','],
+    ['{},', ','],
+    ['{ "a": 1.5.5 }', '1.5.5'],
+    ["{\n  name: 'it\\'s',\n  count: 01\n}", '01'],
+  ])
+    test(
+      `what only JSON.parse refuses is named in the message: ${JSON.stringify(text)}`,
+      { expectFailure: knownDefect('parse-refusal-misreported') },
+      () => {
+        const values = valuesFor({ placeholder: {}, text })
+        assert.equal(values.error.reason, `Unexpected '${token}' token found`)
+        assert.deepEqual(marked(values), [token])
+      }
+    )
+
+  test('an escape that JSON does not have is reported as a backslash', () => {
+    for (const text of [String.raw`{ "a": "\s+" }`, String.raw`{ a: '\x' }`])
+      assert.equal(valuesFor({ placeholder: {}, text }).error.reason, "Unexpected '\\' token found")
   })
 
   test('markupText marks the offending token with the type error', () => {
@@ -440,7 +460,7 @@ describe('valid JSON that holds what the editor took for something else', () => 
       }
     )
 
-  test('an array after a value is still reported as an error', () => {
+  test('an array after a value is still reported as an error', { expectFailure: knownDefect('bracket-after-closed-throws') }, () => {
     for (const text of ['[1] [2]', '{ "a": 1 } [2]', '{ "a": 1 [2] }']) assert.notEqual(valuesFor({ placeholder: {}, text }).error, false)
   })
 

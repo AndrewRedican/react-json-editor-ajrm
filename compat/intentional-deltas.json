@@ -1399,6 +1399,25 @@
       "pins": [
         "contract:digit-after-line-break"
       ]
+    },
+    {
+      "id": "parse-refusal-named",
+      "input": "a text that passes the editor's own checks and that JSON.parse refuses: a number with a leading zero or two points, a comma or anything else after the root, a control character inside a string",
+      "before": "the message is \"Unexpected '\\' token found\" whatever was wrong, because the check for a bad escape also fired where no backslash stood; and where the engine named a position, the token was found by counting the characters of the content, which are not those of the JSON, so the token before the refused one was marked and named, and the token differed from one browser to another",
+      "after": "the message names the token that is refused, \"Unexpected '012' token found\", and that token is marked, the same in every browser: the editor finds it with its own scan of the JSON and no longer reads the engine's message. An escape that JSON does not have, such as \\s, is reported as \"Unexpected '\\' token found\" as before, and \\/ and \\u are no longer taken for one",
+      "reason": "the message is what the user has to go on, and it named a character that is not in the text",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "conformance-n_number_-01",
+        "conformance-n_number_0.1.2",
+        "conformance-n_number_neg_int_starting_with_zero",
+        "conformance-n_number_with_leading_zero"
+      ],
+      "pins": [
+        "contract:parse-refusal-misreported"
+      ]
     }
   ]
 }
