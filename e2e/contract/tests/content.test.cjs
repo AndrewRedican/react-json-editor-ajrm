@@ -337,3 +337,33 @@ describe('a placeholder whose strings hold quotes', () => {
     assert.deepEqual(values.jsObject, placeholder)
   })
 })
+
+// JSON that is valid, and was reported as an error.
+describe('valid JSON that holds what the editor took for something else', () => {
+  /** What an update reports for a text, and for the same value given as placeholder. */
+  const bothWays = (text) => {
+    const value = JSON.parse(text)
+    return [valuesFor({ placeholder: {}, text }), valuesFor({ placeholder: value })]
+  }
+
+  for (const text of [
+    '{ "null": 1 }',
+    '{ "is true": 1 }',
+    '{ "x false": [2] }',
+    '{ "true x": 1, "undefined": 2 }',
+    '{ "a,null": { "true": "false" } }',
+  ])
+    test(`a key with the name of a value in it is one key: ${text}`, { expectFailure: knownDefect('word-ends-quoted-key') }, () => {
+      for (const values of bothWays(text)) {
+        assert.equal(values.error, false)
+        assert.deepEqual(values.jsObject, JSON.parse(text))
+        assert.equal(values.json, JSON.stringify(JSON.parse(text)))
+      }
+    })
+
+  test('true, false and null between tokens are still values', () => {
+    const values = valuesFor({ placeholder: {}, text: '{ "a": true, "b": [false, null], "c": "true" }' })
+    assert.equal(values.error, false)
+    assert.deepEqual(values.jsObject, { a: true, b: [false, null], c: 'true' })
+  })
+})

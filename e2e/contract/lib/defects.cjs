@@ -115,6 +115,12 @@ module.exports = {
     issues: [142, 137, 87, 144],
     fixedIn: '2.5.17',
   },
+  'word-ends-quoted-key': {
+    summary:
+      'inside a quoted key the words true, false, null and undefined are read as values, so the key ends there: valid JSON such as { "null": 1 } or { "is true": 1 } is reported as an error',
+    issues: [],
+    fixedIn: '2.5.17',
+  },
   'paste-left-to-insert-text': {
     summary:
       "pasted text is handed to the browser's insertText command, which holds the page for seconds on a large text and changes its spaces and line endings on the way in",

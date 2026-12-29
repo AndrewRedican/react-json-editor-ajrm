@@ -1201,6 +1201,28 @@
       "pins": [
         "contract:escaped-quote-ends-placeholder-string"
       ]
+    },
+    {
+      "id": "words-inside-quoted-key",
+      "input": "a text or a placeholder with a quoted key that holds the word true, false, null or undefined, alone or as a word of several, such as { \"null\": 1 } or { \"is true\": 1 }",
+      "before": "the word is read as a value in the middle of the key, so the key is not one token: the content is reported as an error, such as \"Missing/invalid closing string '\\\"' token\" or \"Key containing space must be wrapped by quotes\", and no value. A placeholder with such a key is displayed, and becomes an error at the first update",
+      "after": "the word is part of the key it stands in, and the value is reported. Inside a string value the words were read as text already, and between tokens they are values as before",
+      "reason": "it is valid JSON, and a key is text whatever its words are",
+      "issues": [],
+      "release": "2.5.17",
+      "test": "e2e/contract/tests/content.test.cjs",
+      "cases": [
+        "generated-009-value",
+        "generated-021-value",
+        "generated-023-value",
+        "generated-117-value",
+        "generated-132-value",
+        "generated-138-value",
+        "generated-176-value"
+      ],
+      "pins": [
+        "contract:word-ends-quoted-key"
+      ]
     }
   ]
 }

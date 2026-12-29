@@ -1266,6 +1266,10 @@ class JSONInput extends Component<JSONInputProperties, JSONInputState> {
                     break;
                     case 'primitive' : case 'string' :
                         if(['false','true','null','undefined'].indexOf(string) > -1){
+                            if(buffer2.stringOpen){
+                                normalToken.type = buffer2.isValue ? 'string' : 'key';
+                                break;
+                            }
                             const lastIndex = buffer.tokens_normalize.length - 1;
                             if(lastIndex >= 0){
                                 if(buffer.tokens_normalize[lastIndex].type !== 'string'){
